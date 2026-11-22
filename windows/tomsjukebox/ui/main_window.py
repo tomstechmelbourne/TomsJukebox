@@ -472,6 +472,23 @@ class MainWindow(CompactMixin, QMainWindow):
             for r in self.recordings:
                 r.join(timeout=5)
         self._save_geom()
+        try:
+            if getattr(self, "desk_lyrics", None) is not None:
+                try:
+                    ticker_disconnect = self.desk_lyrics._tick
+                    from .artplayer import ticker
+                    ticker().tick.disconnect(ticker_disconnect)
+                except Exception:
+                    pass
+                self.desk_lyrics.close()
+                self.desk_lyrics.deleteLater()
+                self.desk_lyrics = None
+            if getattr(self, "sync_server", None) is not None:
+                self.sync_server.stop()
+            if getattr(self, "drive_watcher", None) is not None:
+                self.drive_watcher.timer.stop()
+        except Exception:
+            pass
         winint.unregister_media_keys(int(self.winId()))
         winint.unregister_global_keys(int(self.winId()))
         if self.mini:

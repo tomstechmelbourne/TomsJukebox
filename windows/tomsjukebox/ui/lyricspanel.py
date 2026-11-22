@@ -114,6 +114,7 @@ class DeskLyrics(QWidget):
         self._drag = None
         self._last = None
         ticker().tick.connect(self._tick)
+        self.destroyed.connect(lambda *_: None)
         pos = Prefs.deskLyricsPos.value
         scr = QApplication.primaryScreen().availableGeometry()
         try:
