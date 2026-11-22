@@ -91,6 +91,29 @@ object Prefs {
     val edgeScreen = p("edge_screen", true)
     val edgeRandom = p("edge_random", false)
     val edgeCorner = p("edge_corner", -1f)       // -1 = tự lấy theo màn hình
+    // 0.9.7
+    val edgeAlpha = p("edge_alpha", 1f)
+    val edgeLen = p("edge_len", 1f)
+    val edgeWhen = p("edge_when", "playing")      // always / playing / change
+    val edgeFavRotate = p("edge_fav_rotate", false)
+    val titanType = p("titan_type", 0)
+    val lcdColour = p("lcd_colour", "auto")
+    val skinAuto = p("skin_auto", false)
+    val skinDay = p("skin_day", "alu")
+    val skinNight = p("skin_night", "neon")
+    val skinDayFrom = p("skin_day_from", 6)
+    val skinNightFrom = p("skin_night_from", 18)
+    val customSkins = p("custom_skins", "[]")
+    val deskLyrics = p("desk_lyrics", false)
+    val deskLyricsY = p("desk_lyrics_y", 0.7f)
+    val deskLyricsSize = p("desk_lyrics_size", 22f)
+    val autoScanUsb = p("auto_scan_usb", true)
+    val usbDac = p("usb_dac", false)
+    val syncHost = p("sync_host", "")
+    val syncPin = p("sync_pin", "")
+    val syncLast = p("sync_last", 0L)
+    val tagOverrides = p("tag_overrides", "{}")
+    val radioSplit = p("radio_split", true)
     // sound
     val eqPreset = p("eq_preset", "flat")
     val eqCustom = p("eq_custom", "")          // json name -> 10 gains

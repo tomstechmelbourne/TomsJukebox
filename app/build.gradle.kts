@@ -18,8 +18,8 @@ android {
         applicationId = "com.tomstechsolutions.jukebox"
         minSdk = 24
         targetSdk = tjSdk
-        versionCode = 960
-        versionName = "0.9.6-beta"
+        versionCode = 970
+        versionName = "0.9.7-beta"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -70,4 +70,5 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.google.guava:guava:33.4.0-android")
     implementation("androidx.work:work-runtime-ktx:2.10.1")
+    implementation("androidx.documentfile:documentfile:1.1.0")
 }

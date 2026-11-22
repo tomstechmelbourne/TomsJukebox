@@ -207,6 +207,8 @@ fun TrackList(list: List<Track>, th: JTheme) {
         if (selecting) Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
             Text(t("Selected: ", "Đã chọn: ") + selected.size, color = th.accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 10.dp))
             Btn(t("Select All", "Chọn Hết"), th) { selected = list.map { it.uri }.toSet() }
+            Btn(t("Batch Edit", "Sửa Hàng Loạt"), th) { X97.batch.value = selected.toList() }
+            Btn(t("Copy To USB", "Chép Ra USB"), th) { X97.usb.value = selected.toList(); X97.usbOpen.value = true }
             Btn(t("Hide", "Bỏ Khỏi Thư Viện"), th) { act?.hideSongs(selected.toList()); selected = emptySet() }
             Btn(t("Delete", "Xoá") + " (${selected.size})", th, Gl.trash, primary = true) { act?.deleteSongs(selected.toList()); selected = emptySet() }
             Btn(t("Cancel", "Huỷ"), th) { selected = emptySet() }

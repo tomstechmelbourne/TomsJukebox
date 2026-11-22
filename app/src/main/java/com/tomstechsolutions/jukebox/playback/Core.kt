@@ -61,6 +61,7 @@ object Core {
     val art = mutableStateOf<Bitmap?>(null)
     val palette = mutableStateOf(Art.BRAND)
     val levels = mutableStateOf(FloatArray(24))
+    val radioSong = mutableStateOf("")
     val beat = mutableLongStateOf(0L)
     @Volatile var realLevels = false
     val sleepMode = mutableStateOf("NONE")

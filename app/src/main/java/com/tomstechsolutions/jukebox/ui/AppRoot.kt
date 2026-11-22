@@ -130,6 +130,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         AnimatedVisibility(driving, enter = fadeIn(), exit = fadeOut()) { DrivingScreen(th) { driving = false } }
         if (act.showSleep.value) SleepDialog(th) { act.showSleep.value = false }
         if (act.picker.value.isNotBlank()) StylePicker(act.picker.value, th) { act.picker.value = "" }
+        X97Host(act, th)
         if (act.fullViz.value) FullViz { act.fullViz.value = false }
         if (act.previewSplash.intValue >= 0) AnimatedSplash(act.previewSplash.intValue) { act.previewSplash.intValue = -1 }
         if (splash) AnimatedSplash(Prefs.splashStyle.value) { splash = false }

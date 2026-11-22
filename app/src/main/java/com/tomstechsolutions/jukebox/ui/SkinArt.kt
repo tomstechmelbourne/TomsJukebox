@@ -43,7 +43,7 @@ fun Color.darken(k: Float) = Color(red * k, green * k, blue * k, alpha)
 
 object SkinList {
     val keys = listOf("pill", "xp", "metal", "wood", "glass", "slim", "ipod", "liquid", "grain", "marble", "clear", "lacquer",
-        "ceramic", "carbon", "leather", "alu", "gold", "neon", "cassette", "tinted")
+        "ceramic", "carbon", "leather", "alu", "gold", "neon", "cassette", "tinted") + SkinArt2.KEYS
     val woodTypes = listOf("Walnut" to "Óc Chó", "Oak" to "Sồi", "Mahogany" to "Gụ")
     val marbleTypes = listOf("White" to "Trắng Vân Xám", "Black Gold" to "Đen Vân Vàng", "Jade" to "Xanh Ngọc")
     fun name(k: String) = when (k) {
@@ -53,7 +53,7 @@ object SkinList {
         "marble" -> t("Marble", "Cẩm Thạch"); "clear" -> t("Transparent", "Trong Suốt"); "lacquer" -> t("Lacquer", "Sơn Mài")
         "ceramic" -> t("Blue Ceramic", "Gốm Men Lam"); "carbon" -> t("Carbon Fibre", "Sợi Carbon"); "leather" -> t("Leather", "Da Thuộc")
         "alu" -> t("Brushed Aluminium", "Nhôm Xước"); "gold" -> t("Gold", "Vàng Gold"); "neon" -> t("Night Neon", "Neon Đêm")
-        "cassette" -> t("Cassette", "Băng Cassette"); "tinted" -> t("Tinted Glass", "Kính Mờ Màu"); else -> k
+        "cassette" -> t("Cassette", "Băng Cassette"); "tinted" -> t("Tinted Glass", "Kính Mờ Màu"); else -> SkinArt2.name(k)
     }
 }
 
@@ -62,7 +62,7 @@ private val SUBW = Color(0xFFE8DCD0)
 private val INK = Color(0xFF1E2333)
 private val INKSUB = Color(0xFF4A5068)
 
-fun skinStyle(key: String = Prefs.skin.value): SkinStyle = Motifs.skinMotif(key)?.let { motifSkinStyle(it) } ?: when (key) {
+fun skinStyle(key: String = SkinArt2.effective(Prefs.skin.value)): SkinStyle = SkinArt2.style(key) ?: Motifs.skinMotif(key)?.let { motifSkinStyle(it) } ?: when (key) {
     "xp" -> when (Prefs.xpColour.value) {
         "silver" -> SkinStyle(INK, INKSUB, Color(0xFF2B3550), Color(0xFF8D90A6), 18.dp)
         "olive" -> SkinStyle(W, Color(0xFFF1F6E2), W, Color(0xFF3F5424), 18.dp)
@@ -91,8 +91,9 @@ fun skinStyle(key: String = Prefs.skin.value): SkinStyle = Motifs.skinMotif(key)
 }
 
 /** Paints the pill background for the chosen skin. */
-fun DrawScope.paintSkin(clock: Float, tilt: Float, key: String = Prefs.skin.value) {
+fun DrawScope.paintSkin(clock: Float, tilt: Float, key: String = SkinArt2.effective(Prefs.skin.value)) {
     val w = size.width; val h = size.height
+    if ((key in SkinArt2.KEYS || key.startsWith("c:")) && SkinArt2.paint(this, clock, key)) return
     fun vg(vararg c: Long) = drawRect(Brush.verticalGradient(c.map { Color(it) }))
     Motifs.skinMotif(key)?.let { paintMotifSkin(it, clock); return }
     when (key) {

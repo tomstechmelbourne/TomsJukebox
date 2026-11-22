@@ -32,23 +32,40 @@ import kotlin.math.sin
 fun EdgeLight(modifier: Modifier, radius: Dp, effectOverride: Int? = null, force: Boolean = false) {
     val clock by rememberClock()
     Canvas(modifier) {
-        if (!force && !Core.playing.value) return@Canvas
+        val uri = Core.uri.value
+        if (uri != EdgeChange.uri) { EdgeChange.uri = uri; EdgeChange.at = clock }
+        val since = clock - EdgeChange.at
+        var bright = Prefs.edgeBright.value * Prefs.edgeAlpha.value
+        if (!force) {
+            when (Prefs.edgeWhen.value) {
+                "always" -> {}
+                "change" -> { if (since > 3f) return@Canvas; if (since > 2f) bright *= (1f - (since - 2f)).coerceIn(0f, 1f) }
+                else -> if (!Core.playing.value) return@Canvas
+            }
+        }
         if (Anim.lowPower.value && !force) return@Canvas
         val auto = Prefs.edgeAuto.value && effectOverride == null
         val count = EdgeEffects.names.size
         val (chosen, mo) = Motifs.edgeStyle()
+        val favs = if (Prefs.edgeFavRotate.value) Motifs.favs("edge").mapNotNull { it.removePrefix("e:").toIntOrNull() }.filter { it in 0 until count } else emptyList()
         val effect = effectOverride ?: when {
-            Prefs.edgeRandom.value -> ((Core.uri.value.hashCode() and 0x7fffffff) % count)
+            favs.isNotEmpty() -> favs[(uri.hashCode() and 0x7fffffff) % favs.size]
+            Prefs.edgeRandom.value -> ((uri.hashCode() and 0x7fffffff) % count)
             auto -> ((clock / 30f).toInt() % count)
+            Prefs.edgeEffect.value == -2 -> SkinArt2.edge(SkinArt2.effective(Prefs.skin.value)) ?: 0
             else -> chosen
         }
-        drawEdge(effect, clock, radius.toPx(), if (mo != null && effectOverride == null) mo.colours.drop(1) else edgeColours(), Prefs.edgeThick.value.dp.toPx(), Prefs.edgeBright.value,
-            EdgeEffects.speeds[Prefs.edgeSpeed.value.coerceIn(0, 4)])
+        drawEdge(effect, clock, radius.toPx(), if (mo != null && effectOverride == null) mo.colours.drop(1) else edgeColours(), Prefs.edgeThick.value.dp.toPx(), bright,
+            EdgeEffects.speeds[Prefs.edgeSpeed.value.coerceIn(0, 4)], if (since < 2.5f) since else -1f)
     }
 }
 
+internal object EdgeChange { var uri: String = ""; var at: Float = -99f }
+
 fun edgeColours(): List<Color> = when (Prefs.edgeColour.value) {
     "rainbow" -> BarColours.gradients["rainbow"]!!
+    "multi" -> listOf(Color(0xFF48B0C8), Color(0xFFFBB040), Color(0xFFFF5E7E), Color(0xFF7EE3C1), Color(0xFFB45CFF))
+    "skin" -> skinStyle(SkinArt2.effective(Prefs.skin.value)).let { listOf(it.border.copy(alpha = 1f), it.btn.copy(alpha = 1f)) }
     "brand" -> listOf(SKY, ORANGE)
     "custom" -> listOf(Color(Prefs.edgeCustom.value), Color(Prefs.edgeCustom.value).copy(alpha = 0.8f))
     else -> Core.palette.value.map { Color(it) }
@@ -61,7 +78,7 @@ private fun colourAt(cols: List<Color>, f: Float): Color {
     return lerp(cols[i], cols[(i + 1) % cols.size], x - x.toInt())
 }
 
-fun DrawScope.drawEdge(effect: Int, time: Float, radiusPx: Float, cols: List<Color>, thick: Float, bright: Float, speed: Float) {
+fun DrawScope.drawEdge(effect: Int, time: Float, radiusPx: Float, cols: List<Color>, thick: Float, bright: Float, speed: Float, change: Float = -1f) {
     val inset = thick / 2 + 1
     val path = Path().apply {
         addRoundRect(RoundRect(inset, inset, size.width - inset, size.height - inset, CornerRadius(max(0f, radiusPx - inset))))
@@ -98,7 +115,7 @@ fun DrawScope.drawEdge(effect: Int, time: Float, radiusPx: Float, cols: List<Col
     }
 
     when (effect) {
-        0 -> for (k in 0 until 3) seg(t * len * 0.18f + k * len / 3f, len * 0.12f, colourAt(cols, k / 3f))       // chasing streaks
+        0 -> for (k in 0 until 3) seg(t * len * 0.18f + k * len / 3f, len * 0.12f * Prefs.edgeLen.value, colourAt(cols, k / 3f))       // chasing streaks
         1 -> {                                                                                                      // shooting star
             val head = t * len * 0.28f
             for (k in 0 until 14) {
@@ -106,7 +123,8 @@ fun DrawScope.drawEdge(effect: Int, time: Float, radiusPx: Float, cols: List<Col
                 seg(head - len * 0.22f * f, len * 0.022f, colourAt(cols, f * 0.5f), thick * (1f - f * 0.7f), a * (1f - f))
             }
         }
-        2 -> rotate(t * 90f) { wholeBrush(Brush.sweepGradient(BarColours.gradients["rainbow"]!! + BarColours.gradients["rainbow"]!!.first(), center)) }
+        2 -> { val rb = BarColours.gradients["rainbow"]!!; val sh = (t * 0.25f) % 1f; val ring = List(12) { colourAt(rb, it / 12f + sh) }
+            wholeBrush(Brush.sweepGradient(ring + ring.first(), center)) }
         3 -> whole(colourAt(cols, t * 0.05f), a * (0.15f + 0.85f * sin(t * 1.6f).let { it * it }))                // breathing
         4 -> {                                                                                                      // music beat
             val lv = levelsAt(time); val avg = lv.average().toFloat()
@@ -156,6 +174,7 @@ fun DrawScope.drawEdge(effect: Int, time: Float, radiusPx: Float, cols: List<Col
             seg(t * len * 0.12f + len / 2, len * 0.18f, Color(0xFF7FD3FF), thick, a * 0.8f)
         }
         in 12..27 -> drawEdge2(effect, t, time, path, pm, len, radiusPx, cols, thick, a, beatBoost)
+        in 28..55 -> drawEdge3(effect, t, time, path, pm, len, radiusPx, cols, thick, a, change)
         else -> whole(colourAt(cols, 0f))
     }
 }

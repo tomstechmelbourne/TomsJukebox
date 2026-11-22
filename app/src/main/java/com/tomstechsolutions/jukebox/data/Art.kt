@@ -31,7 +31,8 @@ object Art {
         if (key in missing) return@withContext null
         var bmp: Bitmap? = null
         try {
-            if (uri.startsWith("http")) {
+            com.tomstechsolutions.jukebox.ui.Batch.coverFile(ctx, uri)?.let { f -> bmp = decodeScaled(f.readBytes(), size) }
+            if (bmp != null) { } else if (uri.startsWith("http")) {
                 val c = URL(uri).openConnection() as HttpURLConnection
                 c.connectTimeout = 8000; c.readTimeout = 8000
                 c.setRequestProperty("User-Agent", "TomsJukebox/0.9.4 (Android)")

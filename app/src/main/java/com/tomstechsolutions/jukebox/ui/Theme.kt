@@ -114,8 +114,16 @@ object EdgeEffects {
         "Heartbeat" to "Tim Đập", "Bass Runner" to "Chạy Theo Bass", "Edge Bars" to "Cột Sóng Viền", "Fireworks" to "Pháo Hoa",
         "Opposite Streaks" to "Vệt Ngược Chiều", "Four Corners" to "Bốn Góc Đuổi Nhau", "Falling Stars" to "Mưa Sao Rơi", "Lightning" to "Tia Chớp",
         "Electric" to "Điện Từ", "Diamond Glints" to "Ánh Kim Cương", "Christmas Lights" to "Đèn Giáng Sinh", "Tết Lanterns" to "Đèn Tết",
+        "Basic" to "Cơ Bản", "Multicolour" to "Đa Sắc", "Glow" to "Tỏa Sáng", "Glitter" to "Kim Tuyến", "Bubbles" to "Bong Bóng",
+        "Hearts" to "Trái Tim", "Spotlight" to "Đèn Rọi", "Echo" to "Tiếng Vọng", "Eclipse" to "Nhật Thực", "Dots" to "Chấm Bi",
+        "Boomerang" to "Boomerang", "Celebrate" to "Ăn Mừng", "Galaxy" to "Thiên Hà", "Loop" to "Vòng Lặp", "Black Hole" to "Hố Đen",
+        "Sea Waves" to "Sóng Biển", "Silk Ribbon" to "Dải Lụa Viền", "Amp LEDs" to "Đèn LED Ampli", "Moonlight" to "Ánh Trăng",
+        "Fireflies" to "Đom Đóm", "Neon Rain" to "Mưa Neon", "Heart Monitor" to "Điện Tâm Đồ", "Liquid Glass Rim" to "Viền Kính Lỏng",
+        "Cherry Blossom" to "Hoa Anh Đào Rơi", "Blue Plasma" to "Plasma Xanh", "Matrix Rim" to "Ma Trận", "Hội An Lanterns" to "Đèn Lồng Hội An",
+        "Two Cover Colours" to "Hai Màu Ảnh Bìa Nhịp Thở",
     )
-    fun name(i: Int) = names.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
+    val SAMSUNG = 28..42
+    fun name(i: Int) = if (i == -2) t("Follow Skin (the effect made for each skin)", "Theo Skin (kiểu đi kèm từng skin)") else names.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
     val speeds = listOf(0.3f, 0.6f, 1f, 1.7f, 2.8f)
     fun speedName(i: Int) = listOf(t("Very Slow", "Rất Chậm"), t("Slow", "Chậm"), t("Normal", "Vừa"), t("Fast", "Nhanh"), t("Very Fast", "Rất Nhanh"))[i.coerceIn(0, 4)]
 }

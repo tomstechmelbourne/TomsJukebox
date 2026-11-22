@@ -102,7 +102,9 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
             "grain" -> FlowRow { SkinList.woodTypes.forEachIndexed { i, (en, vi) -> Chip(t(en, vi), Prefs.woodType.value == i, th) { Prefs.woodType.value = i } } }
             "marble" -> FlowRow { SkinList.marbleTypes.forEachIndexed { i, (en, vi) -> Chip(t(en, vi), Prefs.marbleType.value == i, th) { Prefs.marbleType.value = i } } }
             "pill", "slim" -> FlowRow { PillColours.list.indices.forEach { i -> Chip(PillColours.name(i), Prefs.pillColour.value == i, th) { Prefs.pillColour.value = i } } }
+            "titan" -> FlowRow { listOf(t("Titanium", "Titan"), t("Granite", "Đá Granite")).forEachIndexed { i, n -> Chip(n, Prefs.titanType.value == i, th) { Prefs.titanType.value = i } } }
         }
+        SkinExtras(act, th)
         Pill(Modifier.padding(vertical = 8.dp), big = true)
         SliderRow(t("Pill Transparency", "Độ Trong Suốt Viên Thuốc"), th, 1f - Prefs.pillAlpha.value, 0f..0.95f, label = "${((1f - Prefs.pillAlpha.value) * 100).toInt()}%") { Prefs.pillAlpha.value = 1f - it }
         SliderRow(t("Wave Strength", "Độ Đậm Sóng Nhạc"), th, Prefs.waveStrength.value, 0f..1.6f, label = "${(Prefs.waveStrength.value * 100).toInt()}%") { Prefs.waveStrength.value = it }
@@ -128,18 +130,26 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         // ---------- edge lighting ----------
         SectionTitle(t("Edge Lighting", "Ánh Sáng Chạy Viền"), th)
         Card(th) {
-            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("Only while music is playing.", "Chỉ chạy khi đang phát nhạc.")) { Prefs.edgeOn.value = it }
+            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("56 effects – choose with \"Edge Lighting › Change…\" above.", "56 kiểu – chọn ở mục \"Ánh Sáng Chạy Viền › Đổi…\" ở trên.")) { Prefs.edgeOn.value = it }
             Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(14.dp))) { EdgePreview(Motifs.edgeStyle().first, Modifier.fillMaxSize()) }
             Text(t("Change the effect with \"Edge Lighting › Change…\" above.", "Đổi kiểu bằng mục \"Ánh Sáng Chạy Viền › Đổi…\" ở trên."), color = th.muted, fontSize = 12.sp)
             SliderRow(t("Speed", "Tốc Độ") + "  ( [ ] )", th, Prefs.edgeSpeed.value.toFloat(), 0f..4f, 3, EdgeEffects.speedName(Prefs.edgeSpeed.value)) { Prefs.edgeSpeed.value = it.toInt() }
             Text(t("Colour", "Màu"), color = th.text)
             FlowRow {
-                listOf("cover" to t("From Cover", "Theo Ảnh Bìa"), "rainbow" to t("Rainbow", "Cầu Vồng"), "brand" to t("Tom's Colours", "Màu Tom's"), "custom" to t("Custom", "Tự Chọn"))
+                listOf("cover" to t("From Cover", "Theo Ảnh Bìa"), "rainbow" to t("Rainbow", "Cầu Vồng"), "brand" to t("Tom's Colours", "Màu Tom's"),
+                    "skin" to t("Follow Skin", "Theo Skin"), "multi" to t("Multicolour", "Đa Sắc"), "custom" to t("Custom", "Tự Chọn"))
                     .forEach { (k, s) -> Chip(s, Prefs.edgeColour.value == k, th) { Prefs.edgeColour.value = k } }
             }
             if (Prefs.edgeColour.value == "custom") HuePicker(Prefs.edgeCustom.value, th) { Prefs.edgeCustom.value = it }
             SliderRow(t("Thickness", "Độ Dày"), th, Prefs.edgeThick.value, 2f..10f, label = "${Prefs.edgeThick.value.toInt()}") { Prefs.edgeThick.value = it }
             SliderRow(t("Brightness", "Độ Sáng"), th, Prefs.edgeBright.value, 0.2f..1f, label = "${(Prefs.edgeBright.value * 100).toInt()}%") { Prefs.edgeBright.value = it }
+            SliderRow(t("Opacity", "Độ Trong Suốt"), th, Prefs.edgeAlpha.value, 0.15f..1f, label = "${(Prefs.edgeAlpha.value * 100).toInt()}%") { Prefs.edgeAlpha.value = it }
+            SliderRow(t("Trail Length", "Độ Dài Vệt Sáng"), th, Prefs.edgeLen.value, 0.4f..2.5f, label = String.format(Locale.US, "%.1f×", Prefs.edgeLen.value)) { Prefs.edgeLen.value = it }
+            Text(t("When", "Lúc Chạy"), color = th.text)
+            FlowRow {
+                listOf("always" to t("Always", "Luôn Luôn"), "playing" to t("While Playing", "Khi Đang Phát"), "change" to t("Flash On Song Change", "Lóe Lên Khi Đổi Bài"))
+                    .forEach { (k, s) -> Chip(s, Prefs.edgeWhen.value == k, th) { Prefs.edgeWhen.value = k } }
+            }
             Text(t("Where", "Chạy Ở Đâu"), color = th.text)
             FlowRow {
                 listOf("window" to t("Screen Edge", "Viền Màn Hình"), "pill" to t("Around The Pill", "Quanh Thanh Viên Thuốc"), "both" to t("Both", "Cả Hai"))
@@ -148,6 +158,8 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
             SwitchRow(t("Pulse With The Beat", "Nhấp Nháy Theo Nhịp"), th, Prefs.edgeBeat.value) { Prefs.edgeBeat.value = it }
             SwitchRow(t("Change Effect Automatically", "Tự Đổi Hiệu Ứng"), th, Prefs.edgeAuto.value, t("A new effect every 30 seconds.", "Mỗi 30 giây đổi một kiểu.")) { Prefs.edgeAuto.value = it }
             SwitchRow(t("Random For Each Song", "Ngẫu Nhiên Mỗi Bài"), th, Prefs.edgeRandom.value) { Prefs.edgeRandom.value = it; if (it) Prefs.edgeAuto.value = false }
+            SwitchRow(t("Rotate My ★ Favourites (one per song)", "Xoay Vòng Kiểu ★ Yêu Thích (mỗi bài một kiểu)"), th, Prefs.edgeFavRotate.value,
+                t("Long-press an effect in the picker to mark it ★.", "Nhấn giữ một kiểu trong ô chọn để đánh dấu ★.")) { Prefs.edgeFavRotate.value = it }
             SwitchRow(t("Light The Screen Edge", "Chạy Viền Màn Hình"), th, Prefs.edgeScreen.value) { Prefs.edgeScreen.value = it }
             val auto = Prefs.edgeCorner.value < 0f
             SwitchRow(t("Match The Screen Corners Automatically", "Tự Khớp Góc Màn Hình"), th, auto, t("Turn off to set the corner yourself.", "Tắt để tự chỉnh độ bo góc.")) { Prefs.edgeCorner.value = if (it) -1f else 40f }
@@ -155,6 +167,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         }
 
         MoreExtras(act, th)
+        Extras097(act, th)
 
         // ---------- sleep, driving ----------
         SectionTitle(t("Sleep Timer And Driving", "Hẹn Giờ Và Lái Xe"), th)

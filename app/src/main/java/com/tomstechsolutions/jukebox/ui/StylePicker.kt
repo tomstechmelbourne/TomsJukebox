@@ -78,11 +78,18 @@ object Pickers {
     fun items(cat: String): List<PickItem> = when (cat) {
         "pack" -> motifs()
         "theme" -> Themes.list.map { PickItem(it.key, it.name, basic) } + motifs()
-        "skin" -> SkinList.keys.map { PickItem(it, SkinList.name(it), basic) } + motifs()
+        "skin" -> SkinList.keys.map { PickItem(it, SkinList.name(it), if (it in SkinArt2.KEYS) setOf("new", "basic") else basic) } +
+            SkinArt2.customs().mapIndexed { i, c -> PickItem("c:$i", c.optString("name", "?"), setOf("new")) } + motifs()
         "btn" -> ButtonArt.names.indices.map { PickItem("b:$it", ButtonArt.name(it), basic) } + motifs()
         "btncol" -> listOf("white" to t("White", "Trắng"), "cover" to t("From Cover", "Theo Ảnh Bìa"), "theme" to t("Theme Colour", "Màu Giao Diện"), "custom" to t("Custom", "Tự Chọn"))
             .map { PickItem(it.first, it.second, basic) } + motifs()
-        "edge" -> EdgeEffects.names.indices.map { PickItem("e:$it", EdgeEffects.name(it), basic) } + motifs()
+        "edge" -> listOf(PickItem("e:-2", EdgeEffects.name(-2), basic)) + EdgeEffects.names.indices.map { i ->
+            val g = (if (i < 28) basic else setOf("new")).toMutableSet()
+            if (i in EdgeEffects.SAMSUNG) g += "samsung"
+            if (i in setOf(31, 32, 33, 37, 39, 40, 43, 44, 48, 52, 55)) g += "colour"
+            if (i in setOf(43, 46, 47, 51)) g += "nature"
+            if (i == 54) { g += "vn"; g += "east" }
+            PickItem("e:$i", EdgeEffects.name(i), g) } + motifs()
         "bar" -> BarColours.list.map { PickItem(it.third, t(it.first, it.second), basic) } + PickItem("custom", t("Custom Colour", "Tự Chọn Màu"), basic) + motifs()
         else -> VizStyles.names.indices.filter { it !in VizStyles.removed }.map { PickItem("v:$it", VizStyles.name(it), Motifs.groups(it) + (if (it < 36) basic else emptySet())) }
     }

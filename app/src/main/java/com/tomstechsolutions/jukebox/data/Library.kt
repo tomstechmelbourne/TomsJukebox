@@ -41,6 +41,9 @@ object Library {
             }
         } catch (_: Exception) { }
         val hid = Prefs.hiddenSet()
+        val ov = com.tomstechsolutions.jukebox.ui.Batch.overrides()
+        if (ov.length() > 0) out.keys.toList().forEach { k -> ov.optJSONObject(k)?.let { o -> out[k] = out[k]!!.copy(
+            title = o.optString("title", out[k]!!.title), artist = o.optString("artist", out[k]!!.artist), album = o.optString("album", out[k]!!.album)) } }
         all.value = out.values.toList()
         tracks.value = out.values.filter { it.uri !in hid }.sortedWith(compareBy({ it.artist.lowercase() }, { it.album.lowercase() }, { it.trackNo }, { it.title.lowercase() }))
         scanning.value = false

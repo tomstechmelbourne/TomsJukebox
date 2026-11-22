@@ -145,6 +145,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Anim.checkBattery(this)
+        if (Prefs.deskLyrics.value) LyricsOverlay.update(this)
         val now = hasAudio()
         if (now && !audioAllowed.value) { audioAllowed.value = true; lifecycleScope.launch { Library.scan(this@MainActivity) } }
     }

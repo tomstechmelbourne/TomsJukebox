@@ -65,6 +65,7 @@ class PlaybackService : MediaSessionService() {
             override fun onAudioSessionIdChanged(audioSessionId: Int) { eq.attach(audioSessionId); viz.attach(audioSessionId) }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) sleep.onAutoTransition()
+                mediaItem?.mediaId?.let { id -> com.tomstechsolutions.jukebox.data.Library.byUri(id)?.let { com.tomstechsolutions.jukebox.ui.History.add(this@PlaybackService, it) } }
                 Core.saveQueue(); updateWidgets()
             }
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) sleep.onEnded(); updateWidgets() }
@@ -75,6 +76,15 @@ class PlaybackService : MediaSessionService() {
                 setShake(isPlaying && Prefs.shakeSkip.value)
             }
             override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) { updateWidgets() }
+            override fun onMetadata(metadata: androidx.media3.common.Metadata) {
+                // radio: the song name the station sends (ICY StreamTitle)
+                for (i in 0 until metadata.length()) {
+                    val e = metadata.get(i)
+                    if (e is androidx.media3.extractor.metadata.icy.IcyInfo && !e.title.isNullOrBlank() && Core.kind.value == "radio") {
+                        Core.artist.value = e.title!!; Core.radioSong.value = e.title!!; updateWidgets()
+                    }
+                }
+            }
         })
         eq.attach(player.audioSessionId)
         viz.attach(player.audioSessionId)
@@ -196,6 +206,8 @@ class PlaybackService : MediaSessionService() {
     private var deviceCallbackSince = 0L
     private val deviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) {
+            if (Prefs.usbDac.value && added.any { it.type == AudioDeviceInfo.TYPE_USB_DEVICE || it.type == AudioDeviceInfo.TYPE_USB_HEADSET })
+                main.postDelayed({ com.tomstechsolutions.jukebox.ui.Toasts.show(com.tomstechsolutions.jukebox.ui.UsbDac.apply(this@PlaybackService)) }, 800)
             if (System.currentTimeMillis() - deviceCallbackSince < 3000) return
             if (!Prefs.autoPlayHeadset.value || player.isPlaying || player.mediaItemCount == 0) return
             val types = mutableSetOf(AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)

@@ -114,6 +114,7 @@ object Motifs {
         "all" to ("All" to "Tất Cả"), "fav" to ("★ Favourites" to "★ Yêu Thích"), "recent" to ("Recent" to "Gần Đây"), "basic" to ("Basic" to "Cơ Bản"),
         "east" to ("Eastern" to "Phương Đông"), "vn" to ("Vietnam" to "Việt Nam"), "cn" to ("China" to "Trung Quốc"), "tibet" to ("Tibet" to "Tây Tạng"),
         "nature" to ("Nature" to "Thiên Nhiên"), "stage" to ("Stage" to "Sân Khấu"), "music" to ("Music" to "Âm Nhạc"), "modern" to ("Modern" to "Hiện Đại"), "colour" to ("Multicolour" to "Nhiều Màu"), "classic" to ("Classic" to "Cổ Điển"),
+        "samsung" to ("Samsung Style" to "Kiểu Samsung"), "new" to ("New In 0.9.7" to "Mới Ở 0.9.7"),
     )
 
     // ---- which theme a setting points at ----

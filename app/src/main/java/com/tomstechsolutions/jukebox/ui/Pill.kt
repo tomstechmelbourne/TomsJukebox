@@ -256,9 +256,9 @@ fun Pill(modifier: Modifier = Modifier, big: Boolean, onOpen: () -> Unit = {}, o
                             CtlBtn(ButtonArt.NEXT, 26.dp, btnCol, seekDir = if (radio) 0 else 1) { if (radio) Core.nextStation() else Core.next() }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(fmtTime(Core.position.longValue), color = st.sub, fontSize = 11.sp)
+                            Text(fmtTime(Core.position.longValue), color = lcdOr(st.sub), fontSize = 11.sp)
                             TimeBar(Modifier.weight(1f).padding(horizontal = 4.dp), 6.dp, 8.dp)
-                            Text(if (radio) "LIVE" else fmtTime(Core.duration.longValue), color = st.sub, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                            Text(if (radio) "LIVE" else fmtTime(Core.duration.longValue), color = lcdOr(st.sub), fontSize = 11.sp, maxLines = 1, softWrap = false)
                             if (slim) { if (recOn) CtlBtn(recKind, 22.dp, btnCol) { toggleRec() }; CtlBtn(playKind, 24.dp, btnCol) { Core.toggle() } }
                         }
                     }
@@ -311,9 +311,9 @@ fun Pill(modifier: Modifier = Modifier, big: Boolean, onOpen: () -> Unit = {}, o
                     }
                     // hai đầu viên thuốc bo tròn: lùi giờ vào trong để không bị cắt mất số phút, giây
                     Row(Modifier.padding(start = if (large) 30.dp else 22.dp, end = if (large) 24.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(fmtTime(Core.position.longValue), color = st.sub, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                        Text(fmtTime(Core.position.longValue), color = lcdOr(st.sub), fontSize = 11.sp, maxLines = 1, softWrap = false)
                         TimeBar(Modifier.weight(1f).padding(horizontal = 6.dp), if (large) 8.dp else 6.dp, if (large) 9.dp else 7.dp)
-                        Text(if (radio) "LIVE" else fmtTime(Core.duration.longValue), color = st.sub, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                        Text(if (radio) "LIVE" else fmtTime(Core.duration.longValue), color = lcdOr(st.sub), fontSize = 11.sp, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -332,3 +332,7 @@ fun SleepBadge(c: Color) {
     if (Core.recording.value) Text("  ● REC", color = Color(0xFFFF5252), fontSize = 11.sp, fontWeight = FontWeight.Bold)
 }
 
+
+
+/** The LCD colour (Màu Màn Hình LCD) for time digits when chosen or when a 0.9.7 skin is on. */
+fun lcdOr(c: Color): Color { val k = SkinArt2.effective(Prefs.skin.value); return if (SkinArt2.lcdActive(k)) SkinArt2.lcdColour(k) else c }
