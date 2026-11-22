@@ -206,7 +206,7 @@ class CompactMixin:
         self.drawer_eq.setVisible(eq)
         if eq:
             self.eq_inline.layout().activate()
-            self.drawer_eq.setFixedHeight(self.eq_inline.layout().minimumSize().height() + 14)
+            self.drawer_eq.setFixedHeight(max(self.eq_inline.layout().minimumSize().height(), self.eq_inline.sizeHint().height()) + 14)
         self.drawer_ly.setVisible(ly)
         self.drawer_pl.setVisible(pl)
         self.overlay.setVisible(eq or ly or pl)

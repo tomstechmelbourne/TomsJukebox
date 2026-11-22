@@ -1,4 +1,4 @@
-TOM'S JUKEBOX 0.9.6-beta (Windows)
+TOM'S JUKEBOX 0.9.7-beta (Windows)
 One of Tom's Technology Solutions Products
 Focus On One Thing And Do It Well
 ==========================================================
@@ -10,7 +10,7 @@ của bản Android, trong một cửa sổ nhỏ gọn kiểu jetAudio / Winamp
 
 CÁCH CÀI (CÁCH DỄ NHẤT)
 -----------------------
-1. Chạy TomsJukebox-0.9.6-beta-Setup.exe, bấm Next tới Finish.
+1. Chạy TomsJukebox-0.9.7-beta-Setup.exe, bấm Next tới Finish.
    - Có lối tắt ngoài Desktop và trong Start Menu.
    - Windows có thể hiện "Windows protected your PC" vì chương trình chưa ký số:
      bấm "More info" rồi "Run anyway".
@@ -20,10 +20,56 @@ CÁCH CÀI (CÁCH DỄ NHẤT)
 
 CÁCH CÀI TỪ MÃ NGUỒN (file zip, giống các bản trước)
 ---------------------------------------------------
-1. Giải nén TomsJukebox-0.9.6-beta.zip ra MỘT THƯ MỤC MỚI.
+1. Giải nén TomsJukebox-0.9.7-beta.zip ra MỘT THƯ MỤC MỚI.
 2. Chạy cai_dat.bat (một lần), rồi mở bằng lối tắt "Tom's Jukebox" ngoài Desktop hoặc chay.bat.
    - chay_demo.bat: mở với nhạc mẫu, dữ liệu riêng.  - chay_kiem_loi.bat: mở kèm cửa sổ đen để xem lỗi.
    - build_exe.bat: đóng gói thành TomsJukebox.exe.
+
+
+CÓ GÌ MỚI Ở BẢN 0.9.7-beta
+--------------------------
+Cửa Sổ Kiểu jetAudio
+- Cửa sổ chính nhỏ gọn 440 × 158: màn hình LCD (tên bài chạy chữ, giờ số to – bấm vào giờ để đổi
+  sang thời gian còn lại, định dạng, sóng nhạc nhỏ), cụm nút ⏮ ▶ ⏭ ⏹ (● Thâu khi nghe radio /
+  podcast), núm âm lượng (kéo lên xuống hoặc lăn chuột), thanh thời gian.
+- Hàng nút EQ · PL · LY · ⏲ · Mini · x2 · ▭: bấm EQ / LY / PL thì ngăn Chỉnh Âm / Lời Bài Hát /
+  Danh Sách – Thư Viện – Radio – Podcast – Đĩa CD – Bản Thâu trượt ra bên dưới; bấm lại thì thu vào.
+- Thu Gọn 1 Dòng: bấm ▭ hoặc bấm đúp vào thanh tiêu đề (Ctrl+Shift+W).
+- Cỡ x1 / x2 (Ctrl+Shift+D). Chương trình nhớ cỡ, vị trí và ngăn nào đang mở.
+- Menu Winamp nằm ở nút ≡ trên thanh tiêu đề; các phím tắt vẫn như cũ.
+- Kiểu thanh chính (Xem › Kiểu Thanh Chính): Màn Hình LCD (jetAudio), Mặc Định (Tom's Tech) bản nhỏ,
+  Viên Thuốc bản nhỏ.
+
+Ánh Sáng Chạy Viền: 56 kiểu (thêm 28)
+- 15 kiểu theo Samsung: Cơ Bản, Đa Sắc, Tỏa Sáng, Kim Tuyến, Bong Bóng, Trái Tim, Đèn Rọi, Tiếng Vọng,
+  Nhật Thực, Chấm Bi, Boomerang, Ăn Mừng, Thiên Hà, Vòng Lặp, Hố Đen.
+- 13 kiểu riêng: Sóng Biển, Dải Lụa Viền, Đèn LED Ampli, Ánh Trăng, Đom Đóm, Mưa Neon, Điện Tâm Đồ,
+  Viền Kính Lỏng, Hoa Anh Đào Rơi, Plasma Xanh, Ma Trận, Đèn Lồng Hội An, Hai Màu Ảnh Bìa Nhịp Thở.
+- Chỉnh thêm: Độ Trong Suốt, Độ Dài Vệt Sáng, màu Theo Skin / Đa Sắc, Lúc Chạy (Luôn Luôn / Khi Đang
+  Phát / Lóe Lên Khi Đổi Bài), Xoay Vòng Kiểu ★ Yêu Thích. Kiểu "Theo Skin" dùng viền đi kèm từng skin.
+
+Skin: thêm 14 skin
+- Ampli Hi-Fi, Đèn Nixie, LCD Xanh Lá, Đài Radio Gỗ Xưa, Boombox 80, Đầu Đĩa Than, Bảng Đồng Hồ Xe,
+  Màn Hình Phi Thuyền, Synthwave 80, Hologram Óng Ánh, Titan / Đá Granite, Khảm Xà Cừ, Lụa Hà Đông,
+  Gạch Bông Sài Gòn. Mỗi skin có sẵn viền sáng và màu LCD hợp với nó.
+- Màu Màn Hình LCD (6 màu hoặc theo skin), Đổi Skin Theo Giờ (sáng / tối), Tự Làm Skin (ảnh nền
+  của Tom, màu nền, màu nút, màu LCD, kiểu viền sáng) – ở trang Giao Diện.
+
+Tính Năng Mới
+- Đổi Loa / Tai Nghe và Âm Thanh Độc Quyền (WASAPI) – Tùy Chọn.
+- Phím Tắt Toàn Hệ Thống, chạy cả khi đang dùng chương trình khác: Ctrl+Alt + → / ← (bài kế / trước),
+  Space (phát / dừng), ↑ / ↓ (âm lượng), L (lời nổi), M (mini), S (dừng).
+- Lời Bài Hát Nổi Trên Màn Hình (Ctrl+Shift+L): kéo đi đâu cũng được, chuột phải để đổi cỡ chữ.
+- Tự Quét Khi Cắm Ổ Nhạc Ngoài.
+- Sửa Hàng Loạt (Ctrl+B hoặc chuột phải vào các bài đã chọn): đổi tên file theo mẫu
+  {track:02} - {artist} - {title}…, sửa thông tin tất cả, tìm ảnh bìa còn thiếu (MusicBrainz).
+- Chép Nhạc Ra USB Cho Xe (Ctrl+U): FLAC / ALAC / WAV đổi sang MP3 320/256/192 kbps, MP3 chép y nguyên,
+  xếp thư mục theo playlist hoặc Nghệ Sĩ / Album.
+- Radio: hiện tên bài đài đang phát; Thâu Radio: Mỗi Bài Một File (Tùy Chọn).
+- Đồng Bộ Với Điện Thoại (Tùy Chọn): Yêu Thích ★, playlist, kênh podcast, chỗ nghe dở – qua mạng
+  Wi-Fi trong nhà với mã PIN, không qua server nào, không xoá gì.
+- Tổng Kết Năm (Ctrl+Y): top bài, nghệ sĩ, thể loại, số giờ nghe, theo tháng; lưu thành hình.
+- Mở Cùng Windows (nằm ở khay hệ thống).
 
 
 CÓ GÌ MỚI Ở BẢN 0.9.6-beta
@@ -161,17 +207,25 @@ PHẦN CHƯA THỬ ĐƯỢC TRÊN MÁY THẬT
 -------------------------------
 - Bộ cài Setup.exe và file .exe đã được build và tự kiểm tra trên máy Windows của GitHub
   (không có loa, không có người bấm), CHƯA cài thử trên máy của Tom.
+- Bản 0.9.7: Âm Thanh Độc Quyền (WASAPI) và Đổi Loa với loa thật, phím tắt Ctrl+Alt khi đang ở
+  chương trình khác, cắm ổ ngoài để tự quét, Mở Cùng Windows, Đồng Bộ với điện thoại thật qua Wi-Fi
+  (Windows có thể hỏi cho phép trên "mạng riêng"), chép USB ra ổ USB thật.
+- Âm Thanh Độc Quyền: chương trình vẫn đổi nhạc về 44,1 kHz trước khi phát, nên chưa phải
+  "nguyên gốc" tuyệt đối với file 96 kHz; Windows không trộn tiếng các chương trình khác vào.
 - Loa / card âm thanh thật, ổ đĩa CD thật, phím media trên bàn phím, biểu tượng khay hệ thống.
 - Mạng thật: radio, podcast (nhóm, HQ, tự lưu), lời bài hát online, MusicBrainz, Phát Ra TV (DLNA).
 - Không tìm thấy kênh podcast của: BBC Tiếng Việt, Radio Chân Trời Mới, SBTN, Chân Lý Á Châu,
   VietCatholic, VietVatican. Hiện không có podcast 10 News đang cập nhật.
-- Đã thử: 83 kiểu hình ảnh theo nhạc, 70 bộ chủ đề, 28 viền sáng, 13 bộ nút, các trang và cửa sổ,
-  cắt đoạn podcast A–B, chụp hình từng trang để soát chữ bị cắt.
+- Đã thử: 83 kiểu hình ảnh theo nhạc, 70 bộ chủ đề, 56 viền sáng, 34 skin, 13 bộ nút, các trang và
+  cửa sổ, cửa sổ jetAudio (3 kiểu, x2, thu gọn, các ngăn), cắt đoạn podcast A–B, đổi FLAC sang MP3,
+  đổi tên theo mẫu, đồng bộ (ghép dữ liệu), tổng kết năm, chụp hình từng trang để soát chữ bị cắt.
 
 
 GHI CHÚ
 -------
 - Phông chữ Sài Gòn 1985: tác giả Thái Hiệu / Fontzin.
+- Ảnh bìa tìm trên mạng lấy từ MusicBrainz và Cover Art Archive.
+- Phím tắt Ctrl+Alt+L đã dùng cho lời nổi; Ctrl+L vẫn là Phát Địa Chỉ URL.
 - Giải mã âm thanh bằng FFmpeg (giấy phép LGPL) qua PyAV; xuất âm thanh bằng PortAudio.
 - Tên các đài và kênh podcast thuộc về đài phát. Winamp, jetAudio, Samsung là nhãn hiệu của chủ sở hữu.
 - Góp ý: bấm Góp Ý ở góc dưới bên phải (gửi tới tomstechmelbourne@gmail.com).

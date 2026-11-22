@@ -68,24 +68,6 @@ class MainWindow(CompactMixin, QMainWindow):
         QTimer.singleShot(300, self._after_show)
 
     # ================================================================ layout
-    def _statusbar(self):
-        sb = QStatusBar()
-        sb.setSizeGripEnabled(False)
-        self.setStatusBar(sb)
-        self.st_left = QLabel("")
-        from PySide6.QtWidgets import QSizePolicy
-        self.st_left.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        sb.addWidget(self.st_left, 1)
-        self.b_msgs = QToolButton()
-        self.b_msgs.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-        self.b_msgs.clicked.connect(self.show_messages)
-        self.b_fb = QToolButton()
-        self.b_fb.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-        self.b_fb.clicked.connect(self.feedback)
-        self.l_ver = QLabel()
-        for wdg in (self.b_msgs, QLabel("|"), self.b_fb, QLabel("|"), self.l_ver):
-            sb.addPermanentWidget(wdg)
-
     # ================================================================ look & language
     def set_font_step(self, s):
         self.db.set("font_step", int(s))
