@@ -6,7 +6,7 @@ from pathlib import Path
 
 APP_NAME = "Tom's Jukebox"
 APP_EXE = "TomsJukebox"
-VERSION = "0.9.6-beta"
+VERSION = "0.9.7-beta"
 BRAND = "Tom's Technology Solutions"
 SLOGAN = "Focus On One Thing And Do It Well"
 FEEDBACK_EMAIL = "tomstechmelbourne@gmail.com"

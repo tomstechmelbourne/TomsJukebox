@@ -6,7 +6,7 @@ import sys
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMenu,
-                               QMenuBar, QSizeGrip, QSlider, QStackedWidget, QStatusBar, QToolButton, QVBoxLayout, QWidget)
+                               QMenuBar, QPushButton, QSizeGrip, QSlider, QStackedWidget, QStatusBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import app_info, i18n
 from ..art.prefs import Prefs
@@ -48,8 +48,11 @@ class CompactMixin:
         self.shell = ShellFrame(self)
         self.setCentralWidget(self.shell)
         v = QVBoxLayout(self.shell)
-        v.setContentsMargins(8, 4, 8, 4)
+        v.setContentsMargins(3, 3, 3, 3)
         v.setSpacing(4)
+        self._shell_lay = v
+        # the old title bar and menu bar stay (hidden) so every existing call keeps working;
+        # the jetAudio bar paints its own title strip and opens the same menus from ≡
         self.titlebar = TitleBar(self)
         tb = self.titlebar
         self.logo, self.brand_box, self.slogan = tb.logo, tb.brand_box, tb.slogan
@@ -58,22 +61,58 @@ class CompactMixin:
         tb.btns["min"].clicked.connect(self.showMinimized)
         tb.btns["max"].clicked.connect(self.toggle_max)
         tb.btns["close"].clicked.connect(self.close)
-        v.addWidget(tb)
+        tb.hide()
         self.menu = QMenuBar()
         self.menu.setObjectName("Winamp")
         self.menu.setNativeMenuBar(False)
-        v.addWidget(self.menu)
-        self.pill = ArtPlayer(self)
-        self.pill.open_now.connect(lambda: self.go("now"))
-        self.pill.want_cast.connect(self.show_cast)
-        self.pill.want_menu.connect(self._player_menu)
-        self.pill.want_record.connect(self.toggle_record)
-        self.pill.want_fav.connect(self.fav_current)
-        v.addWidget(self.pill)
-        v.addWidget(self._btnrow())
+        self.menu.hide()
+        from .jetbar import JetBar
+        self.jet = JetBar(self)
+        self.pill = self.jet.art
+        self.jet.want_menu.connect(self._menu_popup)
+        self.jet.want_drawer.connect(self.toggle_drawer)
+        self.jet.want_sleep.connect(self.show_sleep)
+        self.jet.want_mini.connect(self.show_mini)
+        self.jet.want_scale.connect(self.toggle_scale)
+        self.jet.want_shade.connect(self.toggle_shade)
+        self.jet.want_pin.connect(lambda: self.toggle_pin(not Prefs.winOnTop.value))
+        self.jet.want_min.connect(self.showMinimized)
+        self.jet.want_close.connect(self.close)
+        self.jet.want_record.connect(self.toggle_record)
+        self.jet.want_cast.connect(self.show_cast)
+        self.jet.want_fav.connect(self.fav_current)
+        self.jet.want_player_menu.connect(self._player_menu)
+        v.addWidget(self.jet)
+        # drawer: EQ
+        from .dialogs import EQDialog
+        self.drawer_eq = QFrame()
+        self.drawer_eq.setObjectName("Panel")
+        ev = QVBoxLayout(self.drawer_eq)
+        ev.setContentsMargins(8, 4, 8, 4)
+        self.eq_inline = EQDialog(self)
+        self.eq_inline.setWindowFlags(Qt.Widget)
+        for b in self.eq_inline.findChildren(QPushButton):
+            if b.text() == tr("close"):
+                b.hide()
+        for sl in getattr(self.eq_inline, "sliders", []):
+            sl.setMinimumHeight(90)
+        ev.addWidget(self.eq_inline)
+        v.addWidget(self.drawer_eq)
+        # drawer: lyrics
+        from .lyricspanel import LyricsPanel
+        self.drawer_ly = LyricsPanel(self)
+        self.drawer_ly.setObjectName("Panel")
+        v.addWidget(self.drawer_ly)
+        # drawer: PL (tabs + pages)
+        self.drawer_pl = QFrame()
+        self.drawer_pl.setObjectName("PlDrawer")
+        plv = QVBoxLayout(self.drawer_pl)
+        plv.setContentsMargins(0, 0, 0, 0)
+        plv.setSpacing(4)
+        plv.addWidget(self._btnrow())
         self.tabbar = TabBar()
         self.tabbar.clicked.connect(self._tab_clicked)
-        v.addWidget(self.tabbar)
+        plv.addWidget(self.tabbar)
         self.panel = QFrame()
         self.panel.setObjectName("Panel")
         pv = QVBoxLayout(self.panel)
@@ -85,7 +124,9 @@ class CompactMixin:
         self.stack = QStackedWidget()
         self.stack.setObjectName("PageArea")
         pv.addWidget(self.stack, 1)
-        v.addWidget(self.panel, 1)
+        plv.addWidget(self.panel, 1)
+        self._pl_lay = plv
+        v.addWidget(self.drawer_pl, 1)
         self._statusbar()
         self.statusBar().setObjectName("ShellStatus")
         grip = QSizeGrip(self)
@@ -102,9 +143,176 @@ class CompactMixin:
         if Prefs.winOnTop.value:
             self.toggle_pin(True)
         self._tray()
-        self.resize(600, 860)
-        self.setMinimumSize(500, 420)
+        self._apply_drawers(initial=True)
         self._restore_geom()
+        from . import extras097
+        extras097.install(self)
+        if Prefs.deskLyrics.value:
+            QTimer.singleShot(800, self._desk_lyrics_apply)
+
+    def _statusbar(self):
+        """The status row (Tin Nhắn | Góp Ý | Phiên Bản) sits at the bottom of the PL drawer, inside the rounded window."""
+        from PySide6.QtWidgets import QSizePolicy, QStatusBar
+        sb = QStatusBar()
+        sb.setSizeGripEnabled(False)
+        self._sb = sb
+        self.st_left = QLabel("")
+        self.st_left.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        sb.addWidget(self.st_left, 1)
+        self.b_msgs = QToolButton()
+        self.b_msgs.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.b_msgs.clicked.connect(self.show_messages)
+        self.b_fb = QToolButton()
+        self.b_fb.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.b_fb.clicked.connect(self.feedback)
+        self.l_ver = QLabel()
+        for wdg in (self.b_msgs, QLabel("|"), self.b_fb, QLabel("|"), self.l_ver):
+            sb.addPermanentWidget(wdg)
+        self._pl_lay.addWidget(sb)
+
+    def statusBar(self):
+        return getattr(self, "_sb", None) or super().statusBar()
+
+    # ================================================================ jetAudio drawers
+    def _drawer_open(self, key):
+        return bool({"eq": Prefs.jetEq, "ly": Prefs.jetLy, "pl": Prefs.jetPl}[key].value) and not Prefs.jetShade.value
+
+    def toggle_drawer(self, key, on=None):
+        pref = {"eq": Prefs.jetEq, "ly": Prefs.jetLy, "pl": Prefs.jetPl}[key]
+        if self.drawer_pl.isVisible() and key != "pl" or key == "pl" and pref.value:
+            pass
+        if self.drawer_pl.isVisible():
+            Prefs.jetPlH.value = max(220, self.drawer_pl.height())
+            Prefs.jetPlW.value = self.width()
+        pref.value = (not pref.value) if on is None else bool(on)
+        if pref.value and Prefs.jetShade.value:
+            Prefs.jetShade.value = False
+        self._apply_drawers()
+
+    def toggle_shade(self):
+        if self.drawer_pl.isVisible():
+            Prefs.jetPlH.value = max(220, self.drawer_pl.height())
+        Prefs.jetShade.value = not Prefs.jetShade.value
+        self._apply_drawers()
+
+    def toggle_scale(self):
+        Prefs.jetScale.value = 1 if int(Prefs.jetScale.value) == 2 else 2
+        self._apply_drawers()
+
+    def _apply_drawers(self, initial=False):
+        shade = bool(Prefs.jetShade.value)
+        eq, ly, pl = (self._drawer_open(k) for k in ("eq", "ly", "pl"))
+        self.jet.refresh_layout()
+        self.drawer_eq.setVisible(eq)
+        if eq:
+            self.eq_inline.layout().activate()
+            self.drawer_eq.setFixedHeight(self.eq_inline.layout().minimumSize().height() + 14)
+        self.drawer_ly.setVisible(ly)
+        self.drawer_pl.setVisible(pl)
+        self.overlay.setVisible(eq or ly or pl)
+        self._shell_lay.setContentsMargins(3, 3, 3, 3)
+        w = self.jet.wanted_width() + 6
+        if pl:
+            self.setMinimumSize(w, 0)
+            self.setMaximumSize(16777215, 16777215)
+            self.setMinimumHeight(self.jet.wanted_height() + 300)
+        else:
+            self.setMinimumSize(w, 0)
+            self.setMaximumHeight(16777215)
+        QTimer.singleShot(0, lambda: self._fit_height(pl))
+        self.jet.update()
+
+    def _fit_height(self, pl):
+        lay = self._shell_lay
+        lay.activate()
+        h = self.jet.wanted_height() + 6
+        if self.drawer_eq.isVisible():
+            h += self.drawer_eq.sizeHint().height() + 4
+        if self.drawer_ly.isVisible():
+            h += self.drawer_ly.sizeHint().height() + 4
+        if pl:
+            h += int(Prefs.jetPlH.value) + 4
+            w = max(int(Prefs.jetPlW.value), self.jet.wanted_width() + 6)
+            self.setMaximumHeight(16777215)
+            self.resize(w, max(h, self.minimumHeight()))
+        else:
+            w = self.jet.wanted_width() + 6
+            self.setFixedHeight(h)
+            self.setMaximumWidth(w if not (self.drawer_eq.isVisible() or self.drawer_ly.isVisible()) else 16777215)
+            self.resize(w, h)
+        self.overlay.setGeometry(self.shell.rect())
+
+    # ================================================================ 0.9.7 extras
+    def _selected_songs(self):
+        p = self.pages.get(getattr(self, "cur_page", "songs"))
+        for attr in ("table", "tbl", "view"):
+            tb = getattr(p, attr, None)
+            if tb is not None and hasattr(tb, "selected_rows"):
+                return tb.selected_rows()
+        return []
+
+    def batch_tools(self, rows):
+        from .extras097 import BatchDialog
+        rows = rows or self._selected_songs()
+        if not rows:
+            self.toast(t("Choose songs in the library first (Ctrl+click / Shift+click for many).",
+                         "Chọn bài trong thư viện trước (Ctrl+bấm / Shift+bấm để chọn nhiều)."))
+            return
+        BatchDialog(self, rows).exec()
+
+    def usb_export(self, rows):
+        from .extras097 import UsbExportDialog
+        UsbExportDialog(self, rows or self._selected_songs()).exec()
+
+    def show_recap(self):
+        from .extras097 import RecapDialog
+        RecapDialog(self).exec()
+
+    def sync_apply(self):
+        from .extras097 import SyncServer
+        if Prefs.syncOn.value:
+            if getattr(self, "sync_server", None) is None:
+                self.sync_server = SyncServer(self)
+            if not self.sync_server.start():
+                self.toast(t("Could not start syncing (port 47820 busy?)", "Không mở được đồng bộ (cổng 47820 đang bận?)"))
+        elif getattr(self, "sync_server", None) is not None:
+            self.sync_server.stop()
+            self.sync_server = None
+
+    def _global_keys_toggle(self, on):
+        from .. import winint
+        Prefs.globalKeys.value = bool(on)
+        hwnd = int(self.winId())
+        if on:
+            winint.register_global_keys(hwnd)
+        else:
+            winint.unregister_global_keys(hwnd)
+
+    def _start_with_windows(self, on):
+        from .. import winint
+        Prefs.startWithWindows.value = bool(on)
+        ok = winint.set_start_with_windows(bool(on), bool(Prefs.startMinimised.value))
+        if not ok and winint.IS_WIN:
+            self.toast(t("Windows did not allow it.", "Windows không cho phép."))
+
+    def toggle_desk_lyrics(self):
+        Prefs.deskLyrics.value = not Prefs.deskLyrics.value
+        self._desk_lyrics_apply()
+
+    def _desk_lyrics_apply(self):
+        from .lyricspanel import DeskLyrics
+        if Prefs.deskLyrics.value:
+            if getattr(self, "desk_lyrics", None) is None:
+                self.desk_lyrics = DeskLyrics(self)
+            self.desk_lyrics.show()
+        elif getattr(self, "desk_lyrics", None) is not None:
+            self.desk_lyrics.hide()
+
+    def _menu_popup(self, gpos):
+        m = QMenu(self)
+        for a in self.menu.actions():
+            m.addAction(a)
+        m.exec(gpos)
 
     def _make_pages(self):
         from .pages import AlbumsPage, CategoryPage, FoldersPage, PlaylistsPage, SongsPage, StatsPage
@@ -173,9 +381,11 @@ class CompactMixin:
         self.vol_label = QLabel("")
         h.addWidget(self.vol_label)
         h.addStretch()
-        h.addWidget(b("eq", None, tr("eq"), self.show_eq, text="EQ"))
-        h.addWidget(b("ly", None, tr("lyrics"), lambda: self._now_tab(0), text="LY"))
+        h.addWidget(b("eq", None, tr("eq"), lambda: self.toggle_drawer("eq"), text="EQ"))
+        h.addWidget(b("ly", None, tr("lyrics"), lambda: self.toggle_drawer("ly"), text="LY"))
         h.addWidget(b("pl", None, tr("queue"), lambda: self._now_tab(1), text="PL"))
+        for k in ("eq", "ly", "pl"):
+            self.rb[k].hide()
         more = b("more", "more", t("More", "Thêm"), lambda: self._more_menu())
         h.addWidget(more)
         return w
@@ -273,6 +483,8 @@ class CompactMixin:
         f.addSeparator()
         A(f, t("Edit Song Info…", "Sửa Thông Tin Bài…"), self.edit_current, "Alt+3")
         A(f, t("Show In Folder", "Mở Thư Mục Chứa Bài"), self.show_current_folder)
+        A(f, t("Batch Tools For Selected Songs…", "Sửa Hàng Loạt Các Bài Đang Chọn…"), lambda: self.batch_tools(None), "Ctrl+B")
+        A(f, t("Copy Music To USB For The Car…", "Chép Nhạc Ra USB Cho Xe…"), lambda: self.usb_export(None), "Ctrl+U")
         f.addSeparator()
         A(f, t("Back Up / Restore…", "Sao Lưu / Khôi Phục…"), lambda: self.show_settings(tab="data"))
         A(f, t("Exit", "Thoát"), self.close, "Alt+F4")
@@ -334,6 +546,21 @@ class CompactMixin:
         g4.addAction(A(lg, "English", lambda: self.set_lang("en"), checkable=True, checked=i18n.lang() == "en"))
         g4.addAction(A(lg, "Tiếng Việt", lambda: self.set_lang("vi"), checkable=True, checked=i18n.lang() == "vi"))
         o.addSeparator()
+        from . import extras097
+        outm = o.addMenu(t("Speakers / Headphones", "Đổi Loa / Tai Nghe"))
+        outm.aboutToShow.connect(lambda mm=outm: extras097.fill_output_menu(self, mm))
+        extras097.fill_output_menu(self, outm)
+        A(o, t("Global Shortcuts (Ctrl+Alt + ← → Space ↑ ↓ L M S, even in other programs)",
+               "Phím Tắt Toàn Hệ Thống (Ctrl+Alt + ← → Space ↑ ↓ L M S, cả khi đang dùng chương trình khác)"),
+          lambda on: self._global_keys_toggle(on), checkable=True, checked=bool(Prefs.globalKeys.value))
+        A(o, t("Rescan When A Music Drive Is Plugged In", "Tự Quét Khi Cắm Ổ Nhạc Ngoài"),
+          lambda on: setattr(Prefs.autoScanDrives, "value", bool(on)), checkable=True, checked=bool(Prefs.autoScanDrives.value))
+        A(o, t("Radio Recordings: One File Per Song", "Thâu Radio: Mỗi Bài Một File"),
+          lambda on: self.db.set("rec_split", int(bool(on))), checkable=True, checked=bool(self.db.get("rec_split")))
+        A(o, t("Start With Windows (in the tray)", "Mở Cùng Windows (nằm ở khay hệ thống)"),
+          lambda on: self._start_with_windows(on), checkable=True, checked=bool(Prefs.startWithWindows.value))
+        A(o, t("Sync With The Phone…", "Đồng Bộ Với Điện Thoại…"), lambda: extras097.SyncDialog(self).exec())
+        o.addSeparator()
         A(o, t("Settings…", "Cài Đặt…"), self.show_settings, "Ctrl+P")
 
         vw = m.addMenu(t("&View", "&Xem"))
@@ -345,9 +572,22 @@ class CompactMixin:
         vw.addSeparator()
         A(vw, t("Library Tools (duplicates, broken files)", "Dọn Thư Viện (bài trùng, file lỗi)"), lambda: self.go("tools"))
         A(vw, t("Statistics", "Thống Kê"), lambda: self.go("stats"))
+        A(vw, t("Year In Music…", "Tổng Kết Năm…"), self.show_recap, "Ctrl+Y")
         vw.addSeparator()
-        self.a_shade = A(vw, t("Player Only (hide the panel)", "Chỉ Thanh Phát (ẩn bảng dưới)"), self.toggle_panel, "Ctrl+W", checkable=True,
+        self.a_shade = A(vw, t("Player Only (close the drawers)", "Chỉ Thanh Phát (đóng các ngăn)"), self.toggle_panel, "Ctrl+W", checkable=True,
                          checked=False)
+        A(vw, t("Equaliser Drawer", "Ngăn Chỉnh Âm (EQ)"), lambda: self.toggle_drawer("eq"), "Alt+G", checkable=True, checked=self._drawer_open("eq"))
+        A(vw, t("Playlist / Library Drawer", "Ngăn Danh Sách / Thư Viện (PL)"), lambda: self.toggle_drawer("pl"), "Alt+E", checkable=True,
+          checked=self._drawer_open("pl"))
+        A(vw, t("Lyrics Drawer", "Ngăn Lời Bài Hát (LY)"), lambda: self.toggle_drawer("ly"), "Alt+Y", checkable=True, checked=self._drawer_open("ly"))
+        A(vw, t("One-Line Bar", "Thu Gọn 1 Dòng"), self.toggle_shade, "Ctrl+Shift+W", checkable=True, checked=bool(Prefs.jetShade.value))
+        A(vw, t("Double Size (x2)", "Cỡ x2"), self.toggle_scale, "Ctrl+Shift+D", checkable=True, checked=int(Prefs.jetScale.value) == 2)
+        ms = vw.addMenu(t("Main Bar Style", "Kiểu Thanh Chính"))
+        for k, en, vi in (("lcd", "jetAudio LCD", "Màn Hình LCD (jetAudio)"), ("card", "Default (Tom's Tech) – small", "Mặc Định (Tom's Tech) – bản nhỏ"),
+                          ("pill", "Pill – small", "Viên Thuốc – bản nhỏ")):
+            A(ms, t(en, vi), lambda _=False, kk=k: setattr(Prefs.jetMode, "value", kk), checkable=True, checked=Prefs.jetMode.value == k)
+        A(vw, t("Desktop Lyrics", "Lời Bài Hát Nổi Trên Màn Hình"), self.toggle_desk_lyrics, "Ctrl+Shift+L", checkable=True,
+          checked=bool(Prefs.deskLyrics.value))
         A(vw, t("Mini Player", "Trình Phát Mini"), self.show_mini, "Ctrl+M")
         A(vw, t("Full Screen Visuals", "Hình Ảnh Theo Nhạc Toàn Màn Hình"), self.show_visual, "F11")
 
@@ -397,6 +637,8 @@ class CompactMixin:
         self.shell.update()
         self._responsive()
         self.retranslate()
+        if hasattr(self, "jet"):
+            QTimer.singleShot(0, self._apply_drawers)
 
     def logo_pixmap(self, size):
         if getattr(self, "_logo_cache", None) is None or self._logo_cache[0] != size:
@@ -433,8 +675,7 @@ class CompactMixin:
     def _responsive(self):
         big = int(self.db.get("font_step") or 0) >= 2
         narrow = self.width() < 560
-        self.slogan.setVisible(not big and not narrow)
-        self.brand_box.setVisible(not (big and narrow))
+        del big
         for k in ("cast", "visual", "sleep"):
             self.rb[k].setVisible(not narrow)
         self.vol_slider.setFixedWidth(70 if narrow else 100)
@@ -464,7 +705,9 @@ class CompactMixin:
         if name in ("theme", "pack", "customAccent", "fontBody", "*"):
             QTimer.singleShot(0, self.apply_look)
         if name in ("playerStyle", "skin", "*"):
-            self.pill.update_height()
+            Prefs.jetMode.value = {"card": "card", "pill": "pill"}.get(Prefs.playerStyle.value, Prefs.jetMode.value) if name == "playerStyle" else Prefs.jetMode.value
+        if name in ("jetMode", "jetScale", "playerStyle"):
+            QTimer.singleShot(0, self._apply_drawers)
         if name in ("lang",):
             pass
         self.pill.update()
@@ -474,12 +717,12 @@ class CompactMixin:
 
     # ================================================================ navigation
     def _tab_clicked(self, key):
+        if not self._drawer_open("pl"):
+            self.toggle_drawer("pl", True)
         if key == "lib":
             self.go(self.lib_key)
         else:
             self.go(key)
-        if self.a_shade.isChecked():
-            self.toggle_panel(False)
 
     def go(self, key):
         if key not in self.pages:
@@ -531,21 +774,17 @@ class CompactMixin:
             self.show()
 
     def toggle_panel(self, on=None):
+        """Chỉ Thanh Phát (Ctrl+W): close every drawer, or open the PL drawer again."""
         if on is None or not isinstance(on, bool):
-            on = not self.panel.isHidden()
-        shade = bool(on)
-        self.a_shade.setChecked(shade)
-        if shade:
-            self._full_h = self.height()
-            self.panel.hide()
-            self.tabbar.hide()
-            self.setMinimumHeight(0)
-            QTimer.singleShot(0, lambda: self.resize(self.width(), self.sizeHint().height()))
+            on = self._drawer_open("pl") or self._drawer_open("eq") or self._drawer_open("ly")
+        self.a_shade.setChecked(bool(on))
+        if on:
+            if self.drawer_pl.isVisible():
+                Prefs.jetPlH.value = max(220, self.drawer_pl.height())
+            Prefs.jetEq.value = Prefs.jetLy.value = Prefs.jetPl.value = False
         else:
-            self.panel.show()
-            self.tabbar.show()
-            self.setMinimumHeight(420)
-            self.resize(self.width(), max(600, getattr(self, "_full_h", 860)))
+            Prefs.jetPl.value = True
+        self._apply_drawers()
 
     def _restore_geom(self):
         g = Prefs.winGeom.value
@@ -554,11 +793,16 @@ class CompactMixin:
                 x, y, w, h = [int(v) for v in g.split(",")]
                 scr = QApplication.primaryScreen().availableGeometry()
                 if scr.intersects(self.geometry().adjusted(x - self.x(), y - self.y(), 0, 0)):
-                    self.setGeometry(x, y, max(500, w), max(420, h))
+                    self.move(x, y)
+                    if self._drawer_open("pl"):
+                        self.resize(max(self.jet.wanted_width() + 6, w), self.height())
             except Exception:
                 pass
 
     def _save_geom(self):
+        if self.drawer_pl.isVisible():
+            Prefs.jetPlH.value = max(220, self.drawer_pl.height())
+            Prefs.jetPlW.value = self.width()
         if not self.isMaximized():
             gg = self.geometry()
             Prefs.winGeom.value = f"{gg.x()},{gg.y()},{gg.width()},{gg.height()}"

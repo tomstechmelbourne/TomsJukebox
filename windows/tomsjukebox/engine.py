@@ -8,6 +8,7 @@ The engine has no Qt dependency: the UI polls `events()` and `position()`.
 import collections
 import math
 import queue
+import sys
 import threading
 import time
 
@@ -273,6 +274,35 @@ class _NullOutput:
         self.run = False
 
 
+def output_devices():
+    """[(index, name)] of the speakers / headphones Windows offers (WASAPI names when possible)."""
+    try:
+        import sounddevice as sd
+        apis = sd.query_hostapis()
+        want = None
+        for i, a in enumerate(apis):
+            if "WASAPI" in a["name"]:
+                want = i
+        out = []
+        for i, d in enumerate(sd.query_devices()):
+            if d["max_output_channels"] >= 2 and (want is None or d["hostapi"] == want):
+                out.append((i, d["name"]))
+        return out
+    except Exception:
+        return []
+
+
+def wasapi_default():
+    try:
+        import sounddevice as sd
+        for a in sd.query_hostapis():
+            if "WASAPI" in a["name"]:
+                return a["default_output_device"]
+    except Exception:
+        pass
+    return None
+
+
 class Engine:
     def __init__(self, null_output=False, fast=False):
         self.q = queue.Queue(maxsize=10)
@@ -301,15 +331,43 @@ class Engine:
         self.th.start()
 
     # ---- output
-    def _open_output(self, null_output, fast):
+    def _open_output(self, null_output, fast, device=None, exclusive=False):
+        self.exclusive = False
         if not null_output:
             try:
                 import sounddevice as sd
-                self.output = sd.OutputStream(samplerate=RATE, channels=2, dtype="float32",
-                                              blocksize=BLOCK, latency="high", callback=self._callback)
+                kw = {}
+                if device is not None:
+                    kw["device"] = device
+                if exclusive and sys.platform == "win32":
+                    try:
+                        kw["extra_settings"] = sd.WasapiSettings(exclusive=True)
+                        if device is None:
+                            kw["device"] = wasapi_default()
+                    except Exception:
+                        kw.pop("extra_settings", None)
+                try:
+                    self.output = sd.OutputStream(samplerate=RATE, channels=2, dtype="float32",
+                                                  blocksize=BLOCK, latency="high", callback=self._callback, **kw)
+                except Exception as e:
+                    if "extra_settings" not in kw and device is None:
+                        raise
+                    # exclusive mode refused (device busy / format) – fall back to shared on the same device
+                    log.info("exclusive / chosen output refused (%s), falling back", e)
+                    self.error = str(e)
+                    kw.pop("extra_settings", None)
+                    try:
+                        self.output = sd.OutputStream(samplerate=RATE, channels=2, dtype="float32",
+                                                      blocksize=BLOCK, latency="high", callback=self._callback, **kw)
+                    except Exception:
+                        self.output = sd.OutputStream(samplerate=RATE, channels=2, dtype="float32",
+                                                      blocksize=BLOCK, latency="high", callback=self._callback)
+                        kw = {}
+                else:
+                    self.exclusive = "extra_settings" in kw
                 self.output.start()
                 try:
-                    self.device_name = sd.query_devices(sd.default.device[1])["name"]
+                    self.device_name = sd.query_devices(kw.get("device", sd.default.device[1]))["name"]
                 except Exception:
                     self.device_name = "default"
                 return
@@ -318,6 +376,19 @@ class Engine:
                 log.warning("no sound device, using silent output: %s", e)
         self.output = _NullOutput(self._callback, fast=fast)
         self.device_name = "silent"
+
+    def reopen(self, device=None, exclusive=False):
+        """Đổi Loa / Âm Thanh Độc Quyền: open the output again on another device (playback carries on)."""
+        old = self.output
+        try:
+            if old is not None:
+                old.stop()
+                old.close()
+        except Exception:
+            pass
+        self.error = None
+        self._open_output(False, False, device, exclusive)
+        return self.device_name
 
     def _callback(self, outdata, frames, _time, _status):
         filled = 0

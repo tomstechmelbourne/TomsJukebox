@@ -253,6 +253,11 @@ class TrackTable(QTableView):
         m.addAction(icon("web", c, 18), tr("find_online"), lambda: self.ctx.edit_info(rows, online=True))
         m.addAction(icon("folder", c, 18), tr("show_folder"), lambda: self.ctx.show_in_folder(rows[0]))
         m.addAction(icon("cast", c, 18), tr("play_tv"), lambda: self.ctx.cast_rows(rows))
+        m.addSeparator()
+        from ..art.themes import t as _t
+        m.addAction(icon("settings", c, 18), _t("Batch Tools (rename files, find covers)…", "Sửa Hàng Loạt (đổi tên file, tìm ảnh bìa)…"),
+                    lambda: self.ctx.batch_tools(rows))
+        m.addAction(icon("folder", c, 18), _t("Copy To USB For The Car…", "Chép Ra USB Cho Xe…"), lambda: self.ctx.usb_export(rows))
         if self.playlist_id:
             m.addSeparator()
             a = QAction(tr("remove_from_pl"), m)

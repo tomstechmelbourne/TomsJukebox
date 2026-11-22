@@ -5,7 +5,7 @@ cd /d "%~dp0"
 set "TJ_DIR=%~dp0"
 echo.
 echo  ==========================================================
-echo    TOM'S JUKEBOX 0.9.6-beta  -  Cai dat, chi can chay 1 lan
+echo    TOM'S JUKEBOX 0.9.7-beta  -  Cai dat, chi can chay 1 lan
 echo    One of Tom's Technology Solutions Products
 echo  ==========================================================
 echo.

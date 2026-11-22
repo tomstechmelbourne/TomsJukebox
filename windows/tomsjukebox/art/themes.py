@@ -140,7 +140,15 @@ class EdgeEffects:
         ("Heartbeat", "Tim Đập"), ("Bass Runner", "Chạy Theo Bass"), ("Edge Bars", "Cột Sóng Viền"), ("Fireworks", "Pháo Hoa"),
         ("Opposite Streaks", "Vệt Ngược Chiều"), ("Four Corners", "Bốn Góc Đuổi Nhau"), ("Falling Stars", "Mưa Sao Rơi"), ("Lightning", "Tia Chớp"),
         ("Electric", "Điện Từ"), ("Diamond Glints", "Ánh Kim Cương"), ("Christmas Lights", "Đèn Giáng Sinh"), ("Tết Lanterns", "Đèn Tết"),
+        ("Basic", "Cơ Bản"), ("Multicolour", "Đa Sắc"), ("Glow", "Tỏa Sáng"), ("Glitter", "Kim Tuyến"), ("Bubbles", "Bong Bóng"),
+        ("Hearts", "Trái Tim"), ("Spotlight", "Đèn Rọi"), ("Echo", "Tiếng Vọng"), ("Eclipse", "Nhật Thực"), ("Dots", "Chấm Bi"),
+        ("Boomerang", "Boomerang"), ("Celebrate", "Ăn Mừng"), ("Galaxy", "Thiên Hà"), ("Loop", "Vòng Lặp"), ("Black Hole", "Hố Đen"),
+        ("Sea Waves", "Sóng Biển"), ("Silk Ribbon", "Dải Lụa Viền"), ("Amp LEDs", "Đèn LED Ampli"), ("Moonlight", "Ánh Trăng"),
+        ("Fireflies", "Đom Đóm"), ("Neon Rain", "Mưa Neon"), ("Heart Monitor", "Điện Tâm Đồ"), ("Liquid Glass Rim", "Viền Kính Lỏng"),
+        ("Cherry Blossom", "Hoa Anh Đào Rơi"), ("Blue Plasma", "Plasma Xanh"), ("Matrix Rim", "Ma Trận"), ("Hội An Lanterns", "Đèn Lồng Hội An"),
+        ("Two Cover Colours", "Hai Màu Ảnh Bìa Nhịp Thở"),
     ]
+    SAMSUNG = range(28, 43)
     speeds = [0.3, 0.6, 1.0, 1.7, 2.8]
 
     @staticmethod
@@ -278,7 +286,8 @@ class Motifs:
         ("all", ("All", "Tất Cả")), ("fav", ("★ Favourites", "★ Yêu Thích")), ("recent", ("Recent", "Gần Đây")), ("basic", ("Basic", "Cơ Bản")),
         ("east", ("Eastern", "Phương Đông")), ("vn", ("Vietnam", "Việt Nam")), ("cn", ("China", "Trung Quốc")), ("tibet", ("Tibet", "Tây Tạng")),
         ("nature", ("Nature", "Thiên Nhiên")), ("stage", ("Stage", "Sân Khấu")), ("music", ("Music", "Âm Nhạc")), ("modern", ("Modern", "Hiện Đại")),
-        ("colour", ("Multicolour", "Nhiều Màu")), ("classic", ("Classic", "Cổ Điển")),
+        ("colour", ("Multicolour", "Nhiều Màu")), ("classic", ("Classic", "Cổ Điển")), ("samsung", ("Samsung Style", "Kiểu Samsung")),
+        ("new", ("New In 0.9.7", "Mới Ở 0.9.7")),
     ]
 
     @staticmethod

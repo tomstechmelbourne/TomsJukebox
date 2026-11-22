@@ -15,6 +15,68 @@ THBN_CLICKED = 0x1800
 VK = {"playpause": 0xB3, "next": 0xB0, "prev": 0xB1, "stop": 0xB2}
 HOTKEY_IDS = {0xB3: "playpause", 0xB0: "next", 0xB1: "prev", 0xB2: "stop"}
 THUMB_IDS = {1: "prev", 2: "playpause", 3: "next"}
+# Phím Tắt Toàn Hệ Thống: Ctrl+Alt + key works while another program is in front
+GLOBAL_KEYS = {0xC001: (0x27, "next", "Ctrl+Alt+→"), 0xC002: (0x25, "prev", "Ctrl+Alt+←"), 0xC003: (0x20, "playpause", "Ctrl+Alt+Space"),
+               0xC004: (0x26, "volup", "Ctrl+Alt+↑"), 0xC005: (0x28, "voldown", "Ctrl+Alt+↓"), 0xC006: (0x4C, "lyrics", "Ctrl+Alt+L"),
+               0xC007: (0x4D, "mini", "Ctrl+Alt+M"), 0xC008: (0x53, "stop", "Ctrl+Alt+S")}
+for _k, (_vk, _act, _lab) in GLOBAL_KEYS.items():
+    HOTKEY_IDS[_k] = _act
+
+
+def register_global_keys(hwnd):
+    ok = []
+    if not IS_WIN:
+        return ok
+    u32 = ctypes.windll.user32
+    for hid, (vk, act, _lab) in GLOBAL_KEYS.items():
+        try:
+            if u32.RegisterHotKey(ctypes.c_void_p(hwnd), hid, 0x0001 | 0x0002 | 0x4000, vk):   # ALT | CONTROL | NOREPEAT
+                ok.append(act)
+        except Exception:
+            pass
+    log.info("global keys registered: %s", ok)
+    return ok
+
+
+def unregister_global_keys(hwnd):
+    if IS_WIN:
+        for hid in GLOBAL_KEYS:
+            try:
+                ctypes.windll.user32.UnregisterHotKey(ctypes.c_void_p(hwnd), hid)
+            except Exception:
+                pass
+
+
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+
+def set_start_with_windows(on, minimised=True):
+    """Mở Cùng Windows: a value under the HKCU Run key (no admin needed)."""
+    if not IS_WIN:
+        return False
+    try:
+        import winreg
+        exe = sys.executable if getattr(sys, "frozen", False) else None
+        if exe is None:
+            pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+            main = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "main.py"))
+            cmd = f'"{pyw}" "{main}"'
+        else:
+            cmd = f'"{exe}"'
+        if minimised:
+            cmd += " --tray"
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+            if on:
+                winreg.SetValueEx(k, "TomsJukebox", 0, winreg.REG_SZ, cmd)
+            else:
+                try:
+                    winreg.DeleteValue(k, "TomsJukebox")
+                except FileNotFoundError:
+                    pass
+        return True
+    except Exception as e:
+        log.info("start with windows failed: %s", e)
+        return False
 
 
 def set_app_id():

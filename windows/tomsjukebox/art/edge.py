@@ -7,6 +7,8 @@ from .ds import PI, ROUND, Brush, Color, Offset, Path, Stroke, avg, clamp, dash,
 from .prefs import Prefs
 from .state import Core
 from .themes import ORANGE, SKY, BarColours, EdgeEffects, Motifs
+from . import edge2
+from .ds import Size
 
 
 class RoundRectMeasure:
@@ -61,6 +63,15 @@ def edgeColours():
         return BarColours.gradients["rainbow"]
     if ec == "brand":
         return [SKY, ORANGE]
+    if ec == "skin":
+        try:
+            from .skins import skinStyle
+            st = skinStyle()
+            return [st.border.copy(alpha=1.0), st.button.copy(alpha=1.0)]
+        except Exception:
+            return list(Core.palette)
+    if ec == "multi":
+        return [Color(0xFF48B0C8), Color(0xFFFBB040), Color(0xFFFF5E7E), Color(0xFF7EE3C1), Color(0xFFB45CFF)]
     if ec == "custom":
         c = Color(Prefs.edgeCustom.value)
         return [c, c.copy(alpha=0.8)]
@@ -75,9 +86,23 @@ def colourAt(cols, f):
     return Color.lerp(cols[i], cols[(i + 1) % len(cols)], x - int(x))
 
 
+_change = {"uri": None, "at": -99.0}
+
+
 def current_effect(clock, uri=""):
     count = len(EdgeEffects.names)
     chosen, mo = Motifs.edgeStyle()
+    if Prefs.edgeFavRotate.value:
+        favs = []
+        for f in Motifs.favs("edge"):
+            try:
+                v = int(f[2:]) if f.startswith("e:") else int(f)
+                if 0 <= v < count:
+                    favs.append(v)
+            except ValueError:
+                pass
+        if favs:
+            return favs[(hash(uri) & 0x7fffffff) % len(favs)], mo
     if Prefs.edgeRandom.value:
         return (hash(uri) & 0x7fffffff) % count, mo
     if Prefs.edgeAuto.value:
@@ -88,14 +113,45 @@ def current_effect(clock, uri=""):
 def paint_edge(ds, clock, radiusPx, effect_override=None, uri="", scale=1.0):
     """Draws the chosen effect with the user's settings (or a preview of one effect)."""
     eff, mo = current_effect(clock, uri)
+    if uri != _change["uri"]:
+        _change["uri"], _change["at"] = uri, clock
+    since = clock - _change["at"]
+    bright = float(Prefs.edgeBright.value)
     if effect_override is not None:
         eff, mo = effect_override, None
+    else:
+        when = Prefs.edgeWhen.value
+        if when == "playing" and not Core.playing:
+            return
+        if when == "change":
+            if since > 3.0:
+                return
+            bright *= clamp(1.0 - (since - 2.0), 0.0, 1.0) if since > 2.0 else 1.0
+    if Skin_edge.get() is not None and effect_override is None and int(Prefs.edgeEffect.value) == -2:
+        eff = Skin_edge.get()
     cols = mo.colours[1:] if mo is not None else edgeColours()
-    drawEdge(ds, eff, clock, radiusPx, cols, float(Prefs.edgeThick.value) * scale, float(Prefs.edgeBright.value),
-             EdgeEffects.speeds[clamp(int(Prefs.edgeSpeed.value), 0, 4)])
+    drawEdge(ds, eff, clock, radiusPx, cols, float(Prefs.edgeThick.value) * scale, bright * float(Prefs.edgeAlpha.value),
+             EdgeEffects.speeds[clamp(int(Prefs.edgeSpeed.value), 0, 4)], change=since if since < 2.5 else -1)
 
 
-def drawEdge(ds, effect, time, radiusPx, cols, thick, bright, speed):
+def edge_active():
+    """Should the edge light run right now (mode Always / While Playing / Flash On Song Change)?"""
+    w = Prefs.edgeWhen.value
+    return Core.playing or w == "always" or (w == "change" and _change["at"] > -99)
+
+
+class Skin_edge:
+    """The edge effect that comes with the current skin (used when the edge style is "Theo Skin")."""
+    @staticmethod
+    def get():
+        try:
+            from .skins import skinStyle
+            return getattr(skinStyle(), "edge", None)
+        except Exception:
+            return None
+
+
+def drawEdge(ds, effect, time, radiusPx, cols, thick, bright, speed, change=-1):
     W, H = ds.size.width, ds.size.height
     inset = thick / 2 + 1
     pm = RoundRectMeasure(inset, inset, W - inset, H - inset, max(0.0, radiusPx - inset))
@@ -143,7 +199,7 @@ def drawEdge(ds, effect, time, radiusPx, cols, thick, bright, speed):
 
     if effect == 0:                                                       # chasing streaks
         for k in range(3):
-            seg(t * ln * 0.18 + k * ln / 3, ln * 0.12, colourAt(cols, k / 3))
+            seg(t * ln * 0.18 + k * ln / 3, ln * 0.12 * float(Prefs.edgeLen.value), colourAt(cols, k / 3))
     elif effect == 1:                                                     # shooting star
         head = t * ln * 0.28
         for k in range(14):
@@ -151,8 +207,9 @@ def drawEdge(ds, effect, time, radiusPx, cols, thick, bright, speed):
             seg(head - ln * 0.22 * f, ln * 0.022, colourAt(cols, f * 0.5), thick * (1 - f * 0.7), a * (1 - f))
     elif effect == 2:                                                     # spinning rainbow
         rb = BarColours.gradients["rainbow"]
-        with ds.rotate(t * 90):
-            wholeBrush(Brush.sweepGradient(rb + [rb[0]], center))
+        shift = (t * 0.25) % 1
+        ring = [colourAt(rb, i / 12 + shift) for i in range(12)]
+        wholeBrush(Brush.sweepGradient(ring + [ring[0]], center))
     elif effect == 3:                                                     # breathing
         s = sin(t * 1.6)
         whole(colourAt(cols, t * 0.05), a * (0.15 + 0.85 * s * s))
@@ -301,5 +358,14 @@ def drawEdge(ds, effect, time, radiusPx, cols, thick, bright, speed):
         for k in range(n):
             ds.drawCircle(Color(0xFFFFD54F).copy(alpha=a), thick * 1.1, pos(ln * k / n + t * ln * 0.02))
         seg(t * ln * 0.15, ln * 0.1, Color(0xFFFFE082))
+    elif effect >= 28:
+        class C:
+            pass
+        c = C()
+        c.ds, c.W, c.H, c.pm, c.path, c.ln, c.t, c.time, c.a, c.thick = ds, W, H, pm, path, ln, t, time, a, thick
+        c.cols, c.lv, c.av, c.bass, c.radius, c.inset = cols, lv, av, bass, max(radiusPx, thick * 3), inset
+        c.seg, c.whole, c.wholeBrush, c.pos, c.colourAt = seg, whole, wholeBrush, pos, colourAt
+        c.L, c.Size, c.CR, c.change = float(Prefs.edgeLen.value), Size, (lambda r: (r, r)), change
+        edge2.draw(effect, c)
     else:
         whole(colourAt(cols, 0))

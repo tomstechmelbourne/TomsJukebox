@@ -42,14 +42,28 @@ def items(cat):
     if cat == "theme":
         return [(th.key, th.name, basic) for th in Themes.list] + _motifs()
     if cat == "skin":
-        return [(k, SkinList.name(k), basic) for k in SkinList.keys] + _motifs()
+        from ..art import skins2
+        return ([(k, SkinList.name(k), (basic if k not in skins2.KEYS else {"new", "basic"})) for k in SkinList.keys] +
+                [("c:%d" % i, cs.get("name", "?"), {"new"}) for i, cs in enumerate(skins2.customs())] + _motifs())
     if cat == "btn":
         return [("b:%d" % i, ButtonArt.name(i), basic) for i in range(len(ButtonArt.names))] + _motifs()
     if cat == "btncol":
         return [(k, n, basic) for k, n in (("white", t("White", "Trắng")), ("cover", t("From Cover", "Theo Ảnh Bìa")),
                                             ("theme", t("Theme Colour", "Màu Giao Diện")), ("custom", t("Custom", "Tự Chọn")))] + _motifs()
     if cat == "edge":
-        return [("e:%d" % i, EdgeEffects.name(i), basic) for i in range(len(EdgeEffects.names))] + _motifs()
+        def eg(i):
+            g = set(basic) if i < 28 else {"new"}
+            if i in EdgeEffects.SAMSUNG:
+                g.add("samsung")
+            if i in (31, 32, 33, 37, 39, 40, 43, 44, 48, 52, 55):
+                g.add("colour")
+            if i in (46, 47, 51, 43):
+                g.add("nature")
+            if i in (54,):
+                g |= {"vn", "east"}
+            return g
+        return ([("e:-2", t("Follow Skin (the effect made for each skin)", "Theo Skin (kiểu đi kèm từng skin)"), set(basic))] +
+                [("e:%d" % i, EdgeEffects.name(i), eg(i)) for i in range(len(EdgeEffects.names))] + _motifs())
     if cat == "bar":
         return [(v, t(en, vi), basic) for en, vi, v in BarColours.list] + [("custom", t("Custom Colour", "Tự Chọn Màu"), basic)] + _motifs()
     return [("v:%d" % i, VizStyles.name(i), Motifs.groups(i) | (basic if i < 36 else set())) for i in range(VizStyles.count())

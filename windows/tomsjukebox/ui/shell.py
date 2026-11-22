@@ -7,7 +7,7 @@ from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMenuBar, QSizeGrip, QToolButton, QVBoxLayout, QWidget)
 
 from ..art.ds import DS
-from ..art.edge import paint_edge
+from ..art.edge import edge_active, paint_edge
 from ..art.prefs import Prefs
 from ..art.state import Core
 from ..art.themes import Themes
@@ -28,7 +28,7 @@ class ShellFrame(QFrame):
         ticker().tick.connect(self._tick)
 
     def _tick(self):
-        if Prefs.edgeOn.value and Prefs.edgeWhere.value != "pill" and Prefs.edgeWin.value and Core.playing:
+        if Prefs.edgeOn.value and Prefs.edgeWhere.value != "pill" and Prefs.edgeWin.value and edge_active():
             self.update()
 
     def radius(self):
@@ -51,7 +51,7 @@ class ShellFrame(QFrame):
         p.end()
 
     def paint_edge_over(self, p):
-        if Prefs.edgeOn.value and Prefs.edgeWhere.value != "pill" and Prefs.edgeWin.value and Core.playing:
+        if Prefs.edgeOn.value and Prefs.edgeWhere.value != "pill" and Prefs.edgeWin.value and edge_active():
             paint_edge(DS(p, self.width(), self.height()), clock(), self.radius() + 2, uri=str((self.win.player.current or {}).get("id", "")))
 
 
@@ -66,7 +66,7 @@ class EdgeOverlay(QWidget):
         ticker().tick.connect(self._tick)
 
     def _tick(self):
-        if self.isVisible() and Prefs.edgeOn.value and Core.playing:
+        if self.isVisible() and Prefs.edgeOn.value and edge_active():
             self.update()
 
     def paintEvent(self, e):

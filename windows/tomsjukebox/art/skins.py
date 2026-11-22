@@ -6,6 +6,7 @@ from .ds import (Brush, Color, CornerRadius, Offset, Path, Size, Stroke, clamp, 
 from .prefs import Prefs
 from .state import Core
 from .themes import Motifs, SkinStyle, motifSkinStyle, paintMotifSkin, t
+from . import skins2
 
 
 class PillColours:
@@ -33,7 +34,7 @@ class PillColours:
 
 class SkinList:
     keys = ["pill", "xp", "metal", "wood", "glass", "slim", "ipod", "liquid", "grain", "marble", "clear", "lacquer",
-            "ceramic", "carbon", "leather", "alu", "gold", "neon", "cassette", "tinted"]
+            "ceramic", "carbon", "leather", "alu", "gold", "neon", "cassette", "tinted"] + skins2.KEYS
     woodTypes = [("Walnut", "Óc Chó"), ("Oak", "Sồi"), ("Mahogany", "Gụ")]
     marbleTypes = [("White", "Trắng Vân Xám"), ("Black Gold", "Đen Vân Vàng"), ("Jade", "Xanh Ngọc")]
     _names = {
@@ -50,6 +51,8 @@ class SkinList:
     def name(k):
         if k in SkinList._names:
             return t(*SkinList._names[k])
+        if k in skins2.NAMES or str(k).startswith("c:"):
+            return skins2.name(k)
         i = Motifs.of(k)
         if i is not None:
             return Motifs.name(i)
@@ -69,8 +72,15 @@ def _ss(text, sub, btn, border, radius, waves=True):
     return s
 
 
+def current_skin():
+    return skins2.effective(Prefs.skin.value)
+
+
 def skinStyle(key=None):
-    key = Prefs.skin.value if key is None else key
+    key = current_skin() if key is None else key
+    s2 = skins2.style(key)
+    if s2 is not None:
+        return s2
     mi = Motifs.skinMotif(key)
     if mi is not None:
         s = motifSkinStyle(mi)
@@ -114,10 +124,12 @@ def skinStyle(key=None):
     return _ss(W, SUBW, W, C(0x30FFFFFF), None)
 
 
-def paintSkin(ds, clock, tilt=0.0, key=None):
+def paintSkin(ds, clock, tilt=0.0, key=None, jet=False):
     """Paints the player background for the chosen skin."""
-    key = Prefs.skin.value if key is None else key
+    key = current_skin() if key is None else key
     w, h = ds.size.width, ds.size.height
+    if (key in skins2.KEYS or str(key).startswith("c:")) and skins2.paint(ds, clock, key, jet):
+        return
 
     def vg(*c):
         ds.drawRect(Brush.verticalGradient([Color(x) for x in c]))
@@ -255,7 +267,7 @@ def paintSkin(ds, clock, tilt=0.0, key=None):
 
 
 def paintSkinBorder(ds, radiusPx, border, key=None):
-    key = Prefs.skin.value if key is None else key
+    key = current_skin() if key is None else key
     w, h = ds.size.width, ds.size.height
     if key == "neon":
         for wd, a in ((10, 0.15), (5, 0.35), (2, 1.0)):

@@ -424,6 +424,9 @@ class MainWindow(CompactMixin, QMainWindow):
         try:
             hwnd = int(self.winId())
             self._media_keys = winint.register_media_keys(hwnd)
+            from ..art.prefs import Prefs as _P
+            if _P.globalKeys.value:
+                self._global_keys = winint.register_global_keys(hwnd)
             if winint.IS_WIN:
                 QTimer.singleShot(1500, lambda: setattr(self, "taskbar", winint.Taskbar(hwnd, winint.button_icons())))
         except Exception as e:
@@ -466,6 +469,12 @@ class MainWindow(CompactMixin, QMainWindow):
                     self.player.prev()
                 elif act == "stop":
                     self.player.stop()
+                elif act in ("volup", "voldown"):
+                    self.jet._set_volume(self.jet._volume() + (5 if act == "volup" else -5))
+                elif act == "lyrics":
+                    self.toggle_desk_lyrics()
+                elif act == "mini":
+                    self.show_mini()
                 if act:
                     return True, 0
         except Exception:
@@ -482,6 +491,7 @@ class MainWindow(CompactMixin, QMainWindow):
                 r.join(timeout=5)
         self._save_geom()
         winint.unregister_media_keys(int(self.winId()))
+        winint.unregister_global_keys(int(self.winId()))
         if self.mini:
             self.mini.close()
         self.player.close()

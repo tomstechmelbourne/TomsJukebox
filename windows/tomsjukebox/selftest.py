@@ -2,6 +2,7 @@
 Checks: demo library in 4 formats, scan, tags, covers, playback (silent output), gapless hand-over,
 equaliser, backup + restore zip, M3U export/import, smart playlists, duplicates, fake-FLAC check,
 radio recording from a local test stream (original + FLAC), state-from-location, all windows and looks."""
+import json
 import os
 import shutil
 import sys
@@ -240,6 +241,33 @@ def run():
             RecArt.draw(p, True, r, 40, QColor("red"))
             p.end()
         assert n == 84, n
+        assert len(EdgeEffects.names) == 56, len(EdgeEffects.names)
+        from .art import skins2
+        for k in skins2.KEYS:
+            p = QPainter(img)
+            paintSkin(DS(p, 200, 120), 1.0, 0.0, k, jet=True)
+            p.end()
+            assert skins2.style(k) is not None and skins2.lcd_colour(k) is not None, k
+
+    def t_097():
+        from .ui import extras097 as x
+        src = next(f for f in ctx["files"] if f.lower().endswith(".flac") or f.lower().endswith(".wav"))
+        out = os.path.join(tmp, "usb", "car.mp3")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        x.to_mp3(src, out, 192)
+        assert os.path.getsize(out) > 2000, "mp3"
+        row = db.one("SELECT * FROM tracks WHERE kind='music' AND track_no IS NOT NULL LIMIT 1")
+        name = x.render_pattern("{track:02} - {artist} - {title}", row)
+        assert name.startswith("%02d" % int(row["track_no"])), name
+        st = x.year_stats(db)
+        assert "plays" in st and len(st["months"]) == 12
+        state = x.sync_state(db)
+        js = json.loads(json.dumps(state))
+        js["favourites"] = js["favourites"] + [x.track_key(row["title"], row["artist"])]
+        js["playlists"] = [{"name": "Đồng Bộ Thử", "tracks": [x.track_key(row["title"], row["artist"])]}]
+        res = x.merge_state(db, js)
+        assert res["playlists"] == 1, res
+        assert db.one("SELECT fav FROM tracks WHERE id=?", (row["id"],))["fav"] == 1
 
     def t_clip():
         from .ui.podtools import save_clip
@@ -251,6 +279,7 @@ def run():
 
     step("art: 84 visualisations, skins, edge lights, buttons", t_art)
     step("podcast A–B clip", t_clip)
+    step("0.9.7: USB mp3, rename pattern, year recap, phone sync merge", t_097)
     step("ui windows + looks", lambda: _ui(db, tmp))
     step("restore zip", t_restore)
     db.close()
@@ -315,6 +344,57 @@ def _ui(db, tmp):
     mini.show()
     pump(100)
     mini.close()
+    # 0.9.7: the jetAudio window – modes, x2, one-line bar, drawers, desktop lyrics, Tự Làm Skin
+    from .art.prefs import Prefs
+    from .ui.skinmaker import SkinMaker
+
+    def jet(name):
+        win._apply_drawers()
+        pump(350)
+        assert win.jet.height() == win.jet.wanted_height(), name
+        if shots:
+            win.grab().save(os.path.join(shots, f"jet_{name}.png"))
+    Prefs.jetEq.value = Prefs.jetLy.value = Prefs.jetPl.value = False
+    for mode in ("lcd", "card", "pill"):
+        Prefs.jetMode.value = mode
+        jet("main_" + mode)
+    Prefs.jetMode.value = "lcd"
+    Prefs.jetScale.value = 2
+    jet("x2")
+    Prefs.jetScale.value = 1
+    Prefs.jetShade.value = True
+    jet("shade")
+    Prefs.jetShade.value = False
+    Prefs.jetEq.value = Prefs.jetLy.value = True
+    jet("eq_ly")
+    Prefs.jetEq.value = Prefs.jetLy.value = False
+    for sk in ("hifi", "nixie", "synth", "radio", "gachbong", "dash"):
+        Prefs.skin.value = sk
+        jet("skin_" + sk)
+    Prefs.skin.value = "pill"
+    win.toggle_desk_lyrics()
+    pump(200)
+    if shots and getattr(win, "desk_lyrics", None):
+        win.desk_lyrics.grab().save(os.path.join(shots, "desk_lyrics.png"))
+    win.toggle_desk_lyrics()
+    from .ui import extras097
+    rows5 = db.q("SELECT * FROM tracks WHERE kind='music' LIMIT 5")
+    for d in (extras097.BatchDialog(win, rows5), extras097.UsbExportDialog(win, rows5), extras097.RecapDialog(win), extras097.SyncDialog(win)):
+        d.show()
+        pump(120)
+        if shots:
+            d.grab().save(os.path.join(shots, f"dlg_{type(d).__name__}.png"))
+        d.close()
+    sm = SkinMaker(win)
+    sm.show()
+    pump(150)
+    if shots:
+        sm.grab().save(os.path.join(shots, "dlg_SkinMaker.png"))
+    sm.reject()
+    assert Prefs.skin.value == "pill"
+    Prefs.jetPl.value = True
+    win._apply_drawers()
+    pump(300)
     lang0, theme0 = db.get("lang"), db.get("theme")
     for lang in ("en", "vi"):
         win.set_lang(lang)

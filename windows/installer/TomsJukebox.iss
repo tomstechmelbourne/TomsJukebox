@@ -1,5 +1,5 @@
 ﻿; Tom's Jukebox - Windows installer (Inno Setup 6)
-#define AppVer "0.9.6-beta"
+#define AppVer "0.9.7-beta"
 [Setup]
 AppId={{6C0F5B8E-7A44-4D7C-9B1E-3A5D7C11B0E1}
 AppName=Tom's Jukebox
@@ -22,7 +22,7 @@ SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
-VersionInfoVersion=0.9.6.0
+VersionInfoVersion=0.9.7.0
 VersionInfoCompany=Tom's Technology Solutions
 VersionInfoDescription=Tom's Jukebox Setup
 ArchitecturesInstallIn64BitMode=x64compatible

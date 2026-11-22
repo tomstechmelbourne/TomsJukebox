@@ -14,7 +14,7 @@ from .. import tags
 from ..art import fonts
 from ..art.buttons import NEXT, PAUSE, PLAY, PREV, REC, REC_STOP, ButtonArt, buttonColour
 from ..art.ds import DS, Brush, Color, CornerRadius, Offset, Path, Size, Stroke, clamp, exp, sin
-from ..art.edge import paint_edge
+from ..art.edge import edge_active, paint_edge
 from ..art.prefs import Prefs
 from ..art.skins import PillColours, SkinList, paintSkin, paintSkinBorder, skinStyle
 from ..art.state import Core
@@ -309,7 +309,7 @@ class ArtPlayer(QWidget):
         return path
 
     def _edge(self, p, rect, radius):
-        if Prefs.edgeOn.value and Prefs.edgeWhere.value != "window" and Core.playing:
+        if Prefs.edgeOn.value and Prefs.edgeWhere.value != "window" and edge_active():
             p.save()
             p.translate(rect.topLeft())
             paint_edge(DS(p, rect.width(), rect.height()), clock(), radius, uri=str((self.player.current or {}).get("id", "")))

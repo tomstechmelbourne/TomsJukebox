@@ -2,10 +2,10 @@
 visualisation, edge lighting, record button, fonts, tab effects and the opening animation."""
 from PySide6.QtCore import QPoint, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLayout, QMenu, QPushButton,
+from PySide6.QtWidgets import (QComboBox, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLayout, QMenu, QPushButton,
                                QScrollArea, QSlider, QToolButton, QVBoxLayout, QWidget)
 
-from ..art import fonts
+from ..art import fonts, skins2
 from ..art.buttons import RecArt
 from ..art.ds import DS, Color
 from ..art.edge import drawEdge, edgeColours, paint_edge
@@ -291,6 +291,11 @@ class LookPage(QWidget):
                 pass
 
     # ---- small builders
+    def _skin_maker(self):
+        from .skinmaker import SkinMaker
+        SkinMaker(self.window()).exec()
+        self.rebuild()
+
     def _section(self, v, text, hint_text=None):
         h = QLabel(text)
         h.setObjectName("H2")
@@ -412,9 +417,39 @@ class LookPage(QWidget):
             self._chips(cv, [(i, t(*n)) for i, n in enumerate(SkinList.woodTypes)], Prefs.woodType.value, lambda k: setattr(Prefs.woodType, "value", k), t("Wood", "Loại gỗ"))
         elif sk == "marble":
             self._chips(cv, [(i, t(*n)) for i, n in enumerate(SkinList.marbleTypes)], Prefs.marbleType.value, lambda k: setattr(Prefs.marbleType, "value", k), t("Marble", "Loại đá"))
+        elif sk == "titan":
+            self._chips(cv, [(0, t("Titanium", "Titan")), (1, t("Granite", "Đá Granite"))], Prefs.titanType.value,
+                        lambda k: setattr(Prefs.titanType, "value", k), t("Surface", "Bề mặt"))
         elif sk in ("pill", "slim"):
             self._chips(cv, [(i, PillColours.name(i)) for i in range(len(PillColours.list))], Prefs.pillColour.value,
                         lambda k: setattr(Prefs.pillColour, "value", k), t("Pill colour (or double-click the pill)", "Màu viên thuốc (hoặc nhấp 2 lần vào viên thuốc)"))
+        self._chips(cv, [(k, t(en, vi)) for k, vi, en, _c in skins2.LCD], Prefs.lcdColour.value,
+                    lambda k: setattr(Prefs.lcdColour, "value", k), t("LCD screen colour", "Màu màn hình LCD"))
+        rowmk = QHBoxLayout()
+        bmk = QPushButton(t("Make Your Own Skin…", "Tự Làm Skin…"))
+        bmk.clicked.connect(self._skin_maker)
+        rowmk.addWidget(bmk)
+        rowmk.addStretch()
+        cv.addLayout(rowmk)
+        self._switch(cv, t("Change Skin With The Time Of Day", "Đổi Skin Theo Giờ (sáng / tối)"), Prefs.skinAuto,
+                     after=lambda on: self.rebuild())
+        if Prefs.skinAuto.value:
+            keys = [k for k in SkinList.keys] + ["c:%d" % i for i in range(len(skins2.customs()))]
+            for lab, pref in ((t("Day skin", "Skin ban ngày"), Prefs.skinDay), (t("Night skin", "Skin ban đêm"), Prefs.skinNight)):
+                rr = QHBoxLayout()
+                rr.addWidget(QLabel(lab))
+                cb = QComboBox()
+                for k in keys:
+                    cb.addItem(SkinList.name(k), k)
+                if pref.value in keys:
+                    cb.setCurrentIndex(keys.index(pref.value))
+                cb.currentIndexChanged.connect(lambda i, p=pref, c=cb: setattr(p, "value", c.itemData(i)))
+                rr.addWidget(cb, 1)
+                cv.addLayout(rr)
+            self._slider(cv, t("Day starts at", "Ban ngày từ"), 4, 11, int(Prefs.skinDayFrom.value), lambda x: f"{int(x)}:00",
+                         lambda x: setattr(Prefs.skinDayFrom, "value", int(round(x))), steps=7)
+            self._slider(cv, t("Night starts at", "Ban đêm từ"), 16, 22, int(Prefs.skinNightFrom.value), lambda x: f"{int(x)}:00",
+                         lambda x: setattr(Prefs.skinNightFrom, "value", int(round(x))), steps=6)
         self._slider(cv, t("Pill Transparency", "Độ Trong Suốt Viên Thuốc"), 0, 0.95, 1 - float(Prefs.pillAlpha.value), lambda x: f"{int(x * 100)}%",
                      lambda x: setattr(Prefs.pillAlpha, "value", 1 - x))
         self._slider(cv, t("Wave Strength", "Độ Đậm Sóng Nhạc"), 0, 1.6, float(Prefs.waveStrength.value), lambda x: f"{int(x * 100)}%",
@@ -476,11 +511,12 @@ class LookPage(QWidget):
         # edge lighting
         self._section(v, t("Edge Lighting", "Ánh Sáng Chạy Viền"))
         cv = self._card(v)
-        self._switch(cv, t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), Prefs.edgeOn, t("Only while music is playing.", "Chỉ chạy khi đang phát nhạc."))
+        self._switch(cv, t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), Prefs.edgeOn, t("56 effects – choose in Choose Style › Edge Lighting.", "56 kiểu – chọn ở Chọn Kiểu › Ánh Sáng Chạy Viền."))
         cv.addWidget(EdgePreview())
         self._slider(cv, t("Speed", "Tốc Độ"), 0, 4, int(Prefs.edgeSpeed.value), lambda x: EdgeEffects.speedName(int(round(x))),
                      lambda x: setattr(Prefs.edgeSpeed, "value", int(round(x))), steps=4)
         self._chips(cv, [("cover", t("From Cover", "Theo Ảnh Bìa")), ("rainbow", t("Rainbow", "Cầu Vồng")), ("brand", t("Tom's Colours", "Màu Tom's")),
+                         ("skin", t("Follow Skin", "Theo Skin")), ("multi", t("Multicolour", "Đa Sắc")),
                          ("custom", t("Custom", "Tự Chọn"))], Prefs.edgeColour.value, lambda k: setattr(Prefs.edgeColour, "value", k), t("Colour", "Màu"))
         if Prefs.edgeColour.value == "custom":
             hb = HueBar(int(Prefs.edgeCustom.value))
@@ -488,11 +524,18 @@ class LookPage(QWidget):
             cv.addWidget(hb)
         self._slider(cv, t("Thickness", "Độ Dày"), 2, 10, float(Prefs.edgeThick.value), lambda x: f"{int(x)}", lambda x: setattr(Prefs.edgeThick, "value", x))
         self._slider(cv, t("Brightness", "Độ Sáng"), 0.2, 1.0, float(Prefs.edgeBright.value), lambda x: f"{int(x * 100)}%", lambda x: setattr(Prefs.edgeBright, "value", x))
+        self._slider(cv, t("Opacity", "Độ Trong Suốt"), 0.15, 1.0, float(Prefs.edgeAlpha.value), lambda x: f"{int(x * 100)}%", lambda x: setattr(Prefs.edgeAlpha, "value", x))
+        self._slider(cv, t("Trail Length", "Độ Dài Vệt Sáng"), 0.4, 2.5, float(Prefs.edgeLen.value), lambda x: f"{x:.1f}×", lambda x: setattr(Prefs.edgeLen, "value", x))
+        self._chips(cv, [("always", t("Always", "Luôn Luôn")), ("playing", t("While Playing", "Khi Đang Phát")),
+                         ("change", t("Flash On Song Change", "Lóe Lên Khi Đổi Bài"))],
+                    Prefs.edgeWhen.value, lambda k: setattr(Prefs.edgeWhen, "value", k), t("When", "Lúc Chạy"))
         self._chips(cv, [("window", t("Window Edge", "Viền Cửa Sổ")), ("pill", t("Around The Player", "Quanh Thanh Phát Nhạc")), ("both", t("Both", "Cả Hai"))],
                     Prefs.edgeWhere.value, lambda k: setattr(Prefs.edgeWhere, "value", k), t("Where", "Chạy Ở Đâu"))
         self._switch(cv, t("Pulse With The Beat", "Nhấp Nháy Theo Nhịp"), Prefs.edgeBeat)
         self._switch(cv, t("Change Effect Automatically", "Tự Đổi Hiệu Ứng"), Prefs.edgeAuto, t("A new effect every 30 seconds.", "Mỗi 30 giây đổi một kiểu."))
         self._switch(cv, t("Random For Each Song", "Ngẫu Nhiên Mỗi Bài"), Prefs.edgeRandom, after=lambda on: on and setattr(Prefs.edgeAuto, "value", False))
+        self._switch(cv, t("Rotate My ★ Favourites (one per song)", "Xoay Vòng Kiểu ★ Yêu Thích (mỗi bài một kiểu)"), Prefs.edgeFavRotate,
+                     t("Right-click an effect in Choose Style to mark it ★.", "Bấm chuột phải vào kiểu trong ô Chọn Kiểu để đánh dấu ★."))
 
         # record button
         self._section(v, t("Record Button", "Nút Thâu Âm"), t("Used for radio and podcasts.", "Dùng khi nghe radio và podcast."))

@@ -52,6 +52,14 @@ def main():
     Prefs.bind(db)
     dpr = app.primaryScreen().devicePixelRatio() if app.primaryScreen() else 1.0
     holder = {}
+    if "--tray" in sys.argv:
+        # started with Windows: no splash, stay in the tray (the tray icon shows the window)
+        from tomsjukebox.ui.main_window import MainWindow
+        win = MainWindow(db)
+        win.hide()
+        code = app.exec()
+        db.close()
+        sys.exit(code)
     if Prefs.splashOn.value:
         from tomsjukebox.ui.splashfx import AnimatedSplash
         splash = AnimatedSplash(dpr, lambda: holder["win"].show())
