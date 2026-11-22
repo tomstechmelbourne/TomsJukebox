@@ -206,7 +206,9 @@ class CompactMixin:
         self.drawer_eq.setVisible(eq)
         if eq:
             self.eq_inline.layout().activate()
-            self.drawer_eq.setFixedHeight(max(self.eq_inline.layout().minimumSize().height(), self.eq_inline.sizeHint().height()) + 14)
+            fm = self.fontMetrics().height()
+            # header row + value labels + sliders + band names + genre checkbox + Reset row
+            self.drawer_eq.setFixedHeight(int(fm * 7.5) + 90 + 60)
         self.drawer_ly.setVisible(ly)
         self.drawer_pl.setVisible(pl)
         self.overlay.setVisible(eq or ly or pl)
@@ -227,9 +229,9 @@ class CompactMixin:
         lay.activate()
         h = self.jet.wanted_height() + 6
         if self.drawer_eq.isVisible():
-            h += self.drawer_eq.sizeHint().height() + 4
+            h += self.drawer_eq.minimumHeight() + 4
         if self.drawer_ly.isVisible():
-            h += self.drawer_ly.sizeHint().height() + 4
+            h += self.drawer_ly.minimumHeight() + 4
         if pl:
             h += int(Prefs.jetPlH.value) + 4
             w = max(int(Prefs.jetPlW.value), self.jet.wanted_width() + 6)
