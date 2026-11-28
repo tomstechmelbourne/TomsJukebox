@@ -19,9 +19,8 @@ done
 adb shell pm grant com.tomstechsolutions.jukebox android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb logcat -c
 adb shell am start -n com.tomstechsolutions.jukebox/.ui.MainActivity
-sleep 1.2; adb exec-out screencap -p > shots/api${API}_0_splash_a.png
-sleep 0.4; adb exec-out screencap -p > shots/api${API}_0_splash_b.png
-sleep 7
+for k in 0 1 2 3 4 5 6 7 8 9; do adb exec-out screencap -p > shots/api${API}_0_splash_$k.png; done
+sleep 6
 adb exec-out screencap -p > shots/api${API}_1_library.png
 # bottom nav taps (pages) using keyboard shortcuts 2..5
 for k in 9 10 11 12; do adb shell input keyevent $k; sleep 3; adb exec-out screencap -p > shots/api${API}_page_$k.png; done
@@ -45,6 +44,10 @@ adb shell am start -n $M --ei set_viz 70 --ez full_viz true; sleep 4; adb exec-o
 adb shell input keyevent 4; sleep 2
 adb shell am start -n $M --ei apply_pack 52 --es open_tab 2; sleep 12; adb exec-out screencap -p > shots/api${API}_podcast.png
 adb shell am start -n $M --es open_tab 4; sleep 3; adb exec-out screencap -p > shots/api${API}_more.png
+# 0.9.8: the opening animation (warm start) and the new edge effects
+adb shell am start -n $M --ei preview_splash 6; for k in 0 1 2 3 4 5 6 7; do adb exec-out screencap -p > shots/api${API}_wake_$k.png; done
+sleep 3
+for e in 56 57 58 59 60 61 62 63 64 65; do adb shell am start -n $M --ei try_edge $e --es open_tab 0; sleep 2.5; adb exec-out screencap -p > shots/api${API}_edge_$e.png; done
 PID=$(adb shell pidof com.tomstechsolutions.jukebox)
 adb logcat -d > shots/api${API}_logcat.txt
 grep -A 30 "FATAL EXCEPTION" shots/api${API}_logcat.txt | grep -B2 -A 28 "Process: com.tomstechsolutions.jukebox" > shots/api${API}_crash.txt || true
