@@ -45,6 +45,7 @@ adb shell input keyevent 4; sleep 2
 adb shell am start -n $M --ei apply_pack 52 --es open_tab 2; sleep 12; adb exec-out screencap -p > shots/api${API}_podcast.png
 adb shell am start -n $M --es open_tab 4; sleep 3; adb exec-out screencap -p > shots/api${API}_more.png
 # 0.9.8: the opening animation (warm start) and the new edge effects
+adb shell settings put global animator_duration_scale 1; sleep 1
 adb shell am start -n $M --ei preview_splash 6 --ei splash_slow 10; for k in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19; do adb exec-out screencap -p > shots/api${API}_wake_$k.png; done
 sleep 3
 for e in 56 57 58 59 60 61 62 63 64 65; do adb shell am start -n $M --ei try_edge $e --es open_tab 0; sleep 2.5; adb exec-out screencap -p > shots/api${API}_edge_$e.png; done
