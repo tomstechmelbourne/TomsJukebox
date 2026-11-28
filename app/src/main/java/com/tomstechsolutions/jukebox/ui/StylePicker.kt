@@ -84,10 +84,10 @@ object Pickers {
         "btncol" -> listOf("white" to t("White", "Trắng"), "cover" to t("From Cover", "Theo Ảnh Bìa"), "theme" to t("Theme Colour", "Màu Giao Diện"), "custom" to t("Custom", "Tự Chọn"))
             .map { PickItem(it.first, it.second, basic) } + motifs()
         "edge" -> listOf(PickItem("e:-2", EdgeEffects.name(-2), basic)) + EdgeEffects.names.indices.map { i ->
-            val g = (if (i < 28) basic else setOf("new")).toMutableSet()
+            val g = (if (i < 56) basic else setOf("new")).toMutableSet()
             if (i in EdgeEffects.SAMSUNG) g += "samsung"
             if (i in setOf(31, 32, 33, 37, 39, 40, 43, 44, 48, 52, 55)) g += "colour"
-            if (i in setOf(43, 46, 47, 51)) g += "nature"
+            if (i in setOf(43, 46, 47, 51, 57, 58, 59, 60)) g += "nature"
             if (i == 54) { g += "vn"; g += "east" }
             PickItem("e:$i", EdgeEffects.name(i), g) } + motifs()
         "bar" -> BarColours.list.map { PickItem(it.third, t(it.first, it.second), basic) } + PickItem("custom", t("Custom Colour", "Tự Chọn Màu"), basic) + motifs()

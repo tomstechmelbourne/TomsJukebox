@@ -18,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.unit.sp
 import com.tomstechsolutions.jukebox.Prefs
 import com.tomstechsolutions.jukebox.t
@@ -26,6 +28,7 @@ import com.tomstechsolutions.jukebox.t
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MoreExtras(act: MainActivity, th: JTheme) {
+    val ctxS = androidx.compose.ui.platform.LocalContext.current
     SectionTitle(t("Player Style", "Kiểu Thanh Phát Nhạc"), th)
     Card(th) {
         Text(t("In the app", "Trong app"), color = th.text, fontSize = 14.sp)
@@ -64,13 +67,22 @@ fun MoreExtras(act: MainActivity, th: JTheme) {
     Card(th) {
         SwitchRow(t("Play An Animation When The App Opens", "Chạy Hiệu Ứng Khi Mở App"), th, Prefs.splashOn.value,
             t("Opening from the widget or the notification goes straight to Now Playing.", "Mở từ widget hay thông báo thì vào thẳng Đang Phát.")) { Prefs.splashOn.value = it }
-        FlowRow { SplashFx.names.indices.forEach { i -> Chip(SplashFx.name(i), Prefs.splashStyle.value == i, th) { Prefs.splashStyle.value = i } } }
+        FlowRow { SplashFx.order.forEach { i -> Chip(SplashFx.name(i), Prefs.splashStyle.value == i, th) { Prefs.splashStyle.value = i } } }
         FlowRow {
             Chip(t("Fast", "Nhanh"), Prefs.splashFast.value, th) { Prefs.splashFast.value = true }
             Chip(t("Normal", "Vừa"), !Prefs.splashFast.value, th) { Prefs.splashFast.value = false }
         }
         SwitchRow(t("Vibrate When The Icon Bounces", "Rung Nhẹ Khi Icon Nảy"), th, Prefs.splashHaptic.value) { Prefs.splashHaptic.value = it }
-        Row { Btn(t("Preview", "Xem Thử"), th, primary = true) { act.previewSplash.intValue = Prefs.splashStyle.value } }
+        Text(t("Opening Sound", "Âm Thanh Mở App"), color = th.text, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+        Text(t("About one second, in time with the bars. Silent when the phone is on silent or vibrate, or when music is already playing.",
+            "Khoảng 1 giây, khớp với lúc sóng âm nhảy. Tự im khi máy để im lặng / rung, hoặc khi đang có nhạc phát."), color = th.muted, fontSize = 12.sp)
+        FlowRow { SplashFx.sounds.indices.forEach { i -> Chip(SplashFx.soundName(i), Prefs.splashSound.value == i, th) { Prefs.splashSound.value = i; SplashFx.playSound(ctxS, i, preview = true) } } }
+        if (Prefs.splashSound.value > 0) SliderRow(t("Sound Volume", "Âm Lượng"), th, Prefs.splashVol.value, 0.1f..1f, label = "${(Prefs.splashVol.value * 100).toInt()}%") { Prefs.splashVol.value = it }
+        Row {
+            Btn(t("Preview", "Xem Thử"), th, primary = true) { act.previewSplash.intValue = Prefs.splashStyle.value }
+            Spacer(Modifier.width(8.dp))
+            Btn(t("Hear The Sound", "Nghe Thử Âm Thanh"), th) { SplashFx.playSound(ctxS, preview = true) }
+        }
     }
 
     SectionTitle(t("Lock Screen Pill", "Viên Thuốc Màn Hình Khoá"), th)

@@ -169,17 +169,42 @@ fun BottomNav(act: MainActivity, th: JTheme) {
 /** Màn hình mở app: 5 kiểu + Ngẫu Nhiên, theo phong cách Pixel mới (icon động, nở ra thành app). */
 object SplashFx {
     val names = listOf("Icon Blooms Open" to "Icon Nở Ra", "Disc Spins In" to "Đĩa Quay Vào", "Music Wave Wake-Up" to "Sóng Nhạc Đánh Thức",
-        "Morphing Shape" to "Hình Khối Biến Hình", "Album Cover Colour" to "Theo Màu Ảnh Bìa", "Random" to "Ngẫu Nhiên")
+        "Morphing Shape" to "Hình Khối Biến Hình", "Album Cover Colour" to "Theo Màu Ảnh Bìa", "Random" to "Ngẫu Nhiên", "Headphones Wake-Up" to "Tai Nghe Đánh Thức")
+    /** Order shown in Settings: the new default first. */
+    val order = listOf(6, 0, 1, 2, 3, 4, 5)
+    val sounds = listOf("Off" to "Tắt", "Warm Chord" to "Hợp Âm Ấm", "Needle On Vinyl" to "Kim Đặt Đĩa Than", "Soft Drums" to "Nhịp Trống Nhẹ")
+    fun soundName(i: Int) = sounds.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
+    private var player: android.media.MediaPlayer? = null
+    /** The short opening sound: not in silent / vibrate mode and not over music that is already playing. */
+    fun playSound(ctx: android.content.Context, kind: Int = Prefs.splashSound.value, preview: Boolean = false) {
+        if (kind <= 0) return
+        try {
+            val am = ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
+            if (!preview && (am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL || Core.playing.value || am.isMusicActive)) return
+            val res = when (kind) { 2 -> com.tomstechsolutions.jukebox.R.raw.splash_vinyl; 3 -> com.tomstechsolutions.jukebox.R.raw.splash_drum; else -> com.tomstechsolutions.jukebox.R.raw.splash_warm }
+            player?.release()
+            val attrs = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            player = android.media.MediaPlayer.create(ctx, res, attrs, am.generateAudioSessionId())?.apply {
+                val v = Prefs.splashVol.value.coerceIn(0f, 1f); setVolume(v, v)
+                setOnCompletionListener { it.release(); if (player === it) player = null }
+                start()
+            }
+        } catch (_: Exception) { }
+    }
     fun name(i: Int) = names.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
 }
 
 @Composable
 fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
-    val style = remember { if (styleIn == 5) (0..4).random() else styleIn.coerceIn(0, 4) }
-    val total = if (Prefs.splashFast.value) 950 else 1600
+    val style = remember { if (styleIn == 5) listOf(0, 1, 2, 3, 4, 6).random() else if (styleIn == 6) 6 else styleIn.coerceIn(0, 4) }
+    val total = if (style == 6) (if (Prefs.splashFast.value) 1000 else 1500) else if (Prefs.splashFast.value) 950 else 1600
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    if (style == 6) { WakeSplash(total, onDone); return }
     val p = remember { Animatable(0f) }
     val hpf = LocalHapticFeedback.current
     LaunchedEffect(Unit) {
+        SplashFx.playSound(ctx)
         p.animateTo(0.42f, tween((total * 0.42f).toInt()))
         if (Prefs.splashHaptic.value && Prefs.haptics.value) hpf.performHapticFeedback(HapticFeedbackType.LongPress)
         p.animateTo(1f, tween((total * 0.58f).toInt(), easing = LinearEasing))
@@ -228,6 +253,43 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
                 withStyle(SpanStyle(color = ORANGE)) { append("JUKEBOX") }
             }, fontSize = 30.sp, fontWeight = FontWeight.Black, modifier = Modifier.graphicsLayer { alpha = (min(1f, v * 3f) - open * 2f).coerceIn(0f, 1f) })
             Text("Focus On One Thing And Do It Well", color = SPLASH_TEXT, fontSize = 13.sp, modifier = Modifier.graphicsLayer { alpha = (min(1f, v * 2.5f - 0.3f) - open * 2f).coerceIn(0f, 1f) })
+        }
+    }
+}
+
+/** "Tai Nghe Đánh Thức": the headband is drawn left to right, the ear cups appear, the 5 bars jump with the opening
+ *  sound, TOM'S then JUKEBOX fade in, then the screen opens into the app. */
+@Composable
+private fun WakeSplash(total: Int, onDone: () -> Unit) {
+    // Android 12+ already drew the headphones in its own splash, so carry on from there instead of starting again
+    val start = if (android.os.Build.VERSION.SDK_INT >= 31) 0.5f else 0f
+    val p = remember { Animatable(start) }
+    val hpf = LocalHapticFeedback.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) {
+        SplashFx.playSound(ctx)
+        if (start < 0.5f) p.animateTo(0.5f, tween((total * (0.5f - start)).toInt(), easing = LinearEasing))
+        if (Prefs.splashHaptic.value && Prefs.haptics.value) hpf.performHapticFeedback(HapticFeedbackType.LongPress)
+        p.animateTo(0.8f, tween((total * 0.3f).toInt(), easing = LinearEasing))
+        p.animateTo(1f, tween((total * 0.2f).toInt()))
+        onDone()
+    }
+    val v = p.value
+    val open = ((v - 0.8f) / 0.2f).coerceIn(0f, 1f)
+    BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(Brush.verticalGradient(listOf(ICON_NAVY2, ICON_NAVY)))
+            val c = center
+            // glow pulses with the bars once they are on
+            if (v > 0.35f) drawCircle(Brush.radialGradient(listOf(ORANGE.copy(alpha = 0.22f * (1 - open)), Color.Transparent), c, 170.dp.toPx()), 170.dp.toPx(), c)
+            if (open > 0f) drawCircle(Color.Black, kotlin.math.hypot(size.width, size.height) / 2 * open * open, c, blendMode = BlendMode.Clear)
+        }
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+            JukeLogo(190.dp, Modifier.graphicsLayer { val k = 1f + open * 1.2f; scaleX = k; scaleY = k; alpha = (1f - open * 1.6f).coerceIn(0f, 1f) },
+                always = true, circle = false, wake = { (v / 0.5f) }, textIn = { (v - 0.5f) / 0.25f })
+            Spacer(Modifier.height(4.dp))
+            Text("Focus On One Thing And Do It Well", color = SPLASH_TEXT, fontSize = 13.sp,
+                modifier = Modifier.graphicsLayer { alpha = ((v - 0.65f) / 0.15f).coerceIn(0f, 1f) * (1f - open * 2f).coerceIn(0f, 1f) })
         }
     }
 }

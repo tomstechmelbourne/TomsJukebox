@@ -66,9 +66,27 @@ object PodcastGroups {
         for (g in list) {
             val cached = if (fresh) sp.getString(g.key, null)?.let { fromJson(it) } else null
             val l = if (!cached.isNullOrEmpty()) cached else lookup(g.ids, g.news).also { if (it.isNotEmpty()) sp.edit().putString(g.key, toJson(it)).apply() else all = false }
-            withContext(Dispatchers.Main) { onGroup(g.key, l) }
+            val l2 = if (g.key == "vnnews") l + chanTroiMoi(sp) else l
+            withContext(Dispatchers.Main) { onGroup(g.key, l2) }
         }
         if (!fresh && all) sp.edit().putLong("time", System.currentTimeMillis()).apply()
+    }
+
+    /** Radio Chân Trời Mới is only on SoundCloud (soundcloud.com/radio-ctm). SoundCloud gives an RSS feed when the account turns it on:
+     *  find the account number on the page and use feeds.soundcloud.com; if there is none, the row opens SoundCloud instead. */
+    private const val CTM = "https://soundcloud.com/radio-ctm"
+    private fun chanTroiMoi(sp: android.content.SharedPreferences): Podcast {
+        var feed = sp.getString("ctm_feed", "") ?: ""
+        if (feed.isBlank() || System.currentTimeMillis() - sp.getLong("ctm_time", 0) > 7 * 24 * 3600_000L) {
+            feed = try {
+                val page = Net.get(CTM, 15000)
+                val id = Regex("soundcloud://users:(\\d+)").find(page)?.groupValues?.get(1) ?: Regex("\"id\":(\\d+),\"kind\":\"user\"").find(page)?.groupValues?.get(1)
+                val rss = id?.let { "https://feeds.soundcloud.com/users/soundcloud:users:$it/sounds.rss" }
+                if (rss != null && Net.get(rss, 15000).contains("<item")) rss else ""
+            } catch (_: Exception) { "" }
+            sp.edit().putString("ctm_feed", feed).putLong("ctm_time", System.currentTimeMillis()).apply()
+        }
+        return Podcast("Radio Chân Trời Mới", "Radio Chân Trời Mới (Orange County)", feed.ifBlank { CTM }, "", "sc:radio-ctm")
     }
 
     private fun toJson(l: List<Podcast>) = JSONArray().apply { l.forEach { put(JSONObject().put("t", it.title).put("a", it.author).put("f", it.feed).put("i", it.image).put("id", it.id)) } }.toString()

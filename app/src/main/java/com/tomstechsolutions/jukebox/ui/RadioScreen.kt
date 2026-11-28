@@ -50,6 +50,8 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
     var query by rememberSaveable { mutableStateOf("") }
     var online by remember { mutableStateOf<List<Station>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
+    var addOpen by remember { mutableStateOf(false) }
+    if (addOpen) AddStationDialog(th) { addOpen = false; filter = "MINE" }
     var note by remember { mutableStateOf("") }
 
     // follow Tom when he travels to another state
@@ -88,12 +90,14 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             busy = true; filter = "ONLINE"
             scope.launch { online = try { RadioApi.search(query) } catch (_: Exception) { note = t("Can't reach the station list right now.", "Hiện không kết nối được danh sách đài."); emptyList() }; busy = false }
         }
-        val chips = listOf("FAV" to "★ " + t("Favourites", "Yêu Thích"), "NEAR" to t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", "NAT" to t("Australia-Wide", "Toàn Úc")) +
+        val chips = listOf("FAV" to "★ " + t("Favourites", "Yêu Thích"), "NEAR" to t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", "AUVN" to t("Vietnamese In Australia", "Tiếng Việt Ở Úc"), "NAT" to t("Australia-Wide", "Toàn Úc")) +
             Stations.auStates.map { it to it } +
-            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Tiếng Việt Hải Ngoại"), "GENRE" to t("Genres", "Thể Loại"))
+            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Tiếng Việt Hải Ngoại"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "GENRE" to t("Genres", "Thể Loại")) +
+            (if (Stations.custom().isNotEmpty()) listOf("MINE" to t("Added By Me", "Đài Tự Thêm")) else emptyList())
         Row(Modifier.horizontalScroll(rememberScrollState())) { chips.forEach { (k, s) -> Chip(s, filter == k, th) { filter = k; online = emptyList() } } }
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
             Chip("● " + t("Recordings", "Bản Thâu Âm"), false, th) { act.openRecordings.value = true }
+            Chip("＋ " + t("Add A Station", "Tự Thêm Đài"), false, th) { addOpen = true }
             Chip("≥128 kbps", Prefs.radioHq.value, th) { Prefs.radioHq.value = !Prefs.radioHq.value }
             Chip(t("Follow My Location", "Theo Vị Trí"), Prefs.radioAutoState.value, th) {
                 Prefs.radioAutoState.value = !Prefs.radioAutoState.value
@@ -150,4 +154,29 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             }
         }
     }
+}
+
+/** "Tự Thêm Đài": paste any stream link (mp3 / aac / m3u8 / pls) with a name. */
+@Composable
+private fun AddStationDialog(th: JTheme, onClose: () -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    androidx.compose.material3.AlertDialog(onDismissRequest = onClose,
+        title = { Text(t("Add A Station", "Tự Thêm Đài"), fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                Text(t("Paste the station's stream link (ends in .mp3, .aac, .m3u8, .pls or /stream…).", "Dán link phát của đài (thường tận cùng .mp3, .aac, .m3u8, .pls hoặc /stream…)."), fontSize = 13.sp)
+                androidx.compose.material3.OutlinedTextField(name, { name = it }, label = { Text(t("Name", "Tên Đài")) }, singleLine = true)
+                androidx.compose.material3.OutlinedTextField(url, { url = it.trim() }, label = { Text(t("Stream link", "Link Phát")) }, singleLine = true)
+                Stations.custom().forEach { c ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                        Text(c.name, Modifier.weight(1f), fontSize = 13.sp)
+                        androidx.compose.material3.TextButton(onClick = { Stations.removeCustom(c.name) }) { Text(t("Remove", "Xoá")) }
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(enabled = name.isNotBlank() && url.startsWith("http"), onClick = {
+            Stations.addCustom(name.trim().replace('\t', ' '), url); Messages.add(t("Added ${name.trim()}.", "Đã thêm đài ${name.trim()}.")); onClose() }) { Text(t("Add", "Thêm"), color = th.accent) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text(t("Close", "Đóng")) } })
 }

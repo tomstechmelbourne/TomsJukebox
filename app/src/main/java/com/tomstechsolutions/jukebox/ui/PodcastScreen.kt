@@ -155,7 +155,13 @@ fun PodcastScreen(th: JTheme) {
 
     fun latest(p: Podcast, then: (Episode) -> Unit) { scope.launch { val l = try { Podcasts.episodes(p) } catch (_: Exception) { emptyList() }; l.firstOrNull()?.let(then) ?: run { msg = t("No episodes found.", "Không có tập nào.") } } }
     fun longPress(p: Podcast) { if (selecting) selected = if (key(p) in selected) selected - key(p) else selected + (key(p) to p) else menuFor = p }
-    fun tap(p: Podcast) { if (selecting) longPress(p) else open = p }
+    fun tap(p: Podcast) {
+        if (!selecting && p.feed.startsWith("https://soundcloud.com/")) {   // Radio Chân Trời Mới with no RSS: open SoundCloud
+            try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(p.feed)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
+            return
+        }
+        if (selecting) longPress(p) else open = p
+    }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         val p = open

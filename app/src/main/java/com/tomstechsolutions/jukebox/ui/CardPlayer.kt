@@ -227,7 +227,7 @@ fun CardPlayer(modifier: Modifier = Modifier, compact: Boolean, onOpen: () -> Un
                 IconBtn(Gl.cast, Color.White, 22.dp) { openOutputSwitcher(ctx) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.app_logo), null, Modifier.size(22.dp).clip(CircleShape))
+                JukeMark(22.dp)
                 Spacer(Modifier.width(8.dp))
                 Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = Color.White, fontSize = if (compact) 18.sp else 20.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.SemiBold,
                     maxLines = 1, modifier = Modifier.weight(1f, fill = false).basicMarquee())
@@ -257,7 +257,7 @@ fun LockCard(modifier: Modifier = Modifier) {
             val art = Core.art.value
             if (art != null) Image(art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else Box(Modifier.fillMaxSize().background(Brush.linearGradient(Core.palette.value.map { Color(it) })), contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.app_logo), null, Modifier.size(96.dp)) }
+                JukeLogo(96.dp) }
             Box(Modifier.fillMaxWidth().height(80.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000)))))
             Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = 10.dp)) {
                 Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = Color.White, fontSize = 20.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.basicMarquee())

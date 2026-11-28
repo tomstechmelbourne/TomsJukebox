@@ -128,7 +128,7 @@ fun AboutDialog(th: JTheme, onClose: () -> Unit) {
     AlertDialog(onDismissRequest = onClose, containerColor = if (th.light) Color.White else Color(0xFF14232D),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.app_logo), null, Modifier.size(44.dp)); Spacer(Modifier.width(10.dp))
+                JukeLogo(44.dp, withText = false, always = true); Spacer(Modifier.width(10.dp))
                 Column { Text(App.NAME, color = th.text, fontWeight = FontWeight.Bold); Text(t("Version ", "Phiên Bản ") + App.VERSION, color = th.muted, fontSize = 13.sp) }
             }
         },

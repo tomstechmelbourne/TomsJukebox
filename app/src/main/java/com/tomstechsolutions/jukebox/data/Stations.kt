@@ -10,7 +10,7 @@ object Stations {
     /** SBS Việt ngữ is a daily programme on SBS Radio 1 (SBS's own stream server). */
     val sbsViet = Station("SBS Tiếng Việt (SBS Radio 1)", "SBS Radio 1", "AU", "AUVN", "viet", "https://sbs-ice.streamguys1.com/sbs1-sbs-web", 0, "AAC")
 
-    val all: List<Station> = listOf(
+    private val builtIn: List<Station> = listOf(
         sbsViet,
         Station("ABC NewsRadio", "ABC NewsRadio", "AU", "NAT", "news"),
         Station("ABC Radio National", "ABC Radio National", "AU", "NAT", "news"),
@@ -120,8 +120,55 @@ object Stations {
         Station("TNT Atlanta Radio", "TNT Atlanta Radio", "OS", "OS", "viet"),
         Station("Kali Saigon", "KALI SAIGON", "OS", "OS", "viet"),
         Station("Zing Bolero", "ZING BOLERO", "OS", "OS", "viet"),
-        Station("M Radio Vietnam", "M Radio Vietnam", "OS", "OS", "pop")
+        Station("M Radio Vietnam", "M Radio Vietnam", "OS", "OS", "pop"),
+        // 0.9.8 – Tiếng Việt Ở Úc
+        Station("2VNR Radio (Sydney, 24/24)", "2VNR", "AU", "AUVN", "viet"),
+        Station("Cherry Radio – Tin Tức & Giải Trí", "Cherry Radio", "AU", "AUVN", "viet"),
+        Station("Cherry Radio – Nhạc Trẻ", "Cherry Radio Nhac Tre", "AU", "AUVN", "viet"),
+        Station("Cherry Radio – Trữ Tình & Tiền Chiến", "Cherry Radio Tru Tinh", "AU", "AUVN", "viet"),
+        Station("Radio Việt Nam FM 97.4 Melbourne", "FM974", "AU", "AUVN", "viet"),
+        Station("Đài Phát Thanh Việt Nam Úc Châu (Brisbane)", "Viet Nam Uc Chau", "AU", "AUVN", "viet"),
+        Station("Vietnam Sydney Radio (2OOO, Thứ Hai 17–19 giờ)", "2000FM", "AU", "AUVN", "viet"),
+        // 0.9.8 – Việt Nam: VOH và đài các tỉnh miền Nam
+        Station("VOH FM 99.9", "VOH FM 99.9", "VN", "VOH", "talk"),
+        Station("VOH FM 95.6", "VOH 95.6", "VN", "VOH", "pop"),
+        Station("VOH FM 87.7 – Giao Thông", "VOH 87.7", "VN", "VOH", "talk"),
+        Station("Đài Cần Thơ", "Can Tho", "VN", "PROV", "talk"),
+        Station("Đài Vĩnh Long", "Vinh Long", "VN", "PROV", "talk"),
+        Station("Đài Đồng Nai", "Dong Nai", "VN", "PROV", "talk"),
+        Station("Đài Bình Dương", "Binh Duong", "VN", "PROV", "talk"),
+        Station("Đài Đồng Tháp", "Dong Thap", "VN", "PROV", "talk"),
+        // 0.9.8 – Kênh Nhạc (khắp thế giới)
+        Station("Nhạc Vàng / Bolero", "Bolero", "WW", "MUSIC", "viet"),
+        Station("Nhạc Trữ Tình", "Nhac Tru Tinh", "WW", "MUSIC", "viet"),
+        Station("Nhạc Trịnh Công Sơn", "Trinh Cong Son", "WW", "MUSIC", "viet"),
+        Station("Nostalgie (Nhạc Pháp Xưa)", "Nostalgie", "WW", "MUSIC", "classic"),
+        Station("Chante France (Nhạc Pháp)", "Chante France", "WW", "MUSIC", "classic"),
+        Station("Radio Swiss Classic (Thính Phòng)", "Radio Swiss Classic", "WW", "MUSIC", "classical"),
+        Station("Radio Swiss Jazz", "Radio Swiss Jazz", "WW", "MUSIC", "jazz"),
+        Station("Smooth Jazz", "Smooth Jazz", "WW", "MUSIC", "jazz"),
+        Station("Nhạc Thiền / Thư Giãn", "Meditation", "WW", "MUSIC", "relax")
     )
+
+    /** Stations Tom added himself with "Tự Thêm Đài" (name + stream link), kept in Prefs.customStations. */
+    private var customCache: Pair<String, List<Station>> = "" to emptyList()
+    fun custom(): List<Station> {
+        val raw = com.tomstechsolutions.jukebox.Prefs.customStations.value
+        if (raw != customCache.first) customCache = raw to raw.split('\n').mapNotNull { l ->
+            val p = l.split('\t'); if (p.size < 2 || p[1].isBlank()) null else Station(p[0], p[0], "WW", "MINE", "mine", p[1].trim())
+        }
+        return customCache.second
+    }
+    fun addCustom(name: String, url: String) {
+        val p = com.tomstechsolutions.jukebox.Prefs.customStations
+        p.value = (p.value.split('\n').filter { it.isNotBlank() && !it.startsWith(name + "\t") } + "$name\t$url").joinToString("\n")
+    }
+    fun removeCustom(name: String) {
+        val p = com.tomstechsolutions.jukebox.Prefs.customStations
+        p.value = p.value.split('\n').filter { it.isNotBlank() && !it.startsWith(name + "\t") }.joinToString("\n")
+    }
+
+    val all: List<Station> get() = builtIn + custom()
 
     val auStates = listOf("VIC", "NSW", "QLD", "SA", "WA", "TAS", "NT", "ACT")
 
@@ -133,6 +180,8 @@ object Stations {
         "PROV" -> t("Provinces", "Các Tỉnh")
         "AUVN" -> t("Vietnamese In Australia", "Tiếng Việt Tại Úc")
         "OS" -> t("Vietnamese Overseas", "Người Việt Hải Ngoại")
+        "MUSIC" -> t("Music Channels", "Kênh Nhạc")
+        "MINE" -> t("Added By Me", "Đài Tự Thêm")
         else -> g
     }
 
@@ -148,6 +197,9 @@ object Stations {
         "country" -> t("Country", "Đồng Quê")
         "kids" -> t("Kids", "Thiếu Nhi")
         "viet" -> t("Vietnamese", "Tiếng Việt")
+        "classical" -> t("Classical", "Thính Phòng")
+        "relax" -> t("Relax", "Thư Giãn")
+        "mine" -> t("My Station", "Đài Của Tôi")
         else -> g
     }
 }

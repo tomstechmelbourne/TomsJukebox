@@ -175,6 +175,7 @@ fun DrawScope.drawEdge(effect: Int, time: Float, radiusPx: Float, cols: List<Col
         }
         in 12..27 -> drawEdge2(effect, t, time, path, pm, len, radiusPx, cols, thick, a, beatBoost)
         in 28..55 -> drawEdge3(effect, t, time, path, pm, len, radiusPx, cols, thick, a, change)
+        in 56..65 -> drawEdge4(effect, t, time, path, pm, len, cols, thick, a, change)
         else -> whole(colourAt(cols, 0f))
     }
 }

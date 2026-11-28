@@ -62,7 +62,9 @@ object Prefs {
     val navFx = p("nav_fx", "glow")               // hiệu ứng thanh điều hướng, nhiều kiểu cách nhau dấu phẩy
     val navHaptic = p("nav_haptic", true)
     val fxSpeed = p("fx_speed", 1.0f)
-    val splashStyle = p("splash_style", 0)        // 0 Icon Nở Ra .. 4 Theo Màu Ảnh Bìa, 5 Ngẫu Nhiên
+    val splashStyle = p("splash_style2", 6)       // 0 Icon Nở Ra .. 4 Theo Màu Ảnh Bìa, 5 Ngẫu Nhiên, 6 Tai Nghe Đánh Thức (mặc định từ 0.9.8)
+    val splashSound = p("splash_sound", 1)        // 0 tắt, 1 Hợp Âm Ấm, 2 Kim Đặt Đĩa Than, 3 Nhịp Trống Nhẹ
+    val splashVol = p("splash_vol", 0.7f)
     val splashOn = p("splash_on", true)
     val splashFast = p("splash_fast", false)
     val splashHaptic = p("splash_haptic", true)
@@ -96,6 +98,12 @@ object Prefs {
     val edgeLen = p("edge_len", 1f)
     val edgeWhen = p("edge_when", "playing")      // always / playing / change
     val edgeFavRotate = p("edge_fav_rotate", false)
+    // 0.9.8: Samsung Edge Lighting+ style particles
+    val edgeShape = p("edge_shape", "default")    // default / cover / note / phones / custom
+    val edgeMotion = p("edge_motion", "default")  // default / fall / rise / spin / bounce
+    val edgeSize = p("edge_size", 1f)
+    val edgeAmount = p("edge_amount", 1f)
+    val edgeFlower = p("edge_flower", "mai")      // mai / dao / hong
     val titanType = p("titan_type", 0)
     val lcdColour = p("lcd_colour", "auto")
     val skinAuto = p("skin_auto", false)
@@ -166,6 +174,7 @@ object Prefs {
     val podSeen = p("pod_seen", "{}")             // feed -> tập mới nhất đã thấy
     val podNew = p("pod_new", "")                 // feed có tập mới chưa mở (chấm đỏ trên widget)
     val radioFavs = p("radio_favs", "")
+    val customStations = p("custom_stations", "")   // "tên\tlink" mỗi dòng (Tự Thêm Đài)
     val podHQ = p("pod_hq", true)
     val fontTitle = p("font_title", "default")    // font tiêu đề + tên bài
     val fontBody = p("font_body", "default")      // font chữ thường

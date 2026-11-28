@@ -130,7 +130,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         // ---------- edge lighting ----------
         SectionTitle(t("Edge Lighting", "Ánh Sáng Chạy Viền"), th)
         Card(th) {
-            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("56 effects – choose with \"Edge Lighting › Change…\" above.", "56 kiểu – chọn ở mục \"Ánh Sáng Chạy Viền › Đổi…\" ở trên.")) { Prefs.edgeOn.value = it }
+            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("66 effects – choose with \"Edge Lighting › Change…\" above.", "66 kiểu – chọn ở mục \"Ánh Sáng Chạy Viền › Đổi…\" ở trên.")) { Prefs.edgeOn.value = it }
             Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(14.dp))) { EdgePreview(Motifs.edgeStyle().first, Modifier.fillMaxSize()) }
             Text(t("Change the effect with \"Edge Lighting › Change…\" above.", "Đổi kiểu bằng mục \"Ánh Sáng Chạy Viền › Đổi…\" ở trên."), color = th.muted, fontSize = 12.sp)
             SliderRow(t("Speed", "Tốc Độ") + "  ( [ ] )", th, Prefs.edgeSpeed.value.toFloat(), 0f..4f, 3, EdgeEffects.speedName(Prefs.edgeSpeed.value)) { Prefs.edgeSpeed.value = it.toInt() }
@@ -145,6 +145,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
             SliderRow(t("Brightness", "Độ Sáng"), th, Prefs.edgeBright.value, 0.2f..1f, label = "${(Prefs.edgeBright.value * 100).toInt()}%") { Prefs.edgeBright.value = it }
             SliderRow(t("Opacity", "Độ Trong Suốt"), th, Prefs.edgeAlpha.value, 0.15f..1f, label = "${(Prefs.edgeAlpha.value * 100).toInt()}%") { Prefs.edgeAlpha.value = it }
             SliderRow(t("Trail Length", "Độ Dài Vệt Sáng"), th, Prefs.edgeLen.value, 0.4f..2.5f, label = String.format(Locale.US, "%.1f×", Prefs.edgeLen.value)) { Prefs.edgeLen.value = it }
+            EdgeParticleSettings(th)
             Text(t("When", "Lúc Chạy"), color = th.text)
             FlowRow {
                 listOf("always" to t("Always", "Luôn Luôn"), "playing" to t("While Playing", "Khi Đang Phát"), "change" to t("Flash On Song Change", "Lóe Lên Khi Đổi Bài"))

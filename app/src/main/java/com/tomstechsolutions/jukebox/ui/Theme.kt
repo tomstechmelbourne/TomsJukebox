@@ -121,8 +121,10 @@ object EdgeEffects {
         "Fireflies" to "Đom Đóm", "Neon Rain" to "Mưa Neon", "Heart Monitor" to "Điện Tâm Đồ", "Liquid Glass Rim" to "Viền Kính Lỏng",
         "Cherry Blossom" to "Hoa Anh Đào Rơi", "Blue Plasma" to "Plasma Xanh", "Matrix Rim" to "Ma Trận", "Hội An Lanterns" to "Đèn Lồng Hội An",
         "Two Cover Colours" to "Hai Màu Ảnh Bìa Nhịp Thở",
+        "Fluid" to "Chất Lỏng", "Snowflakes" to "Bông Tuyết", "Petals" to "Cánh Hoa", "Raindrops" to "Giọt Mưa", "Clouds" to "Mây Trôi",
+        "Stars" to "Ngôi Sao", "Popcorn" to "Bỏng Ngô", "Alert Flash" to "Lóe Báo", "Edge Wave" to "Sóng Viền", "Corner Fireworks" to "Pháo Hoa Góc",
     )
-    val SAMSUNG = 28..42
+    val SAMSUNG = (28..42).toSet() + (56..65)
     fun name(i: Int) = if (i == -2) t("Follow Skin (the effect made for each skin)", "Theo Skin (kiểu đi kèm từng skin)") else names.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
     val speeds = listOf(0.3f, 0.6f, 1f, 1.7f, 2.8f)
     fun speedName(i: Int) = listOf(t("Very Slow", "Rất Chậm"), t("Slow", "Chậm"), t("Normal", "Vừa"), t("Fast", "Nhanh"), t("Very Fast", "Rất Nhanh"))[i.coerceIn(0, 4)]

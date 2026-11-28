@@ -7,6 +7,7 @@ import com.tomstechsolutions.jukebox.data.Messages
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.tomstechsolutions.jukebox.ui.EdgeShapes.appCtx = applicationContext
         ctx = applicationContext
         Prefs.init(this)
         removeRetiredStyles()

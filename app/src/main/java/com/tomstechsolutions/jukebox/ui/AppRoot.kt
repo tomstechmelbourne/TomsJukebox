@@ -115,6 +115,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
             }
         }
         if (Prefs.edgeOn.value && Prefs.edgeScreen.value && Prefs.edgeWhere.value != "pill") EdgeLight(Modifier.fillMaxSize(), screenCorner())
+        EdgeTryOverlay()
         if (act.confirmDelete.value.isNotEmpty()) {
             val n = act.confirmDelete.value.size
             androidx.compose.material3.AlertDialog(onDismissRequest = { act.confirmDelete.value = emptyList() },
@@ -153,7 +154,7 @@ private fun Tabs(act: MainActivity, th: JTheme) {
 @Composable
 fun Header(act: MainActivity, th: JTheme) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(R.drawable.app_logo), null, Modifier.size(32.dp))
+        JukeMark(32.dp)
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(buildAnnotatedString {
@@ -176,7 +177,7 @@ fun Header(act: MainActivity, th: JTheme) {
 fun Splash() {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(NAVY, NAVY_D))), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(R.drawable.app_logo), null, Modifier.size(120.dp))
+            JukeLogo(120.dp, always = true)
             Spacer(Modifier.height(16.dp))
             Text(buildAnnotatedString {
                 withStyle(SpanStyle(color = SKY)) { append("TOM'S ") }
