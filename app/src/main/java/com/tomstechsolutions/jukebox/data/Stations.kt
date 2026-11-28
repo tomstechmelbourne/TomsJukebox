@@ -121,33 +121,23 @@ object Stations {
         Station("Kali Saigon", "KALI SAIGON", "OS", "OS", "viet"),
         Station("Zing Bolero", "ZING BOLERO", "OS", "OS", "viet"),
         Station("M Radio Vietnam", "M Radio Vietnam", "OS", "OS", "pop"),
-        // 0.9.8 – Tiếng Việt Ở Úc
-        Station("2VNR Radio (Sydney, 24/24)", "2VNR", "AU", "AUVN", "viet"),
-        Station("Cherry Radio – Tin Tức & Giải Trí", "Cherry Radio", "AU", "AUVN", "viet"),
-        Station("Cherry Radio – Nhạc Trẻ", "Cherry Radio Nhac Tre", "AU", "AUVN", "viet"),
-        Station("Cherry Radio – Trữ Tình & Tiền Chiến", "Cherry Radio Tru Tinh", "AU", "AUVN", "viet"),
-        Station("Radio Việt Nam FM 97.4 Melbourne", "FM974", "AU", "AUVN", "viet"),
-        Station("Đài Phát Thanh Việt Nam Úc Châu (Brisbane)", "Viet Nam Uc Chau", "AU", "AUVN", "viet"),
-        Station("Vietnam Sydney Radio (2OOO, Thứ Hai 17–19 giờ)", "2000FM", "AU", "AUVN", "viet"),
-        // 0.9.8 – Việt Nam: VOH và đài các tỉnh miền Nam
-        Station("VOH FM 99.9", "VOH FM 99.9", "VN", "VOH", "talk"),
-        Station("VOH FM 95.6", "VOH 95.6", "VN", "VOH", "pop"),
-        Station("VOH FM 87.7 – Giao Thông", "VOH 87.7", "VN", "VOH", "talk"),
-        Station("Đài Cần Thơ", "Can Tho", "VN", "PROV", "talk"),
-        Station("Đài Vĩnh Long", "Vinh Long", "VN", "PROV", "talk"),
-        Station("Đài Đồng Nai", "Dong Nai", "VN", "PROV", "talk"),
-        Station("Đài Bình Dương", "Binh Duong", "VN", "PROV", "talk"),
-        Station("Đài Đồng Tháp", "Dong Thap", "VN", "PROV", "talk"),
-        // 0.9.8 – Kênh Nhạc (khắp thế giới)
-        Station("Nhạc Vàng / Bolero", "Bolero", "WW", "MUSIC", "viet"),
-        Station("Nhạc Trữ Tình", "Nhac Tru Tinh", "WW", "MUSIC", "viet"),
-        Station("Nhạc Trịnh Công Sơn", "Trinh Cong Son", "WW", "MUSIC", "viet"),
-        Station("Nostalgie (Nhạc Pháp Xưa)", "Nostalgie", "WW", "MUSIC", "classic"),
-        Station("Chante France (Nhạc Pháp)", "Chante France", "WW", "MUSIC", "classic"),
-        Station("Radio Swiss Classic (Thính Phòng)", "Radio Swiss Classic", "WW", "MUSIC", "classical"),
-        Station("Radio Swiss Jazz", "Radio Swiss Jazz", "WW", "MUSIC", "jazz"),
-        Station("Smooth Jazz", "Smooth Jazz", "WW", "MUSIC", "jazz"),
-        Station("Nhạc Thiền / Thư Giãn", "Meditation", "WW", "MUSIC", "relax")
+        // 0.9.8 – Tiếng Việt Ở Úc (link phát lấy từ trang của đài, kiểm tra 29/11/2026)
+        Station("Cherry Radio – Tin Tức & Giải Trí (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tin-tuc.mp3", 0, "MP3"),
+        Station("Cherry Radio – Trữ Tình & Tiền Chiến (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tru-tinh.mp3", 0, "MP3"),
+        // 0.9.8 – VOH và đài miền Nam (VOH: link của trang voh.com.vn)
+        Station("VOH FM 99.9", "VOH FM 99.9", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk05OS45LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.zVLoKcCW3tFLySpEQHcYh11PHIxk2ZE1pj5P-GFIm1I-/htvc/VOH-FM99.9.adm.tms/playlist.m3u8", 0, "AAC"),
+        Station("VOH FM 95.6", "VOH FM 95.6", "VN", "VOH", "pop", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk05NS42LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.isr2nlUkXOPGSxT-KT8FcZQFCcXn58RZrCyqoB3zDGg-/htvc/VOH-FM95.6.adm.tms/playlist.m3u8", 0, "AAC"),
+        Station("VOH FM 87.7 – Giao Thông", "VOH FM 87.7", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk04Ny43LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.uqGbd46T32wvTu5qrL2cOng9Vsf7ZHbSTE10PHpP2bE-/htvc/VOH-FM87.7.adm.tms/playlist.m3u8", 0, "AAC"),
+        Station("VOH AM 610", "VOH AM 610", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtQU02MTAuYWRtLnRtcy8iLCJleHAiOjE5MjQ5MjUyMjh9.dAa1es3LlAVnvQ-oLGNBqfEI0yz7fPrjEML_rJAklMQ-/htvc/VOH-AM610.adm.tms/playlist.m3u8", 0, "AAC"),
+        Station("VOV Mê Kông", "VOV Mekong", "VN", "VOV", "talk", "https://play.vovgiaothong.vn/live/mekong/playlist.m3u8", 0, "AAC"),
+        Station("Đài Cần Thơ", "Can Tho", "VN", "PROV", "talk", "https://live.canthotv.vn/live/radiocs2/playlist.m3u8", 0, "AAC"),
+        Station("Đài Vĩnh Long", "Vinh Long", "VN", "PROV", "talk", "https://radiovietnamonline.com/api/v3/radios/phatthanh/radio-vinhlong.m3u8", 0, "AAC"),
+        // 0.9.8 – Kênh Nhạc
+        Station("Nostalgie (Nhạc Pháp Xưa)", "Radio Nostalgie France", "WW", "MUSIC", "classic", "https://streaming.nrjaudio.fm/oug7girb92oc?origine=tingfm", 128, "MP3"),
+        Station("ICI 100% Chansons Françaises", "ICI 100% Chansons", "WW", "MUSIC", "classic", "https://icecast.radiofrance.fr/fbchansonfrancaise-hifi.aac", 192, "AAC"),
+        Station("Radio Swiss Jazz", "Radio Swiss Jazz", "WW", "MUSIC", "jazz", "https://stream.srg-ssr.ch/srgssr/rsj/aac/192", 128, "AAC"),
+        Station("Smooth Chill (Thư Giãn)", "Smooth Chill", "WW", "MUSIC", "relax", "https://media-ssl.musicradio.com/ChillMP3", 128, "MP3"),
+        Station("ABC Classic 2 (Thính Phòng)", "ABC Classic 2", "WW", "MUSIC", "classical", "https://mediaserviceslive.akamaized.net/hls/live/2038317/classic2/index.m3u8", 252, "AAC")
     )
 
     /** Stations Tom added himself with "Tự Thêm Đài" (name + stream link), kept in Prefs.customStations. */

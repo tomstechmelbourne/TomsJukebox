@@ -13,12 +13,14 @@ data class PodGroup(val key: String, val en: String, val vi: String, val ids: Li
 /** The suggested channel groups on the Podcast page. */
 object PodcastGroups {
     val list = listOf(
-        // RFI 60' · RFI Tạp chí Đặc Biệt · RFA Việt Nam Tuần Này · SBS Việt ngữ   (BBC Tiếng Việt, Radio Chân Trời Mới, SBTN: chưa có trên Apple Podcasts)
+        // RFI 60' · RFI Tạp chí Đặc Biệt · RFA Việt Nam Tuần Này · SBS Việt ngữ (+ Chân Trời Mới trên SoundCloud)   (BBC Tiếng Việt, SBTN: chưa có trên Apple Podcasts)
         PodGroup("vnnews", "Vietnamese News", "Tin Tức Tiếng Việt", listOf("1571503601", "1574624782", "1731182745", "161320292"), news = true),
         // Vatican News Tiếng Việt ×2 · Radio Công Giáo · Lời Chúa Mỗi Ngày · 365 Ngày Cầu Nguyện (Dòng Tên) · 40 Ngày Kinh Thánh · Suy Niệm Tin Mừng · Cà Phê Lời Chúa ·
         // Bible in a Year · Catholic Answers Live · EWTN News Nightly · Word on Fire · FaithND Daily Gospel · Vatican & World News   (Chân Lý Á Châu, VietCatholic, VietVatican: chưa có)
         PodGroup("catholic", "Catholic", "Công Giáo", listOf("1551917143", "1676412067", "1587296543", "1853452424", "1884241839", "1555201608", "1586455389", "1801959745",
-            "1539568321", "129684370", "1151970163", "1065019039", "1709182712", "1649296291")),
+            "1539568321", "129684370", "1151970163", "1065019039", "1709182712", "1649296291",
+            // 0.9.8: Suy Niệm Kinh Mân Côi · Radio TGP Hà Nội · Truyền Thông Dòng Tên · Tỉnh Dòng Chúa Cứu Thế Việt Nam
+            "1856817410", "1486076129", "1584487075", "1579160895")),
         // 7News Just In · 9News · ABC News Daily · ABC AM · ABC PM · ABC The World Today · SBS News In Depth · The Morning Edition (The Age) ·
         // The Splash (Herald Sun) · That's ACA (A Current Affair) · LiSTNR Melbourne Local News · 3AW Mornings · The Conversation Hour (ABC Melbourne)
         // (10 News: không còn podcast tin tức nào đang cập nhật)
@@ -36,7 +38,17 @@ object PodcastGroups {
         // Fonos · Kho Sách Nói · Sách Nói Mỗi Ngày · Truyện Ngắn Chọn Lọc · Truyện Ngắn (Nghe Kể) · Truyện Ngắn Thế Giới · Đọc Truyện Đêm Khuya (VOV, Đài Hà Nội) ·
         // Bóng Đèn Kể Chuyện · Chị Sophie Kể Chuyện · Nguyễn Ngọc Ngạn · Vua Truyện
         PodGroup("stories", "Vietnamese Stories & Audiobooks", "Kể Chuyện & Sách Nói Tiếng Việt", listOf("1571282770", "1505235567", "1573541336", "1651180294", "1833727223",
-            "1538340531", "6814196004", "1702660933", "1567914655", "1671433065", "1734826819", "1517025287")),
+            "1538340531", "6814196004", "1702660933", "1567914655", "1671433065", "1734826819", "1517025287",
+            // 0.9.8: Sách Nói Chất Lượng Cao (Voiz FM) · Đọc Truyện Đêm Khuya (Tạp chí Người Hà Nội)
+            "1557045854", "1885468467")),
+        // 0.9.8 – Tìm Hiểu Nước Úc (SBS) · Du Học "Không Filter" (SBS) · Podcast VietNamNet · VOV Tin Nhanh 24h · VOV Khoa Học Công Nghệ ·
+        // Have A Sip · Vietnam Innovators (Tiếng Việt) · Sức Khỏe & Lối Sống · Luyện Nghe Tiếng Anh Hàng Ngày
+        PodGroup("vnlife", "Life, Health & Tech (Vietnamese)", "Đời Sống, Sức Khỏe & Công Nghệ", listOf("1721476059", "1875832810", "1695535499", "1448603366", "1449746571",
+            "1540283905", "1552132023", "6833558221", "1708937417")),
+        // 0.9.8 – English: BBC Global News · The Daily · The Daily Aus · Today in Focus · ABC News Top Stories · Conversations (ABC) ·
+        // Casefile True Crime · Darknet Diaries · Hamish & Andy · TED Talks Daily
+        PodGroup("english", "In English", "Tiếng Anh", listOf("135067274", "1200361736", "1552309889", "1440133626", "1668721389", "94688506",
+            "998568017", "1296350485", "213334232", "160904630")),
     )
 
     /** News channels whose newest episode is older than this are left out (a news show that stopped is no use). */
@@ -60,7 +72,7 @@ object PodcastGroups {
 
     /** Looks the groups up (one request per group), keeping the answer for a day so the page opens fast. */
     suspend fun load(ctx: Context, onGroup: (String, List<Podcast>) -> Unit) = withContext(Dispatchers.IO) {
-        val sp = ctx.getSharedPreferences("pod_groups3", Context.MODE_PRIVATE)
+        val sp = ctx.getSharedPreferences("pod_groups4", Context.MODE_PRIVATE)
         val fresh = System.currentTimeMillis() - sp.getLong("time", 0) < 24 * 3600_000L
         var all = true
         for (g in list) {
@@ -72,22 +84,11 @@ object PodcastGroups {
         if (!fresh && all) sp.edit().putLong("time", System.currentTimeMillis()).apply()
     }
 
-    /** Radio Chân Trời Mới is only on SoundCloud (soundcloud.com/radio-ctm). SoundCloud gives an RSS feed when the account turns it on:
-     *  find the account number on the page and use feeds.soundcloud.com; if there is none, the row opens SoundCloud instead. */
-    private const val CTM = "https://soundcloud.com/radio-ctm"
-    private fun chanTroiMoi(sp: android.content.SharedPreferences): Podcast {
-        var feed = sp.getString("ctm_feed", "") ?: ""
-        if (feed.isBlank() || System.currentTimeMillis() - sp.getLong("ctm_time", 0) > 7 * 24 * 3600_000L) {
-            feed = try {
-                val page = Net.get(CTM, 15000)
-                val id = Regex("soundcloud://users:(\\d+)").find(page)?.groupValues?.get(1) ?: Regex("\"id\":(\\d+),\"kind\":\"user\"").find(page)?.groupValues?.get(1)
-                val rss = id?.let { "https://feeds.soundcloud.com/users/soundcloud:users:$it/sounds.rss" }
-                if (rss != null && Net.get(rss, 15000).contains("<item")) rss else ""
-            } catch (_: Exception) { "" }
-            sp.edit().putString("ctm_feed", feed).putLong("ctm_time", System.currentTimeMillis()).apply()
-        }
-        return Podcast("Radio Chân Trời Mới", "Radio Chân Trời Mới (Orange County)", feed.ifBlank { CTM }, "", "sc:radio-ctm")
-    }
+    /** Chân Trời Mới on SoundCloud (checked 29/11/2026): soundcloud.com/radio-ctm has only 2 posts from 2015, so its row opens SoundCloud;
+     *  "Chân Trời Mới Media" (soundcloud.com/chantroimoimedia) has an RSS feed with its programmes, newest 06/2024. */
+    private fun chanTroiMoi(@Suppress("UNUSED_PARAMETER") sp: android.content.SharedPreferences): List<Podcast> = listOf(
+        Podcast("Chân Trời Mới Media", "Chân Trời Mới (SoundCloud)", "https://feeds.soundcloud.com/users/soundcloud:users:228720654/sounds.rss", "", "sc:chantroimoimedia"),
+        Podcast("Radio Chân Trời Mới", "Mở trên SoundCloud", "https://soundcloud.com/radio-ctm", "", "sc:radio-ctm"))
 
     private fun toJson(l: List<Podcast>) = JSONArray().apply { l.forEach { put(JSONObject().put("t", it.title).put("a", it.author).put("f", it.feed).put("i", it.image).put("id", it.id)) } }.toString()
     private fun fromJson(s: String) = try { val a = JSONArray(s); (0 until a.length()).map { a.getJSONObject(it) }.map { Podcast(it.optString("t"), it.optString("a"), it.optString("f"), it.optString("i"), it.optString("id")) } } catch (_: Exception) { emptyList() }
