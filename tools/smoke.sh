@@ -18,8 +18,10 @@ done
 [ $ok = 1 ] || { echo "INSTALL FAILED (emulator)"; exit 1; }
 adb shell pm grant com.tomstechsolutions.jukebox android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb logcat -c
-adb shell am start -W -n com.tomstechsolutions.jukebox/.ui.MainActivity
-sleep 8
+adb shell am start -n com.tomstechsolutions.jukebox/.ui.MainActivity
+sleep 1.2; adb exec-out screencap -p > shots/api${API}_0_splash_a.png
+sleep 0.4; adb exec-out screencap -p > shots/api${API}_0_splash_b.png
+sleep 7
 adb exec-out screencap -p > shots/api${API}_1_library.png
 # bottom nav taps (pages) using keyboard shortcuts 2..5
 for k in 9 10 11 12; do adb shell input keyevent $k; sleep 3; adb exec-out screencap -p > shots/api${API}_page_$k.png; done

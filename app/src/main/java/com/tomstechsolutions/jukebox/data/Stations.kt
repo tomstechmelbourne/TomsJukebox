@@ -90,7 +90,7 @@ object Stations {
         Station("VOV2 – Văn Hoá Xã Hội", "VOV2", "VN", "VOV", "talk"),
         Station("VOV3 – Âm Nhạc", "VOV3", "VN", "VOV", "pop"),
         Station("VOV Giao Thông Hà Nội", "VOV Giao Thong Ha Noi", "VN", "VOV", "talk"),
-        Station("VOV Giao Thông TP.HCM", "VOV GT HCM", "VN", "VOV", "talk"),
+        Station("VOV Giao Thông TP.HCM", "VOV GT HCM", "VN", "VOV", "talk", "https://play.vovgiaothong.vn/live/gthcm/playlist.m3u8", 0, "AAC"),
         Station("Hà Nội FM 90", "FM HANOI 90", "VN", "HN", "talk"),
         Station("Hà Nội FM 96", "FM HANOI 96", "VN", "HN", "talk"),
         Station("Hải Phòng FM 102.2", "Hai Phong FM", "VN", "PROV", "talk"),
