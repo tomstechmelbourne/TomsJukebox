@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity() {
         i.getIntExtra("set_viz", -1).takeIf { it in VizStyles.names.indices }?.let { Prefs.viz.value = it; Prefs.vizAuto.value = false }
         i.getStringExtra("open_picker")?.takeIf { it in Pickers.cats }?.let { picker.value = it }
         if (i.getBooleanExtra("full_viz", false)) fullViz.value = true
-        i.getIntExtra("preview_splash", -1).takeIf { it >= 0 }?.let { previewSplash.intValue = it }
+        i.getIntExtra("preview_splash", -1).takeIf { it >= 0 }?.let { SplashFx.slowK = i.getIntExtra("splash_slow", 1).coerceIn(1, 20); previewSplash.intValue = it }
         i.getIntExtra("try_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.edgeEffect.value = it; Prefs.edgeOn.value = true; EdgeShapes.trySince.floatValue = System.nanoTime() / 1e9f }
     }
 

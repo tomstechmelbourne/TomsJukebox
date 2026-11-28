@@ -172,6 +172,7 @@ object SplashFx {
         "Morphing Shape" to "Hình Khối Biến Hình", "Album Cover Colour" to "Theo Màu Ảnh Bìa", "Random" to "Ngẫu Nhiên", "Headphones Wake-Up" to "Tai Nghe Đánh Thức")
     /** Order shown in Settings: the new default first. */
     val order = listOf(6, 0, 1, 2, 3, 4, 5)
+    var slowK = 1   // emulator test only: play the opening slowly so screenshots can catch each step
     val sounds = listOf("Off" to "Tắt", "Warm Chord" to "Hợp Âm Ấm", "Needle On Vinyl" to "Kim Đặt Đĩa Than", "Soft Drums" to "Nhịp Trống Nhẹ")
     fun soundName(i: Int) = sounds.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
     private var player: android.media.MediaPlayer? = null
@@ -200,7 +201,7 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
     val style = remember { if (styleIn == 5) listOf(0, 1, 2, 3, 4, 6).random() else if (styleIn == 6) 6 else styleIn.coerceIn(0, 4) }
     val total = if (style == 6) (if (Prefs.splashFast.value) 1000 else 1500) else if (Prefs.splashFast.value) 950 else 1600
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    if (style == 6) { WakeSplash(total, onDone); return }
+    if (style == 6) { WakeSplash(total * SplashFx.slowK, onDone); return }
     val p = remember { Animatable(0f) }
     val hpf = LocalHapticFeedback.current
     LaunchedEffect(Unit) {
