@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.toArgb
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
@@ -76,6 +77,7 @@ class CarBridge : BroadcastReceiver() {
             else -> ({ Core.controller?.let { c -> if (c.playbackState == androidx.media3.common.Player.STATE_IDLE) c.prepare(); c.play() } })
         }
         kotlinx.coroutines.withContext(Dispatchers.Main) { Core.whenReady(ctx) { run() } }
+        if (kind == "record") { kotlinx.coroutines.delay(700); reply(ctx, summary(ctx)) }   // 0.9.9: Tom's Car sees ⏺ / ⏹ at once
     }
 
     /** The built-in podcast directory, from the day's cache (looked up only when the cache is old). */
@@ -94,12 +96,31 @@ class CarBridge : BroadcastReceiver() {
         o.put("albums", JSONArray().apply { all.groupBy { it.album }.entries.sortedBy { it.key.lowercase() }.take(300).forEach { (k, v) -> put(JSONObject().put("name", k).put("artist", v.first().artist).put("n", v.size)) } })
         o.put("artists", JSONArray().apply { all.groupBy { it.artist }.entries.sortedBy { it.key.lowercase() }.take(300).forEach { (k, v) -> put(JSONObject().put("name", k).put("n", v.size)) } })
         val favs = Prefs.radioFavs.value.split('\n').filter { it.isNotBlank() }.toSet()
-        o.put("stations", JSONArray().apply { Stations.all.filter { !it.paused }.sortedBy { if (it.name in favs) 0 else 1 }.take(150).forEach { put(JSONObject().put("name", it.name).put("genre", it.genre).put("group", it.group).put("country", it.country).put("fav", it.name in favs)) } })
-        o.put("podcasts", JSONArray().apply { Podcasts.subscribed().forEach { put(JSONObject().put("name", it.title).put("image", it.image).put("id", it.id).put("author", it.author)) } })
-        o.put("podGroups", JSONArray().apply { allGroups(ctx).forEach { (g, l) -> if (l.isNotEmpty()) put(JSONObject().put("key", g.key).put("name", g.vi).put("items", JSONArray().apply { l.take(15).forEach { put(JSONObject().put("name", it.title).put("id", it.id).put("image", it.image).put("author", it.author)) } })) } })
+        // 0.9.9: every station (Tom's own first, then ★), with its stream link so Tom's Car can also play it itself
+        o.put("stations", JSONArray().apply { Stations.all.filter { !it.paused || it.group == "MINE" }.sortedBy { if (it.group == "MINE") 0 else if (it.name in favs) 1 else 2 }.take(400).forEach { put(JSONObject().put("name", it.name).put("genre", it.genre).put("group", it.group).put("country", it.country).put("fav", it.name in favs).put("mine", it.group == "MINE").put("url", it.url)) } })
+        o.put("podcasts", JSONArray().apply { Podcasts.subscribed().forEach { put(JSONObject().put("name", it.title).put("image", it.image).put("id", it.id).put("author", it.author).put("feed", it.feed)) } })
+        o.put("podGroups", JSONArray().apply { allGroups(ctx).forEach { (g, l) -> if (l.isNotEmpty()) put(JSONObject().put("key", g.key).put("name", g.vi).put("items", JSONArray().apply { l.take(15).forEach { put(JSONObject().put("name", it.title).put("id", it.id).put("image", it.image).put("author", it.author).put("feed", it.feed)) } })) } })
         o.put("look", JSONObject().put("theme", Prefs.theme.value).put("skin", Prefs.skin.value).put("btnStyle", Prefs.btnStyle.value)
             .put("btnColour", Prefs.btnColour.value).put("barColour", Prefs.barColour.value).put("edgeEffect", Prefs.edgeEffect.value)
-            .put("edgeOn", Prefs.edgeOn.value).put("viz", Prefs.viz.value).put("pack", Prefs.pack.value))
+            .put("edgeOn", Prefs.edgeOn.value).put("viz", Prefs.viz.value).put("pack", Prefs.pack.value).put("hex", lookHex()))
+        // 0.9.9: what is playing and whether it is being recorded (Tom's Car shows ⏺ / ⏹)
+        o.put("now", JSONObject().put("kind", Core.kind.value).put("recording", Core.recording.value))
+        return o
+    }
+
+    /** 0.9.9: the look as real colours (the setting values are names like "m:3", "cover", "custom"). */
+    private fun lookHex(): JSONObject {
+        fun hx(c: androidx.compose.ui.graphics.Color) = String.format("#%06X", 0xFFFFFF and c.toArgb())
+        val o = JSONObject()
+        try {
+            val th = com.tomstechsolutions.jukebox.ui.Themes.now()
+            o.put("theme", th.name).put("top", hx(th.top)).put("bottom", hx(th.bottom)).put("text", hx(th.text)).put("accent", hx(th.accent)).put("onAccent", hx(th.onAccent)).put("light", th.light)
+            o.put("bar", JSONArray().apply { com.tomstechsolutions.jukebox.ui.BarColours.colours(Prefs.barColour.value, Core.palette.value).take(4).forEach { put(hx(it)) } })
+            o.put("btn", hx(com.tomstechsolutions.jukebox.ui.buttonColour(androidx.compose.ui.graphics.Color.White, th.accent)))
+            o.put("skin", com.tomstechsolutions.jukebox.ui.Skins.list.firstOrNull { it.key == Prefs.skin.value }?.name ?: Prefs.skin.value)
+            o.put("edge", com.tomstechsolutions.jukebox.ui.EdgeEffects.name(Prefs.edgeEffect.value)).put("edgeOn", Prefs.edgeOn.value)
+            o.put("viz", com.tomstechsolutions.jukebox.ui.VizStyles.name(Prefs.viz.value))
+        } catch (_: Exception) { }
         return o
     }
 
@@ -107,5 +128,9 @@ class CarBridge : BroadcastReceiver() {
         ctx.sendBroadcast(Intent("com.tomstechsolutions.car.JUKEBOX").setPackage("com.tomstechsolutions.car").putExtra("json", o.toString()))
     }
 
-    companion object { private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+    companion object {
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        /** 0.9.9: send the summary to Tom's Car without being asked (Tom changed the look, or a recording started / stopped). */
+        fun push(ctx: Context) { val app = ctx.applicationContext; scope.launch { try { val b = CarBridge(); b.reply(app, b.summary(app)) } catch (_: Exception) { } } }
+    }
 }
