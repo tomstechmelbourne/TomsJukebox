@@ -118,15 +118,7 @@ class MainActivity : ComponentActivity() {
         if (!audioAllowed.value) askAudio()
         else if (!Library.loaded.value) lifecycleScope.launch { Library.scan(this@MainActivity) }
         setContent { JukeboxApp(this) }
-        // 0.9.9 (Tom's Car #246): when the look or the recording changes, Tom's Car gets the new look / ⏺ state straight away
-        lifecycleScope.launch {
-            androidx.compose.runtime.snapshotFlow {
-                listOf<Any>(Prefs.theme.value, Prefs.skin.value, Prefs.btnStyle.value, Prefs.btnColour.value, Prefs.barColour.value, Prefs.edgeEffect.value, Prefs.edgeOn.value,
-                    Prefs.viz.value, Prefs.pack.value, Prefs.customBar.value, Prefs.btnCustom.value, Prefs.customAccent.value, Prefs.customStations.value, Prefs.radioFavs.value, Core.recording.value)
-            }.collect { if (pushed) com.tomstechsolutions.jukebox.system.CarBridge.push(applicationContext); pushed = true }
-        }
     }
-    private var pushed = false
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)

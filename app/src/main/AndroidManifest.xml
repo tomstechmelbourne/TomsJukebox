@@ -128,8 +128,5 @@
         <receiver android:name=".system.WidgetActions" android:exported="false" />
         <meta-data android:name="com.samsung.android.keepalive.density" android:value="true" />
         <meta-data android:name="com.samsung.android.multidisplay.keep_process_alive" android:value="true" />
-            <receiver android:name=".system.CarBridge" android:exported="true">
-            <intent-filter><action android:name="com.tomstechsolutions.jukebox.CAR" /></intent-filter>
-        </receiver>
     </application>
 </manifest>
