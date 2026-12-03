@@ -50,7 +50,7 @@ fun EqScreen(act: MainActivity, th: JTheme) {
     val gains = EqPresets.currentGains()
     fun setBand(i: Int, v: Float) {
         val g = EqPresets.currentGains(); g[i] = (Math.round(v * 2) / 2f).coerceIn(-12f, 12f)
-        Prefs.eqBands.value = g.joinToString(","); Prefs.eqPreset.value = "manual"; Core.service?.eq?.apply()
+        Prefs.eqBands.value = g.joinToString(","); Prefs.eqPreset.value = "manual"; Core.service?.eq?.apply(); com.tomstechsolutions.jukebox.playback.EqRoutes.remember(com.tomstechsolutions.jukebox.App.ctx)
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
         Text(t("Sound", "Chỉnh Âm"), color = th.text, fontSize = 28.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold)
@@ -78,10 +78,13 @@ fun EqScreen(act: MainActivity, th: JTheme) {
         SwitchRow(t("Choose Automatically By Genre", "Tự Chọn Theo Thể Loại Nhạc"), th, Prefs.eqAutoGenre.value,
             t("Rock → Rock, Bolero → Bolero, radio/podcast → Clear Voice…", "Rock → Rock, Bolero → Bolero, radio/podcast → Rõ Giọng Nói…")) { Prefs.eqAutoGenre.value = it }
         SectionTitle(t("Quick Bass / Treble", "Bass / Treble Nhanh"), th)
-        SliderRow("Bass", th, Prefs.bass.value.toFloat(), -6f..12f, 17, "${Prefs.bass.value} dB") { Prefs.bass.value = it.toInt(); Core.service?.eq?.apply() }
-        SliderRow("Treble", th, Prefs.treble.value.toFloat(), -6f..6f, 11, "${Prefs.treble.value} dB") { Prefs.treble.value = it.toInt(); Core.service?.eq?.apply() }
+        SliderRow("Bass", th, Prefs.bass.value.toFloat(), -6f..12f, 17, "${Prefs.bass.value} dB") { Prefs.bass.value = it.toInt(); Core.service?.eq?.apply(); com.tomstechsolutions.jukebox.playback.EqRoutes.remember(com.tomstechsolutions.jukebox.App.ctx) }
+        SliderRow("Treble", th, Prefs.treble.value.toFloat(), -6f..6f, 11, "${Prefs.treble.value} dB") { Prefs.treble.value = it.toInt(); Core.service?.eq?.apply(); com.tomstechsolutions.jukebox.playback.EqRoutes.remember(com.tomstechsolutions.jukebox.App.ctx) }
         Text(t("Balance (left/right) is in the phone's Settings › Accessibility › Audio balance.",
             "Cân bằng trái/phải nằm trong Cài đặt điện thoại › Hỗ trợ › Cân bằng âm thanh."), color = th.muted, fontSize = 12.sp)
+
+        EqPerDevice(th)
+        HiResSettings(act, th)
 
         SectionTitle(t("Visualisations", "Hiệu Ứng Sóng Nhạc"), th)
         SwitchRow(t("Visualisations On", "Hiệu Ứng Sóng Nhạc: Bật"), th, Prefs.vizOn.value, t("Off saves battery.", "Tắt hết thì đỡ hao pin.")) { Prefs.vizOn.value = it }
@@ -134,3 +137,27 @@ fun VSlider(value: Float, th: JTheme, modifier: Modifier, onChange: (Float) -> U
     }
 }
 
+
+
+/** "Chỉnh Âm Theo Thiết Bị": each speaker / headphones / Bluetooth / car keeps its own EQ. */
+@Composable
+private fun EqPerDevice(th: JTheme) {
+    val R = com.tomstechsolutions.jukebox.playback.EqRoutes
+    SectionTitle(t("EQ Per Device", "Chỉnh Âm Theo Thiết Bị"), th)
+    Card(th) {
+        SwitchRow(t("Own EQ For Each Device", "Mỗi Thiết Bị Một Kiểu Chỉnh Âm"), th, Prefs.eqPerDevice.value,
+            t("What you set while listening on headphones, Bluetooth, the car or the phone speaker is kept for that device and comes back by itself.",
+              "Chỉnh lúc nghe bằng tai nghe, Bluetooth, xe hơi hay loa điện thoại thì app nhớ riêng cho thiết bị đó và tự đổi lại khi kết nối.")) {
+            Prefs.eqPerDevice.value = it; if (it) R.remember(com.tomstechsolutions.jukebox.App.ctx) }
+        val cur = R.current.value
+        Text(t("Now: ", "Đang nghe bằng: ") + cur.name.ifBlank { R.kindName(cur.kind) } + " · " + R.kindName(cur.kind), color = th.accent, fontSize = 13.sp)
+        R.known().forEach { (k, o) ->
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text((if (o.optString("kind") == "car") "🚗 " else "") + o.optString("name", k) + " · " + (EqPresets.byKey(o.optString("preset"))?.name ?: t("Manual", "Tự Chỉnh")),
+                    color = th.text, fontSize = 13.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                if (k.startsWith("bt:")) Chip(t("Car", "Xe Hơi"), o.optString("kind") == "car", th) { R.setCar(k, o.optString("kind") != "car") }
+                IconBtn(Gl.close, th.muted, 18.dp) { R.forget(k) }
+            }
+        }
+    }
+}

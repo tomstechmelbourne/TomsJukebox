@@ -80,6 +80,12 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
     val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { u: Uri? ->
         if (u != null) toast = if (Backup.write(ctx, u)) t("Backup saved.", "Đã sao lưu.") else t("Backup failed.", "Sao lưu bị lỗi.")
     }
+    val kitSave = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u: Uri? ->
+        if (u != null) toast = if (com.tomstechsolutions.jukebox.data.MoveKit.write(ctx, u)) t("Saved. Open this file on the new phone with \"Restore Everything\".", "Đã lưu. Trên máy mới mở file này bằng \"Khôi Phục Tất Cả\".") else t("Couldn't save.", "Không lưu được.")
+    }
+    val kitOpen = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u: Uri? ->
+        if (u != null && !com.tomstechsolutions.jukebox.data.MoveKit.restore(ctx, u)) toast = t("This file isn't a Tom's Jukebox move file.", "File này không phải file chuyển máy của Tom's Jukebox.")
+    }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u: Uri? ->
         if (u != null) {
             toast = if (Backup.read(ctx, u)) { L.vi.value = Prefs.lang.value == "vi"; t("Restored. Settings are back.", "Đã khôi phục cài đặt.") } else t("This file isn't a Tom's Jukebox backup.", "File này không phải bản sao lưu Tom's Jukebox.")
@@ -261,6 +267,16 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
             Btn(t("Restore…", "Khôi Phục…"), th, Gl.down) { restore.launch(arrayOf("application/json", "*/*")) }
         }
         Text(t("The same backup file opens in Tom's Jukebox for Windows.", "File sao lưu này mở được trong Tom's Jukebox bản Windows."), color = th.muted, fontSize = 12.sp)
+        SectionTitle(t("Moving To A New Phone", "Chuyển Máy Dễ Dàng"), th)
+        Card(th) {
+            Text(t("One file with everything: settings, look, edge styles, playlists, favourites, history, own stations, podcasts, lyrics and your own pictures. Save it to the phone, a USB stick or Google Drive (choose Drive in the file picker). The music files themselves stay where they are.",
+                "Một file chứa tất cả: cài đặt, giao diện, kiểu viền, danh sách phát, yêu thích, lịch sử, đài tự thêm, podcast, lời bài hát và hình của Tom. Lưu vào máy, USB hay Google Drive (chọn Drive trong khung chọn file). Riêng các file nhạc vẫn nằm nguyên chỗ cũ."), color = th.muted, fontSize = 12.sp)
+            Row {
+                Btn(t("Save Everything…", "Lưu Tất Cả…"), th, Gl.up, primary = true) { kitSave.launch("TomsJukebox-chuyen-may-$stamp.zip") }
+                Btn(t("Restore Everything…", "Khôi Phục Tất Cả…"), th, Gl.down) { kitOpen.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
+            }
+            Text(t("Restoring keeps a safety copy of what is on this phone now, then the app restarts.", "Khi khôi phục, app giữ một bản an toàn của dữ liệu hiện tại rồi tự mở lại."), color = th.muted, fontSize = 12.sp)
+        }
 
         // ---------- shortcuts ----------
         SectionTitle(t("Keyboard Shortcuts (DeX / Keyboard)", "Phím Tắt (DeX / Bàn Phím)"), th)

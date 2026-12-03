@@ -273,6 +273,7 @@ object Core {
         val p = EqPresets.byKey(key) ?: return
         Prefs.eqPreset.value = key
         Prefs.eqBands.value = p.gains.joinToString(",")
+        try { EqRoutes.remember(App.ctx) } catch (_: Exception) { }
         service?.eq?.apply()
     }
 

@@ -205,7 +205,9 @@ class PlaybackService : MediaSessionService() {
     // ---------- auto-play when headphones / Bluetooth connect ----------
     private var deviceCallbackSince = 0L
     private val deviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) { main.postDelayed({ EqRoutes.onDevicesChanged(this@PlaybackService, eq) }, 500) }
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) {
+            main.postDelayed({ EqRoutes.onDevicesChanged(this@PlaybackService, eq) }, 500)
             if (Prefs.usbDac.value && added.any { it.type == AudioDeviceInfo.TYPE_USB_DEVICE || it.type == AudioDeviceInfo.TYPE_USB_HEADSET })
                 main.postDelayed({ com.tomstechsolutions.jukebox.ui.Toasts.show(com.tomstechsolutions.jukebox.ui.UsbDac.apply(this@PlaybackService)) }, 800)
             if (System.currentTimeMillis() - deviceCallbackSince < 3000) return

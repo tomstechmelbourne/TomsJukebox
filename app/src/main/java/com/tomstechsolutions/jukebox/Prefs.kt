@@ -163,6 +163,8 @@ object Prefs {
     val eqBands = p("eq_bands", "0,0,0,0,0,0,0,0,0,0")
     val eqAutoGenre = p("eq_auto_genre", false)
     val eqOn = p("eq_on", true)
+    val eqPerDevice = p("eq_per_device", true)     // 0.9.10: own EQ per headphones / Bluetooth / car / speaker
+    val eqRoutes = p("eq_routes", "")
     val bass = p("bass", 0)
     val treble = p("treble", 0)
     // sleep timer (last setting)

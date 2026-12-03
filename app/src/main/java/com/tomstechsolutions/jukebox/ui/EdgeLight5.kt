@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import com.tomstechsolutions.jukebox.Prefs
@@ -256,10 +257,10 @@ object CoverEdge {
     fun DrawScope.sides(radiusPx: Float, th: Float, block: DrawScope.() -> Unit) {
         val band = max(th * 8f, size.minDimension * 0.12f)
         when (Prefs.coverEdgeSides.value) {
-            "sides" -> { androidx.compose.ui.graphics.drawscope.clipRect(0f, 0f, band, size.height) { block() }
-                androidx.compose.ui.graphics.drawscope.clipRect(size.width - band, 0f, size.width, size.height) { block() } }
-            "topbottom" -> { androidx.compose.ui.graphics.drawscope.clipRect(0f, 0f, size.width, band) { block() }
-                androidx.compose.ui.graphics.drawscope.clipRect(0f, size.height - band, size.width, size.height) { block() } }
+            "sides" -> { clipRect(0f, 0f, band, size.height) { block() }
+                clipRect(size.width - band, 0f, size.width, size.height) { block() } }
+            "topbottom" -> { clipRect(0f, 0f, size.width, band) { block() }
+                clipRect(0f, size.height - band, size.width, size.height) { block() } }
             else -> block()
         }
     }
