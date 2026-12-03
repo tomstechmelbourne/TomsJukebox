@@ -1,31 +1,44 @@
 #!/usr/bin/env python3
-import json, re, urllib.request
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Safari/537.36"}
+import json, re, time, urllib.parse, urllib.request
+UA = {"User-Agent": "Mozilla/5.0 TomsJukebox-explore/0.9.10"}
 out = []
 def say(s=""): out.append(str(s)); print(s, flush=True)
-def get(url, n=2000000, t=20):
+def get(url, n=600000, t=20):
     try:
         r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=t); return r.read(n).decode("utf-8", "replace"), r.headers.get("Content-Type", "")
     except Exception as e: return None, str(e)
 def ok(url):
     try:
-        r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=12); b = r.read(3000); return f"{r.status} {r.headers.get('Content-Type','')} {len(b)}B {b[:120]!r}"
-    except Exception as e: return "FAIL " + str(e)[:80]
-URLRE = r'https?://[^\s"\'<>\\)]+'
-for page in ["https://embed.radio.co/player/e6d396d.js", "https://www.2vnrradio.com/", "https://cherryradio.com.au/js/jquery001.js?vs=1.1.1", "https://cherryradio.com.au/news/realtimechannel/realtime",
-             "https://cherryradio.com.au/news/realtimechannel/index", "https://cherryradio.com.au/", "https://radiovietnamonline.com/api/v3/radios/phatthanh", "https://radiovietnamonline.com/",
-             "https://radiovietnamonline.com/api/v3/radios", "https://fm974.com.au/", "http://www.fm974.com.au/", "https://www.fm974.com.au/"]:
-    s, ct = get(page)
-    say(f"##### {page}: {ct if not s else str(len(s)) + ' chars'}")
-    if not s: continue
-    for u in sorted(set(re.findall(URLRE, s))):
-        if re.search(r"stream|listen|radio\.co|\.m3u|\.mp3|\.aac|icecast|shoutcast|zeno|:\d{4}|live|api/v3|radio-", u, re.I) and not re.search(r"\.(css|png|jpg|gif|svg|woff)", u):
-            say(f"   {u}  -> {ok(u) if re.search(r'm3u|mp3|aac|listen|stream|:\\d{4}|zeno|radio-', u) else ''}")
-    for m in re.findall(r'(?:src|file|url|stream|source)["\']?\s*[:=]\s*["\']([^"\']+)["\']', s)[:40]:
-        if re.search(r"mp3|aac|m3u|stream|listen|radio", m, re.I): say(f"   attr: {m}")
-    if "radio-" in page or "api" in page: say(s[:3000])
-for slug in ["radio-cantho", "radio-vinhlong", "radio-dongnai", "radio-binhduong", "radio-dongthap", "radio-angiang", "radio-longan", "radio-tiengiang", "radio-bentre", "radio-kiengiang",
-             "radio-camau", "radio-soctrang", "radio-baria", "radio-tayninh", "radio-binhphuoc", "radio-travinh", "radio-baclieu", "radio-haugiang", "radio-khanhhoa", "radio-danang", "radio-hue",
-             "radio-voh999", "radio-voh956", "radio-vovgt", "radio-vov1", "radio-vov3", "radio-hanoi"]:
-    say(f"{slug}: {ok('https://radiovietnamonline.com/api/v3/radios/phatthanh/' + slug + '.m3u8')}")
+        r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=12); b = r.read(2000); return f"{r.status} {r.headers.get('Content-Type','')} {len(b)}B"
+    except Exception as e: return "FAIL " + str(e)[:60]
+def rb(path):
+    for h in ["de1.api.radio-browser.info", "nl1.api.radio-browser.info", "at1.api.radio-browser.info"]:
+        s, _ = get("https://" + h + path)
+        if s:
+            try: return json.loads(s)
+            except Exception: pass
+    return []
+say("##### HI-FI streams")
+for u in ["https://stream.radioparadise.com/flac", "https://stream.radioparadise.com/mellow-flac", "https://stream.radioparadise.com/rock-flac", "https://stream.radioparadise.com/global-flac",
+          "https://stream.radioparadise.com/aac-320", "https://stream.radioparadise.com/mellow-aac-320", "https://icecast.radiofrance.fr/fip-hifi.aac", "https://icecast.radiofrance.fr/francemusique-hifi.aac",
+          "https://icecast.radiofrance.fr/fipjazz-hifi.aac", "https://icecast.radiofrance.fr/fipgroove-hifi.aac", "https://stream.srg-ssr.ch/srgssr/rsc_de/aac/96", "https://stream.srg-ssr.ch/srgssr/rsc_de/mp3/128",
+          "https://live-radio01.mediahubaustralia.com/2FMW/aac/", "https://mediaserviceslive.akamaized.net/hls/live/2038317/classic2/index.m3u8"]:
+    say(f"  {u} -> {ok(u)}")
+for q in ["/json/stations/search?codec=FLAC&hidebroken=true&order=clickcount&reverse=true&limit=25"]:
+    for o in rb(q): say(f"  RB {o.get('name')!r} | {o.get('url_resolved')} | {o.get('bitrate')} {o.get('codec')} | {o.get('countrycode')}")
+say("##### Thanh Ca radio")
+for nm in ["Thanh Ca", "Thánh Ca", "Catholic Vietnam", "Radio Veritas", "Radio Maria Vietnam", "Vietcatholic", "Cong Giao", "Ave Maria", "Gregorian", "Catholic"]:
+    say(f"## {nm}")
+    for o in rb(f"/json/stations/search?name={urllib.parse.quote(nm)}&hidebroken=true&order=clickcount&reverse=true&limit=8"):
+        say(f"  {o.get('name')!r} | {o.get('countrycode')} | {o.get('url_resolved')} | {o.get('bitrate')} {o.get('codec')} | lang={o.get('language')}")
+    time.sleep(0.4)
+say("##### ITUNES")
+for term in ["Thánh Ca", "Thánh Ca Công Giáo", "Nhạc Thánh Ca", "Thánh Ca Mùa Vọng", "Thánh Ca Giáng Sinh", "Giờ Kinh Phụng Vụ", "Kinh Mân Côi", "Lời Chúa Hằng Ngày", "Kinh Truyền Tin", "Catholic hymns", "Gregorian chant"]:
+    s, _ = get("https://itunes.apple.com/search?" + urllib.parse.urlencode({"term": term, "entity": "podcast", "limit": 10, "country": "au"}))
+    say(f"## {term}")
+    try:
+        for r in json.loads(s or "{}").get("results", []):
+            say(f"  {r.get('collectionId')} | {r.get('collectionName')} | {r.get('artistName')} | {r.get('releaseDate','')[:10]} | n={r.get('trackCount')}")
+    except Exception as e: say("  err " + str(e))
+    time.sleep(2.5)
 open("explore.txt", "w", encoding="utf-8").write("\n".join(out) + "\n")
