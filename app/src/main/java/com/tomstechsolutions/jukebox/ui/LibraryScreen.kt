@@ -152,12 +152,15 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconBtn(Gl.back, th.text) { group = null }
                             Text(group ?: "", color = th.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            if (view == 4) Text("QR", color = th.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                .combinedClickableCompat { QrShare.showing.value = (group ?: "") to QrShare.playlist(group ?: "") }.padding(10.dp))
                             if (view == 4) IconBtn(Gl.trash, th.muted) { Playlists.delete(group ?: ""); group = null }
                         }
                         TrackList(list, th)
                     }
                 }
                 view == 0 -> Column {
+                    if (query.isBlank()) DayMusicCard(th)
                     var qual by rememberSaveable { mutableStateOf("all") }
                     val HR = com.tomstechsolutions.jukebox.data.HiRes
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {

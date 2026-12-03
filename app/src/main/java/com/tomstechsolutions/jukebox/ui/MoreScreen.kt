@@ -267,6 +267,31 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
             Btn(t("Restore…", "Khôi Phục…"), th, Gl.down) { restore.launch(arrayOf("application/json", "*/*")) }
         }
         Text(t("The same backup file opens in Tom's Jukebox for Windows.", "File sao lưu này mở được trong Tom's Jukebox bản Windows."), color = th.muted, fontSize = 12.sp)
+        SectionTitle(t("Share With A QR Code", "Chia Sẻ Bằng Mã QR"), th)
+        Card(th) {
+            Text(t("Show a code on this phone and scan it with Tom's Jukebox on another phone. Playlists: open the playlist and tap QR.",
+                "Hiện mã trên máy này rồi quét bằng Tom's Jukebox trên máy kia. Danh sách phát: mở danh sách rồi bấm QR."), color = th.muted, fontSize = 12.sp)
+            FlowRow {
+                Btn(t("Scan QR Code…", "Quét Mã QR…"), th, primary = true) { QrShare.scan(ctx) { toast = it } }
+                Btn(t("My Look", "Giao Diện Của Tom"), th) { QrShare.showing.value = t("My Look", "Giao Diện") to QrShare.look() }
+                if (com.tomstechsolutions.jukebox.data.Stations.custom().isNotEmpty()) Btn(t("My Stations", "Đài Tự Thêm"), th) { QrShare.showing.value = t("My Stations", "Đài Tự Thêm") to QrShare.stations() }
+            }
+        }
+
+        SectionTitle(t("Hymns & Prayer Times", "Thánh Ca & Giờ Kinh"), th)
+        Card(th) {
+            SwitchRow(t("Angelus Bell At 12:00 And 18:00", "Chuông Truyền Tin Lúc 12 Giờ Và 18 Giờ"), th, Prefs.angelus.value,
+                t("A church bell; music turns down while it rings.", "Tiếng chuông nhà thờ; nhạc tự nhỏ lại khi chuông đổ.")) { Prefs.angelus.value = it; Angelus.schedule(ctx) }
+            if (Prefs.angelus.value) {
+                SliderRow(t("Bell Volume", "Âm Lượng Chuông"), th, Prefs.angelusVol.value, 0.1f..1f, label = "${(Prefs.angelusVol.value * 100).toInt()}%") { Prefs.angelusVol.value = it }
+                Row { Btn(t("Hear It", "Nghe Thử"), th) { Angelus.ring(ctx, 12) } }
+            }
+            Text(t("Hymn stations: Radio › Hymns & Prayer. Hymn and prayer podcasts: Podcast › Hymns & Prayer.",
+                "Đài thánh ca: Radio › Thánh Ca & Giờ Kinh. Podcast thánh ca, giờ kinh: Podcast › Thánh Ca & Giờ Kinh."), color = th.muted, fontSize = 12.sp)
+        }
+        SwitchRow(t("Music For The Time Of Day", "Gợi Ý Nhạc Theo Giờ"), th, Prefs.dayMusic.value,
+            t("A suggestion at the top of Songs: what you usually play in the morning, evening or late at night.", "Gợi ý ở đầu trang Bài Hát: nhạc Tom hay nghe buổi sáng, buổi tối hay đêm khuya.")) { Prefs.dayMusic.value = it }
+
         SectionTitle(t("Moving To A New Phone", "Chuyển Máy Dễ Dàng"), th)
         Card(th) {
             Text(t("One file with everything: settings, look, edge styles, playlists, favourites, history, own stations, podcasts, lyrics and your own pictures. Save it to the phone, a USB stick or Google Drive (choose Drive in the file picker). The music files themselves stay where they are.",

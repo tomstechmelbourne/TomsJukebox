@@ -118,6 +118,8 @@ class MainActivity : ComponentActivity() {
         Core.connect(applicationContext)
         try { Looks.checkSeason() } catch (_: Exception) { }
         Fold.start(this)
+        AppShortcuts.update(this)
+        try { Angelus.schedule(this) } catch (_: Exception) { }
         if (intent?.getBooleanExtra("open_now", false) == true) { skipSplash = true; openNow.value = true }
         intent?.let { openFrom(it) }
         audioAllowed.value = hasAudio()
@@ -150,6 +152,7 @@ class MainActivity : ComponentActivity() {
         if (i.getBooleanExtra("force_standby", false)) { forceStandby.value = true; Charging.on.value = true }
         if (i.getBooleanExtra("cover_editor", false)) coverEditor.value = true
         if (i.getBooleanExtra("sound_path", false)) soundPath.value = true
+        i.getStringExtra("sc_action")?.let { AppShortcuts.handle(this, it) }
         i.getIntExtra("cover_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.coverEdgeEffect.value = it; Prefs.coverEdgeWhen.value = "always" }
         i.getStringExtra("open_picker")?.takeIf { it in Pickers.cats }?.let { picker.value = it }
         if (i.getBooleanExtra("full_viz", false)) fullViz.value = true

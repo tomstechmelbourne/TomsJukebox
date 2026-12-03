@@ -142,6 +142,10 @@ object Prefs {
     // 0.9.10: Màn Hình Chờ Khi Sạc
     val standbyOn = p("standby_on", true)
     val standbyNight = p("standby_night", true)
+    // 0.9.10: Thánh Ca & Giờ Kinh, Nhạc Theo Giờ
+    val angelus = p("angelus", false)
+    val angelusVol = p("angelus_vol", 0.7f)
+    val dayMusic = p("day_music", true)
     val skinDay = p("skin_day", "alu")
     val skinNight = p("skin_night", "neon")
     val skinDayFrom = p("skin_day_from", 6)
