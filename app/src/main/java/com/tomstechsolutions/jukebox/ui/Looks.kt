@@ -123,7 +123,7 @@ object Looks {
     /** Choose a look: everything follows it, single tweaks go back to the look's own. */
     fun apply(id: String, auto: Boolean = false) {
         val lk = byId(id) ?: return
-        if (!auto) Prefs.lookSeasonApplied.value = ""
+        if (!auto) Prefs.lookSeasonApplied.value = season()?.let { "manual:$it" } ?: ""   // Tom chose himself: don't switch over him
         Prefs.look.value = id
         if (lk.pack >= 0) {
             Motifs.applyPack(lk.pack)
@@ -168,22 +168,45 @@ object Looks {
         return if (diff >= -7.0 && diff < 10.0) "tet" else null
     }
 
+    /** Everything a look sets, as one line – so Tom's own mix comes back exactly after Giáng Sinh / Tết. */
+    private val parts: List<com.tomstechsolutions.jukebox.Pref<*>> get() = listOf(Prefs.look, Prefs.pack, Prefs.theme, Prefs.skin, Prefs.btnStyle, Prefs.btnColour, Prefs.edgeEffect,
+        Prefs.edgeColour, Prefs.barColour, Prefs.viz, Prefs.vizAuto, Prefs.playerStyle, Prefs.splashSound, Prefs.btnScale, Prefs.coverEdgeEffect, Prefs.edgeFlower)
+    private fun snap(): String = "snap:" + parts.joinToString("\u0001") { "${it.key}=${it.value}" }
+    @Suppress("UNCHECKED_CAST")
+    private fun unsnap(s: String) {
+        val m = s.removePrefix("snap:").split('\u0001').associate { it.substringBefore('=') to it.substringAfter('=') }
+        parts.forEach { p -> val v = m[p.key] ?: return@forEach
+            try { when (p.default) {
+                is Int -> (p as com.tomstechsolutions.jukebox.Pref<Int>).value = v.toInt()
+                is Float -> (p as com.tomstechsolutions.jukebox.Pref<Float>).value = v.toFloat()
+                is Boolean -> (p as com.tomstechsolutions.jukebox.Pref<Boolean>).value = v.toBoolean()
+                else -> (p as com.tomstechsolutions.jukebox.Pref<String>).value = v
+            } } catch (_: Exception) { } }
+        try { com.tomstechsolutions.jukebox.system.Widgets.refresh(com.tomstechsolutions.jukebox.App.ctx) } catch (_: Exception) { }
+    }
+
     /** Called when the app opens: switch to the chosen Giáng Sinh / Tết look in season, and back afterwards. */
     fun checkSeason() {
         if (!Prefs.lookSeasonAuto.value) return
         val s = season()
         val applied = Prefs.lookSeasonApplied.value
         when {
-            s != null && applied != s -> {
-                if (applied.isEmpty()) Prefs.lookBeforeSeason.value = Prefs.look.value
+            s != null && applied != s && applied != "manual:$s" -> {
+                if (applied.isEmpty()) Prefs.lookBeforeSeason.value = snap()
                 apply(if (s == "xmas") Prefs.lookXmas.value else Prefs.lookTet.value, auto = true)
                 Prefs.lookSeasonApplied.value = s
             }
             s == null && applied.isNotEmpty() -> {
-                val back = Prefs.lookBeforeSeason.value.ifBlank { "lk:default" }
-                apply(back, auto = true); Prefs.lookSeasonApplied.value = ""
+                if (!applied.startsWith("manual:")) restoreBefore()
+                Prefs.lookSeasonApplied.value = ""
             }
         }
+    }
+
+    /** Back to what Tom had before the season look. */
+    fun restoreBefore() {
+        val b = Prefs.lookBeforeSeason.value
+        if (b.startsWith("snap:")) unsnap(b) else apply(b.ifBlank { "lk:default" }, auto = true)
     }
 
     fun seasonName(s: String?) = when (s) { "xmas" -> t("Christmas", "Giáng Sinh"); "tet" -> t("Lunar New Year", "Tết"); else -> "" }

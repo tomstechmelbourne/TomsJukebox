@@ -107,7 +107,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
                 t("1–26 December: Christmas look. 23rd of the last lunar month to the 10th of Tết: Tết look. Afterwards your own look comes back.",
                   "1–26/12: giao diện Giáng Sinh. 23 tháng Chạp tới mùng 10 Tết: giao diện Tết. Hết dịp thì tự trở lại giao diện của Tom.")) {
                 Prefs.lookSeasonAuto.value = it
-                if (!it && Prefs.lookSeasonApplied.value.isNotEmpty()) { Looks.apply(Prefs.lookBeforeSeason.value.ifBlank { "lk:default" }); Prefs.lookSeasonApplied.value = "" }
+                if (!it && Prefs.lookSeasonApplied.value.isNotEmpty()) { if (!Prefs.lookSeasonApplied.value.startsWith("manual:")) Looks.restoreBefore(); Prefs.lookSeasonApplied.value = "" }
                 else Looks.checkSeason()
             }
             if (Prefs.lookSeasonAuto.value) {

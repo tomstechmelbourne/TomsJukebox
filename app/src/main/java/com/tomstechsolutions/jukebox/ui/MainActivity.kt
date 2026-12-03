@@ -147,9 +147,9 @@ class MainActivity : ComponentActivity() {
         i.getIntExtra("apply_pack", -1).takeIf { it in Motifs.list.indices }?.let { Motifs.applyPack(it) }
         i.getIntExtra("set_viz", -1).takeIf { it in VizStyles.names.indices }?.let { Prefs.viz.value = it; Prefs.vizAuto.value = false }
         i.getStringExtra("apply_look")?.let { Looks.apply(it) }
-        if (i.getBooleanExtra("force_cover", false)) Fold.forceCover.value = true
-        if (i.getBooleanExtra("force_tabletop", false)) Fold.forceTabletop.value = true
-        if (i.getBooleanExtra("force_standby", false)) { forceStandby.value = true; Charging.on.value = true }
+        if (i.hasExtra("force_cover")) Fold.forceCover.value = i.getBooleanExtra("force_cover", false)
+        if (i.hasExtra("force_tabletop")) Fold.forceTabletop.value = i.getBooleanExtra("force_tabletop", false)
+        if (i.hasExtra("force_standby")) { forceStandby.value = i.getBooleanExtra("force_standby", false); Charging.dismissed.value = false }
         if (i.getBooleanExtra("cover_editor", false)) coverEditor.value = true
         if (i.getBooleanExtra("sound_path", false)) soundPath.value = true
         i.getStringExtra("sc_action")?.let { AppShortcuts.handle(this, it) }

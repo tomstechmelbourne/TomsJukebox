@@ -79,7 +79,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ['24', '29', '33', '35', '37.0']
+        include:
+          - { api: '24', tag: '24', profile: '' }
+          - { api: '29', tag: '29', profile: '' }
+          - { api: '33', tag: '33', profile: '' }
+          - { api: '35', tag: '35', profile: '' }
+          - { api: '37.0', tag: '37.0', profile: '' }
+          - { api: '35', tag: 'fold', profile: 'pixel_fold' }
     steps:
       - uses: actions/checkout@v4
       - name: Get APK
@@ -98,6 +104,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
+          profile: ${{ matrix.profile }}
           arch: x86_64
           target: ${{ (matrix.api == '33' || matrix.api == '35' || matrix.api == '37.0') && 'google_apis' || 'default' }}
           disable-animations: true
@@ -106,10 +113,10 @@ jobs:
           cores: 4
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/smoke.sh ${{ matrix.api }}
+          script: bash tools/smoke.sh ${{ matrix.tag }}
       - name: Save screenshots
         if: always()
         run: |
           mkdir -p s && cp -r shots/* s/ 2>/dev/null || true
-          cd s && git init -q && git checkout -q -b shots-${{ matrix.api }} && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots" || exit 0
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" shots-${{ matrix.api }}
+          cd s && git init -q && git checkout -q -b shots-${{ matrix.tag }} && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots" || exit 0
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" shots-${{ matrix.tag }}
