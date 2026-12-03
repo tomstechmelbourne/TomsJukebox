@@ -107,6 +107,15 @@ object Prefs {
     val titanType = p("titan_type", 0)
     val lcdColour = p("lcd_colour", "auto")
     val skinAuto = p("skin_auto", false)
+    // 0.9.10: one "Giao Diện" (look) for everything + Giáng Sinh / Tết by the calendar
+    val look = p("look", "")
+    val lookSeasonAuto = p("look_season_auto", true)
+    val lookXmas = p("look_xmas", "lk:x_holynight")
+    val lookTet = p("look_tet", "lk:t_mai")
+    val lookBeforeSeason = p("look_before_season", "")
+    val lookSeasonApplied = p("look_season_applied", "")
+    // 0.9.10: Z Fold cover screen
+    val coverEdgeEffect = p("cover_edge_effect", 66)
     val skinDay = p("skin_day", "alu")
     val skinNight = p("skin_night", "neon")
     val skinDayFrom = p("skin_day_from", 6)

@@ -112,6 +112,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Core.connect(applicationContext)
+        try { Looks.checkSeason() } catch (_: Exception) { }
         if (intent?.getBooleanExtra("open_now", false) == true) { skipSplash = true; openNow.value = true }
         intent?.let { openFrom(it) }
         audioAllowed.value = hasAudio()
@@ -138,6 +139,7 @@ class MainActivity : ComponentActivity() {
         // used by the emulator test to look at the new pages
         i.getIntExtra("apply_pack", -1).takeIf { it in Motifs.list.indices }?.let { Motifs.applyPack(it) }
         i.getIntExtra("set_viz", -1).takeIf { it in VizStyles.names.indices }?.let { Prefs.viz.value = it; Prefs.vizAuto.value = false }
+        i.getStringExtra("apply_look")?.let { Looks.apply(it) }
         i.getStringExtra("open_picker")?.takeIf { it in Pickers.cats }?.let { picker.value = it }
         if (i.getBooleanExtra("full_viz", false)) fullViz.value = true
         i.getIntExtra("preview_splash", -1).takeIf { it >= 0 }?.let { SplashFx.slowK = i.getIntExtra("splash_slow", 1).coerceIn(1, 20); previewSplash.intValue = it }

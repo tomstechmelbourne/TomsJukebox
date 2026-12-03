@@ -47,6 +47,7 @@ object Themes {
     fun now(): JTheme {
         val key = Prefs.theme.state.value
         Motifs.of(key)?.let { return Motifs.theme(it) }
+        if (key.startsWith("lk:")) Looks.theme(key)?.let { return it }
         if (key == "custom") {
             val a = Color(Prefs.customAccent.state.value)
             return list[0].copy(key = "custom", en = "Custom Colour", vi = "Màu Tự Chọn", accent = a,

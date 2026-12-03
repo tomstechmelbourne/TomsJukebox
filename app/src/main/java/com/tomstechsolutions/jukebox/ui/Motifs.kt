@@ -133,7 +133,7 @@ object Motifs {
 
     fun skinMotif(key: String = Prefs.skin.value) = of(key)
     /** The real button set to draw (0..12) and the theme colours for the ring behind it, if any. */
-    fun buttonStyle(v: Int = Prefs.btnStyle.value): Pair<Int, Motif?> { val i = ofInt(v); return if (i == null) v.coerceIn(0, 12) to null else list[i].btn to list[i] }
+    fun buttonStyle(v: Int = Prefs.btnStyle.value): Pair<Int, Motif?> { val i = ofInt(v); return if (i == null) v.coerceIn(0, ButtonArt.names.size - 1) to null else list[i].btn to list[i] }
     fun edgeStyle(v: Int = Prefs.edgeEffect.value): Pair<Int, Motif?> { val i = ofInt(v); return if (i == null) v.coerceIn(0, EdgeEffects.names.size - 1) to null else list[i].edge to list[i] }
 
     fun theme(i: Int): JTheme {

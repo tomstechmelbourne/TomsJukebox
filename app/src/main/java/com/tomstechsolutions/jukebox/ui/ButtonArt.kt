@@ -21,10 +21,10 @@ object ButtonArt {
         "Rounded Square" to "Vuông Bo Góc", "Double Arrows" to "Mũi Tên Đôi", "Neon" to "Neon", "Glass Bubble" to "Kính Bong Bóng",
         "3D Metal" to "Kim Loại 3D", "Cassette Keys" to "Phím Cassette", "Hand Drawn" to "Vẽ Tay", "Pixel 8-bit" to "Pixel 8-bit",
         "Chubby" to "Bo Tròn Mập",
-    )
+    ) + ButtonArt2.names
     fun name(i: Int) = names.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
 
-    private fun glyph(kind: Int, style: Int, x: Float, y: Float, s: Float): Path {
+    internal fun glyph(kind: Int, style: Int, x: Float, y: Float, s: Float): Path {
         val p = Path()
         fun pt(px: Float, py: Float) = floatArrayOf(x + px * s, y + py * s)
         fun tri(a: FloatArray, b: FloatArray, c: FloatArray) { p.moveTo(a[0], a[1]); p.lineTo(b[0], b[1]); p.lineTo(c[0], c[1]); p.close() }
@@ -55,6 +55,7 @@ object ButtonArt {
     fun draw(c: Canvas, kind: Int, styleIn: Int, size: Float, color: Int, pressed: Boolean = false, glow: Float = 0f) {
         if ((kind == REC || kind == REC_STOP) && Prefs.recStyle.value > 0) { RecArt.draw(c, kind == REC_STOP, Prefs.recStyle.value, size, RecArt.colour(), pressed); return }
         val (style, deco) = Motifs.buttonStyle(styleIn)
+        if (style >= 13) { ButtonArt2.draw(c, kind, style, size, if (kind == REC || kind == REC_STOP) RecArt.colour() else color, pressed, glow); return }
         val pc = Paint(Paint.ANTI_ALIAS_FLAG)
         if (deco != null) {                       // theme button set: the theme's colours as a ring behind the button
             val cs = deco.c.map { it.toInt() }

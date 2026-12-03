@@ -66,9 +66,9 @@ data class PickItem(val id: String, val name: String, val groups: Set<String>)
 
 /** The seven style pickers and the Bộ Chủ Đề picker, all with the same easy page. */
 object Pickers {
-    val cats = listOf("pack", "theme", "skin", "btn", "btncol", "edge", "bar", "viz")
+    val cats = listOf("look", "lookxmas", "looktet", "pack", "theme", "skin", "btn", "btncol", "edge", "bar", "viz")
     fun title(cat: String) = when (cat) {
-        "pack" -> t("Theme Packs", "Bộ Chủ Đề"); "theme" -> t("Colour Theme", "Màu Giao Diện"); "skin" -> "Skin"
+        "look" -> t("Look", "Giao Diện"); "lookxmas" -> t("Christmas Look", "Giao Diện Giáng Sinh"); "looktet" -> t("Tết Look", "Giao Diện Tết"); "pack" -> t("Theme Packs", "Bộ Chủ Đề"); "theme" -> t("Colour Theme", "Màu Giao Diện"); "skin" -> "Skin"
         "btn" -> t("Play Buttons", "Kiểu Nút Phát Nhạc"); "btncol" -> t("Button Colour", "Màu Nút"); "edge" -> t("Edge Lighting", "Ánh Sáng Chạy Viền")
         "bar" -> t("Time Bar Colour", "Màu Thanh Thời Gian"); else -> t("Visualisation", "Hiệu Ứng Sóng Nhạc")
     }
@@ -76,6 +76,9 @@ object Pickers {
     private fun motifs() = Motifs.list.indices.filter { it !in VizStyles.removed }.map { PickItem("m:$it", Motifs.name(it), Motifs.groups(it)) }
 
     fun items(cat: String): List<PickItem> = when (cat) {
+        "look" -> Looks.list.map { PickItem(it.id, it.name, it.groups) }
+        "lookxmas" -> Looks.list.filter { "xmas" in it.groups }.map { PickItem(it.id, it.name, it.groups) }
+        "looktet" -> Looks.list.filter { "tet" in it.groups }.map { PickItem(it.id, it.name, it.groups) }
         "pack" -> motifs()
         "theme" -> Themes.list.map { PickItem(it.key, it.name, basic) } + motifs()
         "skin" -> SkinList.keys.map { PickItem(it, SkinList.name(it), if (it in SkinArt2.KEYS) setOf("new", "basic") else basic) } +
@@ -95,6 +98,8 @@ object Pickers {
     }
 
     fun current(cat: String): String = when (cat) {
+        "lookxmas" -> Prefs.lookXmas.value; "looktet" -> Prefs.lookTet.value
+        "look" -> Prefs.look.value.ifBlank { if (Prefs.pack.value >= 0) "m:${Prefs.pack.value}" else "" }
         "pack" -> if (Prefs.pack.value >= 0) "m:${Prefs.pack.value}" else ""
         "theme" -> Prefs.theme.value; "skin" -> Prefs.skin.value; "btncol" -> Prefs.btnColour.value; "bar" -> Prefs.barColour.value
         "btn" -> Prefs.btnStyle.value.let { if (it == -1) "pack" else if (it >= 100) "m:${it - 100}" else "b:$it" }
@@ -109,6 +114,9 @@ object Pickers {
 
     fun apply(cat: String, id: String) {
         when (cat) {
+            "look" -> Looks.apply(id)
+            "lookxmas" -> { Prefs.lookXmas.value = id; if (Prefs.lookSeasonApplied.value == "xmas") Looks.apply(id, auto = true) }
+            "looktet" -> { Prefs.lookTet.value = id; if (Prefs.lookSeasonApplied.value == "tet") Looks.apply(id, auto = true) }
             "pack" -> Motifs.applyPack(num(id))
             "theme" -> Prefs.theme.value = id
             "skin" -> Prefs.skin.value = id
@@ -118,15 +126,38 @@ object Pickers {
             "edge" -> { Prefs.edgeEffect.value = when { id == "pack" -> -1; id.startsWith("m:") -> 100 + num(id); else -> num(id) }; Prefs.edgeAuto.value = false; Prefs.edgeRandom.value = false }
             else -> { Prefs.viz.value = num(id); Prefs.vizAuto.value = false }
         }
-        if (id != "pack") Motifs.addRecent(cat, id)
+        if (id != "pack" && !cat.startsWith("look")) Motifs.addRecent(cat, id)
         try { com.tomstechsolutions.jukebox.system.Widgets.refresh(com.tomstechsolutions.jukebox.App.ctx) } catch (_: Exception) { }
     }
 
     /** What to put back with ↶ Hoàn Tác. */
-    fun snapshot(): List<Any> = listOf(Prefs.pack.value, Prefs.theme.value, Prefs.skin.value, Prefs.btnStyle.value, Prefs.btnColour.value, Prefs.edgeEffect.value, Prefs.barColour.value, Prefs.viz.value)
+    fun snapshot(): List<Any> = listOf(Prefs.pack.value, Prefs.theme.value, Prefs.skin.value, Prefs.btnStyle.value, Prefs.btnColour.value, Prefs.edgeEffect.value, Prefs.barColour.value, Prefs.viz.value,
+        Prefs.look.value, Prefs.playerStyle.value, Prefs.edgeColour.value, Prefs.splashSound.value, Prefs.btnScale.value, Prefs.coverEdgeEffect.value)
     fun restore(s: List<Any>) {
         Prefs.pack.value = s[0] as Int; Prefs.theme.value = s[1] as String; Prefs.skin.value = s[2] as String; Prefs.btnStyle.value = s[3] as Int
         Prefs.btnColour.value = s[4] as String; Prefs.edgeEffect.value = s[5] as Int; Prefs.barColour.value = s[6] as String; Prefs.viz.value = s[7] as Int
+        if (s.size > 8) { Prefs.look.value = s[8] as String; Prefs.playerStyle.value = s[9] as String; Prefs.edgeColour.value = s[10] as String
+            Prefs.splashSound.value = s[11] as Int; Prefs.btnScale.value = s[12] as Float; Prefs.coverEdgeEffect.value = s[13] as Int }
+    }
+
+    /** Look tile: its colours behind, the bar with its skin, and its play button. */
+    private fun DrawScope.lookSwatch(id: String, th: JTheme) {
+        val lk = Looks.byId(id) ?: return
+        if (lk.pack >= 0) { paintMotifSkin(lk.pack, 0f); val mo = Motifs.list[lk.pack]
+            mo.colours.drop(1).forEachIndexed { k, c -> drawCircle(c, size.height * 0.11f, Offset(size.width * (0.62f + k * 0.12f), size.height * 0.78f)) }; return }
+        val w = size.width; val h = size.height
+        val tm = Looks.theme(lk.theme) ?: Themes.list.firstOrNull { it.key == lk.theme } ?: th
+        drawRect(Brush.verticalGradient(listOf(tm.top, tm.bottom)))
+        val pw = w * 0.9f; val ph = h * 0.46f; val r = if (lk.player == "pill" || lk.skin == "island" || lk.skin == "nowbar") ph / 2 else ph * 0.28f
+        inset(w * 0.05f, h * 0.27f, w * 0.05f, h * 0.27f) {
+            val path = androidx.compose.ui.graphics.Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, pw, ph, CornerRadius(r))) }
+            clipPath(path) { paintSkin(0f, 0f, lk.skin) }
+            val st = skinStyle(lk.skin); val s = ph * 0.72f
+            drawIntoCanvas { c -> c.save(); c.translate(pw - s - ph * 0.14f, (ph - s) / 2); ButtonArt.draw(c.nativeCanvas, ButtonArt.PLAY, lk.btn.coerceAtLeast(0), s, st.btn.toArgb()); c.restore() }
+            drawRoundRect(st.text.copy(alpha = 0.8f), Offset(ph * 0.4f, ph * 0.38f), Size(pw * 0.38f, ph * 0.1f), CornerRadius(4f))
+        }
+        val cols = BarColours.colours(lk.bar, Core.palette.value)
+        drawRoundRect(Brush.horizontalGradient(if (cols.size > 1) cols else listOf(cols[0], cols[0])), Offset(w * 0.1f, h * 0.84f), Size(w * 0.55f, h * 0.05f), CornerRadius(h * 0.03f))
     }
 
     private val sampleLevels = FloatArray(24) { 0.25f + 0.6f * abs(sin(it * 0.72f + 0.4f)) }
@@ -136,6 +167,7 @@ object Pickers {
         val w = size.width; val h = size.height
         val mi = Motifs.of(id)
         when (cat) {
+            "look", "lookxmas", "looktet" -> lookSwatch(id, th)
             "pack" -> { paintMotifSkin(mi ?: 0, 0f); val mo = Motifs.list[mi ?: 0]
                 mo.colours.drop(1).forEachIndexed { k, c -> drawCircle(c, h * 0.11f, Offset(w * (0.62f + k * 0.12f), h * 0.78f)) } }
             "theme" -> { val tm = mi?.let { Motifs.theme(it) } ?: Themes.list.firstOrNull { it.key == id } ?: Themes.list[0]
@@ -184,7 +216,7 @@ fun StylePicker(cat: String, th: JTheme, onClose: () -> Unit) {
     val shown = all.filter { it.name.contains(query.trim(), ignoreCase = true) }.filter {
         when (filter) { "all" -> true; "fav" -> it.id in favs; "recent" -> it.id in recent; else -> filter in it.groups }
     }.let { l -> if (filter == "recent") l.sortedBy { recent.indexOf(it.id) } else l }
-    val showPackTile = cat != "pack" && cat != "viz" && Prefs.pack.value >= 0
+    val showPackTile = cat != "pack" && cat != "viz" && !cat.startsWith("look") && Prefs.pack.value >= 0
 
     Column(Modifier.fillMaxSize().background(th.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         // top bar: back is always reachable

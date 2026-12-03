@@ -54,7 +54,7 @@ object SkinArt2 {
         return if (h >= Prefs.skinDayFrom.value && h < Prefs.skinNightFrom.value) Prefs.skinDay.value else Prefs.skinNight.value
     }
 
-    fun edge(key: String): Int? = EDGE[key] ?: customGet(key)?.optInt("edge", 0)
+    fun edge(key: String): Int? = EDGE[key] ?: SkinArt3.EDGE[key] ?: customGet(key)?.optInt("edge", 0)
 
     fun customs(): List<JSONObject> = try {
         val a = JSONArray(Prefs.customSkins.value); (0 until a.length()).map { a.getJSONObject(it) }

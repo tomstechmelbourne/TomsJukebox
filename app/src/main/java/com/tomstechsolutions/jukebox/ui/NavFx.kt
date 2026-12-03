@@ -173,7 +173,7 @@ object SplashFx {
     /** Order shown in Settings: the new default first. */
     val order = listOf(6, 0, 1, 2, 3, 4, 5)
     var slowK = 1   // emulator test only: play the opening slowly so screenshots can catch each step
-    val sounds = listOf("Off" to "Tắt", "Warm Chord" to "Hợp Âm Ấm", "Needle On Vinyl" to "Kim Đặt Đĩa Than", "Soft Drums" to "Nhịp Trống Nhẹ")
+    val sounds = listOf("Off" to "Tắt", "Warm Chord" to "Hợp Âm Ấm", "Needle On Vinyl" to "Kim Đặt Đĩa Than", "Soft Drums" to "Nhịp Trống Nhẹ", "Christmas Bells" to "Chuông Giáng Sinh", "Lion Dance Drum" to "Trống Múa Lân")
     fun soundName(i: Int) = sounds.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
     private var player: android.media.MediaPlayer? = null
     /** The short opening sound: not in silent / vibrate mode and not over music that is already playing. */
@@ -182,7 +182,7 @@ object SplashFx {
         try {
             val am = ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
             if (!preview && (am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL || Core.playing.value || am.isMusicActive)) return
-            val res = when (kind) { 2 -> com.tomstechsolutions.jukebox.R.raw.splash_vinyl; 3 -> com.tomstechsolutions.jukebox.R.raw.splash_drum; else -> com.tomstechsolutions.jukebox.R.raw.splash_warm }
+            val res = when (kind) { 2 -> com.tomstechsolutions.jukebox.R.raw.splash_vinyl; 3 -> com.tomstechsolutions.jukebox.R.raw.splash_drum; 4 -> com.tomstechsolutions.jukebox.R.raw.splash_bells; 5 -> com.tomstechsolutions.jukebox.R.raw.splash_lion; else -> com.tomstechsolutions.jukebox.R.raw.splash_warm }
             player?.release()
             val attrs = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                 .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()

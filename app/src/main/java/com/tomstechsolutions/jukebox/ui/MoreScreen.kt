@@ -90,32 +90,46 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         Text(t("More", "Thêm"), color = th.text, fontSize = 28.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold)
         if (toast.isNotBlank()) Card(th) { Text(toast, color = th.accent) }
 
-        // ---------- looks ----------
-        SectionTitle(t("Theme Packs And Styles", "Bộ Chủ Đề Và Kiểu Dáng"), th)
-        Text(t("Pick a Theme Pack to change everything at once, or change each part on its own.", "Chọn Bộ Chủ Đề để đổi tất cả một lần, hoặc đổi riêng từng mục."), color = th.muted, fontSize = 12.sp)
-        Pickers.cats.filter { it != "viz" }.forEach { StyleRow(it, th) { c -> act.picker.value = c } }
-        if (Prefs.theme.value == "custom") HuePicker(Prefs.customAccent.value, th) { Prefs.customAccent.value = it }
-        Row { Btn(t("Custom Theme Colour", "Màu Giao Diện Tự Chọn"), th) { Prefs.theme.value = "custom" } }
-
-        when (Prefs.skin.value) {
-            "xp" -> FlowRow { Skins.xpColours.forEach { (k, n) -> Chip(n, Prefs.xpColour.value == k, th) { Prefs.xpColour.value = k } } }
-            "grain" -> FlowRow { SkinList.woodTypes.forEachIndexed { i, (en, vi) -> Chip(t(en, vi), Prefs.woodType.value == i, th) { Prefs.woodType.value = i } } }
-            "marble" -> FlowRow { SkinList.marbleTypes.forEachIndexed { i, (en, vi) -> Chip(t(en, vi), Prefs.marbleType.value == i, th) { Prefs.marbleType.value = i } } }
-            "pill", "slim" -> FlowRow { PillColours.list.indices.forEach { i -> Chip(PillColours.name(i), Prefs.pillColour.value == i, th) { Prefs.pillColour.value = i } } }
-            "titan" -> FlowRow { listOf(t("Titanium", "Titan"), t("Granite", "Đá Granite")).forEachIndexed { i, n -> Chip(n, Prefs.titanType.value == i, th) { Prefs.titanType.value = i } } }
-        }
-        SkinExtras(act, th)
+        // ---------- one Giao Diện for everything (0.9.10) ----------
+        SectionTitle(t("Look", "Giao Diện"), th)
+        Text(t("One choice changes everything: skin, player bar and buttons (also on the lock screen, widgets and Driving mode), colours, time bar, edge lighting, visualisation and the opening sound.",
+            "Chọn một lần là đổi hết: skin, thanh phát nhạc và nút bấm (cả màn hình khoá, widget, chế độ Lái Xe), màu, thanh thời gian, ánh sáng chạy viền, sóng nhạc và tiếng mở app."), color = th.muted, fontSize = 12.sp)
+        StyleRow("look", th) { c -> act.picker.value = c }
         Pill(Modifier.padding(vertical = 8.dp), big = true)
-        SliderRow(t("Pill Transparency", "Độ Trong Suốt Viên Thuốc"), th, 1f - Prefs.pillAlpha.value, 0f..0.95f, label = "${((1f - Prefs.pillAlpha.value) * 100).toInt()}%") { Prefs.pillAlpha.value = 1f - it }
-        SliderRow(t("Wave Strength", "Độ Đậm Sóng Nhạc"), th, Prefs.waveStrength.value, 0f..1.6f, label = "${(Prefs.waveStrength.value * 100).toInt()}%") { Prefs.waveStrength.value = it }
-        SliderRow(t("Wave Height", "Độ Cao Sóng"), th, Prefs.waveHeight.value, 0.2f..0.95f, label = "${(Prefs.waveHeight.value * 100).toInt()}%") { Prefs.waveHeight.value = it }
-        SwitchRow(t("Double-Tap The Pill To Change Colour", "Nhấp 2 Lần Để Đổi Màu"), th, Prefs.dblTapColour.value,
-            t("Off = the small pill opens Now Playing a little faster.", "Tắt thì viên thuốc nhỏ mở trang Đang Phát nhanh hơn một chút.")) { Prefs.dblTapColour.value = it }
-
-        if (Prefs.btnColour.value == "custom") HuePicker(Prefs.btnCustom.value, th) { Prefs.btnCustom.value = it }
-        Text(t("Button size", "Cỡ nút"), color = th.text)
-        FlowRow { listOf(0.85f to t("Small", "Nhỏ"), 1f to t("Medium", "Vừa"), 1.2f to t("Large", "To"), 1.45f to t("Very Large", "Rất To"))
-            .forEach { (v, n) -> Chip(n, Prefs.btnScale.value == v, th) { Prefs.btnScale.value = v } } }
+        Card(th) {
+            SwitchRow(t("Christmas And Tết Looks By The Calendar", "Tự Đổi Giao Diện Giáng Sinh Và Tết"), th, Prefs.lookSeasonAuto.value,
+                t("1–26 December: Christmas look. 23rd of the last lunar month to the 10th of Tết: Tết look. Afterwards your own look comes back.",
+                  "1–26/12: giao diện Giáng Sinh. 23 tháng Chạp tới mùng 10 Tết: giao diện Tết. Hết dịp thì tự trở lại giao diện của Tom.")) {
+                Prefs.lookSeasonAuto.value = it
+                if (!it && Prefs.lookSeasonApplied.value.isNotEmpty()) { Looks.apply(Prefs.lookBeforeSeason.value.ifBlank { "lk:default" }); Prefs.lookSeasonApplied.value = "" }
+                else Looks.checkSeason()
+            }
+            if (Prefs.lookSeasonAuto.value) {
+                StyleRow("lookxmas", th) { c -> act.picker.value = c }
+                StyleRow("looktet", th) { c -> act.picker.value = c }
+            }
+        }
+        var more by remember { mutableStateOf(false) }
+        Row { Btn(if (more) t("Hide Extra Tweaks ▲", "Ẩn Tuỳ Chỉnh Thêm ▲") else t("Extra Tweaks ▼", "Tuỳ Chỉnh Thêm ▼"), th) { more = !more } }
+        if (more) {
+            Text(t("Change single parts of the look here. Choosing another look puts them back.", "Đổi riêng từng phần của giao diện ở đây. Chọn giao diện khác thì các chỉnh này trở lại như của giao diện đó."), color = th.muted, fontSize = 12.sp)
+            listOf("theme", "skin", "edge", "bar", "viz").forEach { StyleRow(it, th) { c -> act.picker.value = c } }
+            if (Prefs.theme.value == "custom") HuePicker(Prefs.customAccent.value, th) { Prefs.customAccent.value = it }
+            Row { Btn(t("Custom Theme Colour", "Màu Giao Diện Tự Chọn"), th) { Prefs.theme.value = "custom" } }
+            when (Prefs.skin.value) {
+                "xp" -> FlowRow { Skins.xpColours.forEach { (k, n) -> Chip(n, Prefs.xpColour.value == k, th) { Prefs.xpColour.value = k } } }
+                "grain" -> FlowRow { SkinList.woodTypes.forEachIndexed { i, (en, vi) -> Chip(t(en, vi), Prefs.woodType.value == i, th) { Prefs.woodType.value = i } } }
+                "marble" -> FlowRow { SkinList.marbleTypes.forEachIndexed { i, (en, vi) -> Chip(t(en, vi), Prefs.marbleType.value == i, th) { Prefs.marbleType.value = i } } }
+                "pill", "slim" -> FlowRow { PillColours.list.indices.forEach { i -> Chip(PillColours.name(i), Prefs.pillColour.value == i, th) { Prefs.pillColour.value = i } } }
+                "titan" -> FlowRow { listOf(t("Titanium", "Titan"), t("Granite", "Đá Granite")).forEachIndexed { i, n -> Chip(n, Prefs.titanType.value == i, th) { Prefs.titanType.value = i } } }
+            }
+            SkinExtras(act, th)
+            SliderRow(t("Pill Transparency", "Độ Trong Suốt Viên Thuốc"), th, 1f - Prefs.pillAlpha.value, 0f..0.95f, label = "${((1f - Prefs.pillAlpha.value) * 100).toInt()}%") { Prefs.pillAlpha.value = 1f - it }
+            SliderRow(t("Wave Strength", "Độ Đậm Sóng Nhạc"), th, Prefs.waveStrength.value, 0f..1.6f, label = "${(Prefs.waveStrength.value * 100).toInt()}%") { Prefs.waveStrength.value = it }
+            SliderRow(t("Wave Height", "Độ Cao Sóng"), th, Prefs.waveHeight.value, 0.2f..0.95f, label = "${(Prefs.waveHeight.value * 100).toInt()}%") { Prefs.waveHeight.value = it }
+            SwitchRow(t("Double-Tap The Pill To Change Colour", "Nhấp 2 Lần Để Đổi Màu"), th, Prefs.dblTapColour.value,
+                t("Off = the small pill opens Now Playing a little faster.", "Tắt thì viên thuốc nhỏ mở trang Đang Phát nhanh hơn một chút.")) { Prefs.dblTapColour.value = it }
+        }
 
         if (Prefs.barColour.value == "custom") HuePicker(Prefs.customBar.value, th) { Prefs.customBar.value = it }
 
@@ -130,9 +144,9 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         // ---------- edge lighting ----------
         SectionTitle(t("Edge Lighting", "Ánh Sáng Chạy Viền"), th)
         Card(th) {
-            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("66 effects – choose with \"Edge Lighting › Change…\" above.", "66 kiểu – chọn ở mục \"Ánh Sáng Chạy Viền › Đổi…\" ở trên.")) { Prefs.edgeOn.value = it }
+            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("66 effects – choose with \"Look › Extra Tweaks › Edge Lighting\".", "66 kiểu – chọn ở mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\".")) { Prefs.edgeOn.value = it }
             Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(14.dp))) { EdgePreview(Motifs.edgeStyle().first, Modifier.fillMaxSize()) }
-            Text(t("Change the effect with \"Edge Lighting › Change…\" above.", "Đổi kiểu bằng mục \"Ánh Sáng Chạy Viền › Đổi…\" ở trên."), color = th.muted, fontSize = 12.sp)
+            Text(t("Change the effect with \"Look › Extra Tweaks › Edge Lighting\".", "Đổi kiểu bằng mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\"."), color = th.muted, fontSize = 12.sp)
             SliderRow(t("Speed", "Tốc Độ") + "  ( [ ] )", th, Prefs.edgeSpeed.value.toFloat(), 0f..4f, 3, EdgeEffects.speedName(Prefs.edgeSpeed.value)) { Prefs.edgeSpeed.value = it.toInt() }
             Text(t("Colour", "Màu"), color = th.text)
             FlowRow {
