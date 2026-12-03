@@ -29,7 +29,8 @@ import kotlin.math.sin
 
 /** "Ánh sáng chạy viền": 12 effects running around a rounded edge, like Samsung Music's old edge lighting. */
 @Composable
-fun EdgeLight(modifier: Modifier, radius: Dp, effectOverride: Int? = null, force: Boolean = false) {
+fun EdgeLight(modifier: Modifier, radius: Dp, effectOverride: Int? = null, force: Boolean = false, cover: Boolean = isCoverScreen()) {
+    if (cover && Prefs.coverEdgeOn.value && effectOverride == null) { CoverEdgeLight(modifier, radius, force); return }
     val clock by rememberClock()
     Canvas(modifier) {
         val uri = Core.uri.value
@@ -57,6 +58,34 @@ fun EdgeLight(modifier: Modifier, radius: Dp, effectOverride: Int? = null, force
         }
         drawEdge(effect, clock, radius.toPx(), if (mo != null && effectOverride == null) mo.colours.drop(1) else edgeColours(), Prefs.edgeThick.value.dp.toPx(), bright,
             EdgeEffects.speeds[Prefs.edgeSpeed.value.coerceIn(0, 4)], if (since < 2.5f) since else -1f)
+    }
+}
+
+/** The Z Fold cover screen's own edge light (its own effect, colours, glow, sides, sensitivity). */
+@Composable
+fun CoverEdgeLight(modifier: Modifier, radius: Dp, force: Boolean = false, effect: Int = Prefs.coverEdgeEffect.value) {
+    val clock by rememberClock()
+    Canvas(modifier) {
+        val uri = Core.uri.value
+        if (uri != EdgeChange.uri) { EdgeChange.uri = uri; EdgeChange.at = clock }
+        val since = clock - EdgeChange.at
+        var bright = Prefs.coverEdgeBright.value * Prefs.coverEdgeAlpha.value
+        val saver = Prefs.coverEdgeSaver.value && Anim.lowPower.value
+        if (!force) {
+            when (if (saver) "change" else Prefs.coverEdgeWhen.value) {
+                "always" -> {}
+                "change" -> { if (since > 4f) return@Canvas; if (since > 3f) bright *= (1f - (since - 3f)).coerceIn(0f, 1f) }
+                else -> if (!Core.playing.value) return@Canvas
+            }
+        }
+        val e = effect.coerceIn(0, EdgeEffects.names.size - 1)
+        val r = radius.toPx(); val th = Prefs.coverEdgeThick.value.dp.toPx(); val cols = CoverEdge.colours()
+        val sp = EdgeEffects.speeds[Prefs.coverEdgeSpeed.value.coerceIn(0, 4)]; val ch = if (since < 2.5f) since else -1f
+        val glow = Prefs.coverEdgeGlow.value
+        with(CoverEdge) { sides(r, th) {
+            if (glow > 0.02f) drawEdge(e, clock, r, cols, th * (1f + glow * 3f), (bright * 0.22f * glow).coerceIn(0f, 1f), sp, ch)
+            drawEdge(e, clock, r, cols, th, bright, sp, ch)
+        } }
     }
 }
 
@@ -176,6 +205,7 @@ fun DrawScope.drawEdge(effect: Int, time: Float, radiusPx: Float, cols: List<Col
         in 12..27 -> drawEdge2(effect, t, time, path, pm, len, radiusPx, cols, thick, a, beatBoost)
         in 28..55 -> drawEdge3(effect, t, time, path, pm, len, radiusPx, cols, thick, a, change)
         in 56..65 -> drawEdge4(effect, t, time, path, pm, len, cols, thick, a, change)
+        in 66..77 -> with(CoverFx) { draw(effect, t, time, path, pm, len, radiusPx, cols, thick, a, change) }
         else -> whole(colourAt(cols, 0f))
     }
 }

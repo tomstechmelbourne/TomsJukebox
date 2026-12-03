@@ -95,7 +95,24 @@ private fun AppBody(act: MainActivity, th: JTheme) {
             Image(art.asImageBitmap(), null, m, contentScale = ContentScale.Crop, alpha = if (Build.VERSION.SDK_INT >= 31) 0.35f else 0.12f)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(th.top.copy(alpha = 0.55f), th.bottom.copy(alpha = 0.92f)))))
         }
-        if (wide) {
+        val cover = isCoverScreen()
+        val split = foldSplit(maxWidth)
+        if (Prefs.foldTabletop.value && Fold.tabletop()) {
+            // Flex Mode: half-folded on a table
+            val fi = Fold.info.value
+            TabletopScreen(th, if (fi.has) fi.top else with(LocalDensity.current) { (maxHeight / 2).roundToPx() }, if (fi.has) fi.bottom else with(LocalDensity.current) { (maxHeight / 2).roundToPx() })
+        } else if (wide && split != null) {
+            // Z Fold unfolded: Now Playing ends at the fold, the lists start after it
+            Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Box(Modifier.width(split.first).fillMaxHeight()) { NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }) }
+                Spacer(Modifier.width(split.second))
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    Header(act, th)
+                    Box(Modifier.weight(1f)) { Tabs(act, th) }
+                    BottomNav(act, th)
+                }
+            }
+        } else if (wide) {
             // landscape / DeX / unfolded: Now Playing on the left, lists on the right
             Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Box(Modifier.weight(0.5f).fillMaxHeight()) { NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }) }
@@ -104,6 +121,14 @@ private fun AppBody(act: MainActivity, th: JTheme) {
                     Box(Modifier.weight(1f)) { Tabs(act, th) }
                     BottomNav(act, th)
                 }
+            }
+        } else if (cover && Prefs.coverCompact.value) {
+            // Z Fold cover screen: smaller header, the slim player bar, more room for the lists
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Header(act, th, compact = true)
+                Box(Modifier.weight(1f)) { Tabs(act, th) }
+                Pill(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), big = false, onOpen = { act.openNow.value = true }, onLong = { act.showSleep.value = true })
+                BottomNav(act, th)
             }
         } else {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -131,9 +156,16 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         AnimatedVisibility(driving, enter = fadeIn(), exit = fadeOut()) { DrivingScreen(th) { driving = false } }
         if (act.showSleep.value) SleepDialog(th) { act.showSleep.value = false }
         if (act.picker.value.isNotBlank()) StylePicker(act.picker.value, th) { act.picker.value = "" }
+        if (act.coverEditor.value) CoverEdgeEditor(th) { act.coverEditor.value = false }
         X97Host(act, th)
         if (act.fullViz.value) FullViz { act.fullViz.value = false }
         if (act.previewSplash.intValue >= 0) AnimatedSplash(act.previewSplash.intValue) { act.previewSplash.intValue = -1 }
+        // Màn Hình Chờ Khi Sạc: on the charger, lying sideways or half-folded on the table
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        LaunchedEffect(Unit) { while (true) { Charging.check(ctx); delay(5000) } }
+        val landscape = maxWidth > maxHeight
+        if (Prefs.standbyOn.value && (Charging.on.value || act.forceStandby.value) && !Charging.dismissed.value && (landscape && maxHeight < 500.dp || Fold.tabletop() || act.forceStandby.value) && !driving)
+            StandbyScreen(th, onClose = { Charging.dismissed.value = true; act.forceStandby.value = false }) { act.showSleep.value = true }
         if (splash) AnimatedSplash(Prefs.splashStyle.value) { splash = false }
     }
 }
@@ -152,7 +184,7 @@ private fun Tabs(act: MainActivity, th: JTheme) {
 }
 
 @Composable
-fun Header(act: MainActivity, th: JTheme) {
+fun Header(act: MainActivity, th: JTheme, compact: Boolean = false) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         JukeMark(32.dp)
         Spacer(Modifier.width(8.dp))
@@ -161,7 +193,7 @@ fun Header(act: MainActivity, th: JTheme) {
                 withStyle(SpanStyle(color = SKY)) { append("TOM'S ") }
                 withStyle(SpanStyle(color = ORANGE)) { append("JUKEBOX") }
             }, fontSize = 19.sp, fontWeight = FontWeight.Black)
-            if (Prefs.textScale.value < 1.2f) Text("Focus On One Thing And Do It Well", color = th.muted, fontSize = 9.sp, maxLines = 1, softWrap = false)
+            if (Prefs.textScale.value < 1.2f && !compact) Text("Focus On One Thing And Do It Well", color = th.muted, fontSize = 9.sp, maxLines = 1, softWrap = false)
         }
         val unread = Messages.unread()
         Box {

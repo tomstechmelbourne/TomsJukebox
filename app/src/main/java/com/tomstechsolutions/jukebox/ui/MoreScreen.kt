@@ -133,6 +133,29 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
 
         if (Prefs.barColour.value == "custom") HuePicker(Prefs.customBar.value, th) { Prefs.customBar.value = it }
 
+        // ---------- Galaxy Z Fold ----------
+        SectionTitle(t("Foldable Phones (Galaxy Z Fold)", "Điện Thoại Gập (Galaxy Z Fold)"), th)
+        Card(th) {
+            if (!Prefs.foldable.value) Text(t("These work once the app has seen the phone fold. Other phones are not affected.", "Các mục này chạy khi app nhận ra máy gập. Máy thường không bị ảnh hưởng."), color = th.muted, fontSize = 12.sp)
+            SwitchRow(t("Two Columns Split At The Fold", "Chia 2 Cột Đúng Chỗ Gập"), th, Prefs.foldSplit.value,
+                t("Unfolded: Now Playing on the left, your lists on the right, nothing under the fold.", "Mở máy ra: Đang Phát bên trái, danh sách bên phải, không có gì nằm trên nếp gập.")) { Prefs.foldSplit.value = it }
+            SwitchRow(t("Flex Mode On The Table", "Chế Độ Flex Khi Dựng Trên Bàn"), th, Prefs.foldTabletop.value,
+                t("Half-folded like a laptop: cover and title on top, big buttons below.", "Gập nửa chừng như laptop: ảnh bìa và tên bài ở trên, nút to ở dưới.")) { Prefs.foldTabletop.value = it }
+            SwitchRow(t("Compact Cover Screen", "Gọn Cho Màn Hình Ngoài"), th, Prefs.coverCompact.value,
+                t("Folded: smaller header and the slim player bar, more room for lists.", "Gập máy: đầu trang nhỏ, thanh phát mỏng, danh sách rộng hơn.")) { Prefs.coverCompact.value = it }
+            Row { Btn(t("Cover Screen Edge Lighting…", "Viền Sáng Màn Hình Ngoài…"), th, primary = true) { act.coverEditor.value = true } }
+        }
+
+        // ---------- standby on the charger ----------
+        SectionTitle(t("Standby While Charging", "Màn Hình Chờ Khi Sạc"), th)
+        Card(th) {
+            SwitchRow(t("Show Standby On The Charger", "Hiện Màn Hình Chờ Khi Sạc"), th, Prefs.standbyOn.value,
+                t("Lying sideways or half-folded on the table while charging: big clock, cover, title and big buttons.", "Đặt nằm ngang hoặc gập dựng trên bàn khi đang sạc: đồng hồ to, ảnh bìa, tên bài và nút to.")) { Prefs.standbyOn.value = it }
+            SwitchRow(t("Dim Red At Night", "Ban Đêm Tối Màu Đỏ"), th, Prefs.standbyNight.value, t("10 pm – 6 am, easy on the eyes.", "22 giờ – 6 giờ sáng, đỡ chói mắt.")) { Prefs.standbyNight.value = it }
+            Text(t("Also in Android Settings › Display › Screen Saver › Tom's Jukebox.", "Cũng có trong Cài Đặt Android › Màn Hình › Trình Bảo Vệ Màn Hình › Tom's Jukebox."), color = th.muted, fontSize = 12.sp)
+            Row { Btn(t("Try It", "Xem Thử"), th) { act.forceStandby.value = true; Charging.dismissed.value = false } }
+        }
+
         SectionTitle(t("Text Size And Language", "Cỡ Chữ Và Ngôn Ngữ"), th)
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             listOf(1.0f to "A", 1.15f to "A+", 1.3f to "A++").forEach { (v, s) -> Chip(s, Prefs.textScale.value == v, th) { Prefs.textScale.value = v } }

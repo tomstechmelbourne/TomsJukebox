@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
     val openRecordings = mutableStateOf(false)
     val picker = mutableStateOf("")                 // trang chọn kiểu đang mở
     val fullViz = mutableStateOf(false)
+    val forceStandby = mutableStateOf(false)        // emulator test / long-press shortcut
+    val coverEditor = mutableStateOf(false)         // the cover-screen edge editor
     val previewSplash = mutableIntStateOf(-1)
     var skipSplash = false
     val confirmDelete = mutableStateOf<List<String>>(emptyList())   // Android 9 and older: our own "are you sure"
@@ -113,6 +115,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Core.connect(applicationContext)
         try { Looks.checkSeason() } catch (_: Exception) { }
+        Fold.start(this)
         if (intent?.getBooleanExtra("open_now", false) == true) { skipSplash = true; openNow.value = true }
         intent?.let { openFrom(it) }
         audioAllowed.value = hasAudio()
@@ -140,14 +143,25 @@ class MainActivity : ComponentActivity() {
         i.getIntExtra("apply_pack", -1).takeIf { it in Motifs.list.indices }?.let { Motifs.applyPack(it) }
         i.getIntExtra("set_viz", -1).takeIf { it in VizStyles.names.indices }?.let { Prefs.viz.value = it; Prefs.vizAuto.value = false }
         i.getStringExtra("apply_look")?.let { Looks.apply(it) }
+        if (i.getBooleanExtra("force_cover", false)) Fold.forceCover.value = true
+        if (i.getBooleanExtra("force_tabletop", false)) Fold.forceTabletop.value = true
+        if (i.getBooleanExtra("force_standby", false)) { forceStandby.value = true; Charging.on.value = true }
+        if (i.getBooleanExtra("cover_editor", false)) coverEditor.value = true
+        i.getIntExtra("cover_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.coverEdgeEffect.value = it; Prefs.coverEdgeWhen.value = "always" }
         i.getStringExtra("open_picker")?.takeIf { it in Pickers.cats }?.let { picker.value = it }
         if (i.getBooleanExtra("full_viz", false)) fullViz.value = true
         i.getIntExtra("preview_splash", -1).takeIf { it >= 0 }?.let { SplashFx.slowK = i.getIntExtra("splash_slow", 1).coerceIn(1, 20); previewSplash.intValue = it }
         i.getIntExtra("try_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.edgeEffect.value = it; Prefs.edgeOn.value = true; EdgeShapes.trySince.floatValue = System.nanoTime() / 1e9f }
     }
 
+    override fun onPause() {
+        super.onPause()
+        CoverEdgeOverlay.appInFront = false
+    }
+
     override fun onResume() {
         super.onResume()
+        CoverEdgeOverlay.appInFront = true; CoverEdgeOverlay.update(this)
         Anim.checkBattery(this)
         if (Prefs.deskLyrics.value) LyricsOverlay.update(this)
         val now = hasAudio()

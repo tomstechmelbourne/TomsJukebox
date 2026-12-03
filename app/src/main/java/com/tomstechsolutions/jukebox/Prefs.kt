@@ -116,6 +116,32 @@ object Prefs {
     val lookSeasonApplied = p("look_season_applied", "")
     // 0.9.10: Z Fold cover screen
     val coverEdgeEffect = p("cover_edge_effect", 66)
+    val foldable = p("foldable", false)              // set once a fold (hinge) has been seen
+    val foldSplit = p("fold_split", true)            // unfolded: two columns split at the fold
+    val foldTabletop = p("fold_tabletop", true)      // half-folded flat on a table: Flex Mode screen
+    val coverCompact = p("cover_compact", true)      // folded: compact cover-screen layout
+    val coverEdgeOn = p("cover_edge_on", true)
+    val coverEdgeOverlay = p("cover_edge_overlay", false)   // also over other apps on the cover screen
+    val coverEdgeColour = p("cover_edge_colour", "cover")   // cover / skin / rainbow / custom
+    val coverEdgeC1 = p("cover_edge_c1", 0xFF48B0C8.toInt())
+    val coverEdgeC2 = p("cover_edge_c2", 0xFFFBB040.toInt())
+    val coverEdgeC3 = p("cover_edge_c3", 0xFFFF5E7E.toInt())
+    val coverEdgeThick = p("cover_edge_thick", 4f)
+    val coverEdgeBright = p("cover_edge_bright", 0.9f)
+    val coverEdgeAlpha = p("cover_edge_alpha", 1f)
+    val coverEdgeGlow = p("cover_edge_glow", 0.5f)
+    val coverEdgeSpeed = p("cover_edge_speed", 2)
+    val coverEdgeSens = p("cover_edge_sens", 1f)
+    val coverEdgeSides = p("cover_edge_sides", "all")       // all / sides / topbottom
+    val coverEdgeWhen = p("cover_edge_when", "playing")     // playing / always / change
+    val coverEdgeSaver = p("cover_edge_saver", true)
+    val coverEdgeParams = p("cover_edge_params", "")        // "67.rings=3;68.bars=12"
+    val coverEdgeSlot1 = p("cover_edge_slot1", "")
+    val coverEdgeSlot2 = p("cover_edge_slot2", "")
+    val coverEdgeSlot3 = p("cover_edge_slot3", "")
+    // 0.9.10: Màn Hình Chờ Khi Sạc
+    val standbyOn = p("standby_on", true)
+    val standbyNight = p("standby_night", true)
     val skinDay = p("skin_day", "alu")
     val skinNight = p("skin_night", "neon")
     val skinDayFrom = p("skin_day_from", 6)

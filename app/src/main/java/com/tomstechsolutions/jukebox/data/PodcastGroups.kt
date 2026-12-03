@@ -21,6 +21,8 @@ object PodcastGroups {
             "1539568321", "129684370", "1151970163", "1065019039", "1709182712", "1649296291",
             // 0.9.8: Suy Niệm Kinh Mân Côi · Radio TGP Hà Nội · Truyền Thông Dòng Tên · Tỉnh Dòng Chúa Cứu Thế Việt Nam
             "1856817410", "1486076129", "1584487075", "1579160895")),
+        // 0.9.10 Thánh Ca & Giờ Kinh: Tình Ca – Kinh Nguyện Mỗi Ngày · Thánh ca Dòng Xitô · Hymns of the Christian Church · Daily TV Mass · WSFI Catholic Radio
+        PodGroup("hymns", "Hymns & Prayer", "Thánh Ca & Giờ Kinh", listOf("6834661764", "1516748346", "1896670849", "1503989676", "1861572093")),
         // 7News Just In · 9News · ABC News Daily · ABC AM · ABC PM · ABC The World Today · SBS News In Depth · The Morning Edition (The Age) ·
         // The Splash (Herald Sun) · That's ACA (A Current Affair) · LiSTNR Melbourne Local News · 3AW Mornings · The Conversation Hour (ABC Melbourne)
         // (10 News: không còn podcast tin tức nào đang cập nhật)
@@ -72,7 +74,7 @@ object PodcastGroups {
 
     /** Looks the groups up (one request per group), keeping the answer for a day so the page opens fast. */
     suspend fun load(ctx: Context, onGroup: (String, List<Podcast>) -> Unit) = withContext(Dispatchers.IO) {
-        val sp = ctx.getSharedPreferences("pod_groups4", Context.MODE_PRIVATE)
+        val sp = ctx.getSharedPreferences("pod_groups5", Context.MODE_PRIVATE)
         val fresh = System.currentTimeMillis() - sp.getLong("time", 0) < 24 * 3600_000L
         var all = true
         for (g in list) {

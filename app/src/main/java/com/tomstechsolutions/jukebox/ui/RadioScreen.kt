@@ -92,7 +92,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
         }
         val chips = listOf("FAV" to "★ " + t("Favourites", "Yêu Thích"), "NEAR" to t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", "AUVN" to t("Vietnamese In Australia", "Tiếng Việt Ở Úc"), "NAT" to t("Australia-Wide", "Toàn Úc")) +
             Stations.auStates.map { it to it } +
-            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Tiếng Việt Hải Ngoại"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "GENRE" to t("Genres", "Thể Loại")) +
+            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Tiếng Việt Hải Ngoại"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "HIFI" to t("Hi-Fi", "Kênh Nhạc · Hi-Fi"), "HYMN" to t("Hymns & Prayer", "Thánh Ca & Giờ Kinh"), "GENRE" to t("Genres", "Thể Loại")) +
             (if (Stations.custom().isNotEmpty()) listOf("MINE" to t("Added By Me", "Đài Tự Thêm")) else emptyList())
         Row(Modifier.horizontalScroll(rememberScrollState())) { chips.forEach { (k, s) -> Chip(s, filter == k, th) { filter = k; online = emptyList() } } }
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {

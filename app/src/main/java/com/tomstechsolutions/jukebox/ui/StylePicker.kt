@@ -88,6 +88,8 @@ object Pickers {
             .map { PickItem(it.first, it.second, basic) } + motifs()
         "edge" -> listOf(PickItem("e:-2", EdgeEffects.name(-2), basic)) + EdgeEffects.names.indices.map { i ->
             val g = (if (i < 56) basic else setOf("new")).toMutableSet()
+            if (i >= CoverFx.FIRST) g += "fold"
+            if (i in setOf(26, 57, 61, 70)) g += "xmas"; if (i in setOf(19, 27, 54, 58, 65)) g += "tet"
             if (i in EdgeEffects.SAMSUNG) g += "samsung"
             if (i in setOf(31, 32, 33, 37, 39, 40, 43, 44, 48, 52, 55)) g += "colour"
             if (i in setOf(43, 46, 47, 51, 57, 58, 59, 60)) g += "nature"
@@ -238,7 +240,7 @@ fun StylePicker(cat: String, th: JTheme, onClose: () -> Unit) {
             placeholder = { Text(t("Search…", "Tìm kiểu…"), color = th.muted) },
             colors = OutlinedTextFieldDefaults.colors(focusedTextColor = th.text, unfocusedTextColor = th.text, focusedBorderColor = th.accent, unfocusedBorderColor = th.muted.copy(alpha = 0.4f), cursorColor = th.accent))
         LazyRow(Modifier.padding(top = 8.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
-            items(Motifs.filters.filter { it.first != "basic" || all.any { a -> "basic" in a.groups } }) { (k, _) ->
+            items(Motifs.filters.filter { f -> f.first in setOf("all", "fav", "recent") || all.any { a -> f.first in a.groups } }) { (k, _) ->
                 SmallChip(Motifs.filterName(k), filter == k, th) { filter = k }
             }
         }

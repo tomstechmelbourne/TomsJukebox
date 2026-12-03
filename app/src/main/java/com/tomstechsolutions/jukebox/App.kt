@@ -13,6 +13,7 @@ class App : Application() {
         removeRetiredStyles()
         L.vi.value = Prefs.lang.value == "vi"
         Messages.init(this)
+        try { if (Prefs.coverEdgeOverlay.value) com.tomstechsolutions.jukebox.ui.CoverEdgeOverlay.update(this) } catch (_: Exception) { }
         try { com.tomstechsolutions.jukebox.data.PodStore.schedule(this) } catch (_: Exception) { }
         try { com.tomstechsolutions.jukebox.ui.UsbWatcher.register(this) } catch (_: Exception) { }
     }

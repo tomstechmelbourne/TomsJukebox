@@ -128,5 +128,15 @@
         <receiver android:name=".system.WidgetActions" android:exported="false" />
         <meta-data android:name="com.samsung.android.keepalive.density" android:value="true" />
         <meta-data android:name="com.samsung.android.multidisplay.keep_process_alive" android:value="true" />
+        <service
+            android:name=".system.StandbyDream"
+            android:exported="true"
+            android:label="Tom's Jukebox"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
