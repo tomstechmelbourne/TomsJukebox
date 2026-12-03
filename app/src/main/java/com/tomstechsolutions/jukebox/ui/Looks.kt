@@ -138,6 +138,8 @@ object Looks {
         Prefs.edgeShape.value = "default"; Prefs.edgeMotion.value = "default"; Prefs.edgeFlower.value = lk.flower
         Prefs.btnScale.value = 1f; Prefs.skinAuto.value = false
         Prefs.playerStyle.value = lk.player
+        // the card player shows the look's own skin (Mặc Định keeps the album cover behind the card)
+        Prefs.cardBg.value = if (lk.id == "lk:default") "cover" else "skin"; Prefs.pillAlpha.value = 1f
         if (Prefs.splashSound.value != 0) Prefs.splashSound.value = lk.sound
         Prefs.coverEdgeEffect.value = coverEdgeFor(lk)
         Motifs.addRecent("look", id)
@@ -170,7 +172,7 @@ object Looks {
 
     /** Everything a look sets, as one line – so Tom's own mix comes back exactly after Giáng Sinh / Tết. */
     private val parts: List<com.tomstechsolutions.jukebox.Pref<*>> get() = listOf(Prefs.look, Prefs.pack, Prefs.theme, Prefs.skin, Prefs.btnStyle, Prefs.btnColour, Prefs.edgeEffect,
-        Prefs.edgeColour, Prefs.barColour, Prefs.viz, Prefs.vizAuto, Prefs.playerStyle, Prefs.splashSound, Prefs.btnScale, Prefs.coverEdgeEffect, Prefs.edgeFlower)
+        Prefs.edgeColour, Prefs.barColour, Prefs.viz, Prefs.vizAuto, Prefs.playerStyle, Prefs.splashSound, Prefs.btnScale, Prefs.coverEdgeEffect, Prefs.edgeFlower, Prefs.cardBg, Prefs.pillAlpha)
     private fun snap(): String = "snap:" + parts.joinToString("\u0001") { "${it.key}=${it.value}" }
     @Suppress("UNCHECKED_CAST")
     private fun unsnap(s: String) {

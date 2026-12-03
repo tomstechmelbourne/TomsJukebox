@@ -54,15 +54,15 @@ adb shell am start -n $M --es open_picker look; sleep 4; adb exec-out screencap 
 adb shell input keyevent 4; sleep 2
 for L in x_holynight x_tree x_aussie t_mai t_lion t_fireworks oneui nowbar winamp sonmai; do adb shell am start -n $M --es apply_look lk:$L --es open_tab 0; sleep 3; adb exec-out screencap -p > shots/api${API}_look_$L.png; done
 adb shell am start -n $M --es open_tab 4; sleep 3; adb exec-out screencap -p > shots/api${API}_more_look.png
-for k in 1 2 3 4 5 6; do adb shell input swipe 500 1600 500 500 400; sleep 1.5; adb exec-out screencap -p > shots/api${API}_more_scroll_$k.png; done
-adb shell am start -n $M --es open_tab 3; sleep 3; for k in 1 2 3; do adb shell input swipe 500 1600 500 400 400; sleep 1.5; adb exec-out screencap -p > shots/api${API}_eq_scroll_$k.png; done
+for k in 1 2 3 4 5 6; do adb shell input swipe 500 1000 500 300 300; sleep 1.5; adb exec-out screencap -p > shots/api${API}_more_scroll_$k.png; done
+adb shell am start -n $M --es open_tab 3; sleep 3; for k in 1 2 3; do adb shell input swipe 500 1000 500 300 300; sleep 1.5; adb exec-out screencap -p > shots/api${API}_eq_scroll_$k.png; done
 # Z Fold cover screen: compact layout, the 12 new edges, the editor
 adb shell am start -n $M --ez force_cover true --es open_tab 0; sleep 3; adb exec-out screencap -p > shots/api${API}_cover_compact.png
 for e in 66 67 68 69 70 71 72 73 74 75 76 77; do adb shell am start -n $M --ez force_cover true --ei cover_edge $e; sleep 2.5; adb exec-out screencap -p > shots/api${API}_cover_edge_$e.png; done
 adb shell am start -n $M --ez cover_editor true; sleep 3; adb exec-out screencap -p > shots/api${API}_cover_editor.png
-adb shell input swipe 500 1600 500 500 400; sleep 1.5; adb exec-out screencap -p > shots/api${API}_cover_editor_2.png
+adb shell input swipe 500 1000 500 300 300; sleep 1.5; adb exec-out screencap -p > shots/api${API}_cover_editor_2.png
 adb shell input keyevent 4; sleep 2
-adb shell am start -n $M --ez force_cover false --ez force_tabletop true; sleep 3; adb exec-out screencap -p > shots/api${API}_tabletop.png
+adb shell dumpsys battery unplug; adb shell am start -n $M --ez force_cover false --ez force_tabletop true; sleep 7; adb exec-out screencap -p > shots/api${API}_tabletop.png; adb shell dumpsys battery reset
 adb shell am start -n $M --ez force_tabletop false --ez force_standby true; sleep 3; adb exec-out screencap -p > shots/api${API}_standby.png
 adb shell am start -n $M --ez force_standby false --ez sound_path true; sleep 3; adb exec-out screencap -p > shots/api${API}_sound_path.png
 adb shell input keyevent 4; sleep 2
@@ -73,6 +73,13 @@ if [ "$API" = "fold" ]; then
   adb shell settings put system user_rotation 1; sleep 4; adb exec-out screencap -p > shots/api${API}_unfolded_land.png
   adb shell settings put system user_rotation 0; sleep 3
 fi
+# phones with two screens print a warning line before the picture: cut it off
+python3 -c "
+import glob
+for f in glob.glob('shots/*.png'):
+    b=open(f,'rb').read(); i=b.find(b'\\x89PNG')
+    if i>0: open(f,'wb').write(b[i:])
+" || true
 PID=$(adb shell pidof com.tomstechsolutions.jukebox)
 adb logcat -d > shots/api${API}_logcat.txt
 grep -A 30 "FATAL EXCEPTION" shots/api${API}_logcat.txt | grep -B2 -A 28 "Process: com.tomstechsolutions.jukebox" > shots/api${API}_crash.txt || true

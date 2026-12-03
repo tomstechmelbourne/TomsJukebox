@@ -192,18 +192,20 @@ fun StandbyScreen(th: JTheme, onClose: (() -> Unit)?, onSleep: () -> Unit) {
     val night = Prefs.standbyNight.value && Charging.night()
     val ink = if (night) Color(0xFFB3261E) else Color.White
     val dim = if (night) 0.55f else 1f
-    Box(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing)) {
         if (!night) Core.art.value?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.18f) }
-        Row(Modifier.fillMaxSize().padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1.1f)) {
-                Text(SimpleDateFormat("HH:mm", Locale.US).format(now), color = ink.copy(alpha = dim), fontSize = 96.sp, fontWeight = FontWeight.Light, fontFamily = AppFonts.title())
+        val portrait = maxWidth < maxHeight
+        val clockSp = (minOf(maxWidth.value * (if (portrait) 0.26f else 0.16f), 110f)).sp
+        val parts: @Composable (Modifier, Modifier) -> Unit = { m1, m2 ->
+            Column(m1) {
+                Text(SimpleDateFormat("HH:mm", Locale.US).format(now), color = ink.copy(alpha = dim), fontSize = clockSp, maxLines = 1, softWrap = false, fontWeight = FontWeight.Light, fontFamily = AppFonts.title())
                 Text(SimpleDateFormat(if (com.tomstechsolutions.jukebox.L.vi.value) "EEEE, d 'tháng' M" else "EEEE d MMMM", if (com.tomstechsolutions.jukebox.L.vi.value) Locale("vi") else Locale.ENGLISH).format(now)
                     .replaceFirstChar { it.uppercase() }, color = ink.copy(alpha = 0.7f * dim), fontSize = 20.sp)
                 Spacer(Modifier.height(18.dp))
                 Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = ink.copy(alpha = dim), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (Core.artist.value.isNotBlank()) Text(Core.artist.value, color = ink.copy(alpha = 0.7f * dim), fontSize = 16.sp, maxLines = 1)
             }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(m2, horizontalAlignment = Alignment.CenterHorizontally) {
                 if (!night) Box(Modifier.size(150.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF1C2A33)), contentAlignment = Alignment.Center) {
                     val art = Core.art.value
                     if (art != null) Image(art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else JukeLogo(70.dp)
@@ -222,6 +224,8 @@ fun StandbyScreen(th: JTheme, onClose: (() -> Unit)?, onSleep: () -> Unit) {
                 }
             }
         }
+        if (portrait) Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.SpaceEvenly) { parts(Modifier.fillMaxWidth(), Modifier.fillMaxWidth()) }
+        else Row(Modifier.fillMaxSize().padding(24.dp), verticalAlignment = Alignment.CenterVertically) { parts(Modifier.weight(1.1f), Modifier.weight(1f)) }
     }
 }
 
