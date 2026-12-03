@@ -157,7 +157,21 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
                         TrackList(list, th)
                     }
                 }
-                view == 0 -> TrackList(all.filter(::match), th)
+                view == 0 -> Column {
+                    var qual by rememberSaveable { mutableStateOf("all") }
+                    val HR = com.tomstechsolutions.jukebox.data.HiRes
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        SmallChip(t("All Quality", "Mọi Chất Lượng"), qual == "all", th) { qual = "all" }
+                        SmallChip("Lossless", qual == "lossless", th) { qual = "lossless" }
+                        SmallChip("Hi-Res", qual == "hires", th) { qual = "hires"; scope.launch { HR.scanLibrary(ctx) } }
+                        if (qual == "hires" && HR.scanned.value > 0) Text(t("checked ", "đã đọc ") + HR.scanned.value, color = th.muted, fontSize = 11.sp)
+                    }
+                    val tick = HR.scanned.value
+                    TrackList(all.filter(::match).filter { tr -> when (qual) {
+                        "lossless" -> HR.kind(ctx, tr).let { it == "H" || it == "L" || it == "L?" }
+                        "hires" -> tick >= 0 && HR.kind(ctx, tr) == "H"
+                        else -> true } }, th)
+                }
                 view == 5 -> { val fav = Prefs.favSet(); TrackList(all.filter { it.uri in fav && match(it) }, th) }
                 view == 4 -> {
                     val pls = Playlists.all()

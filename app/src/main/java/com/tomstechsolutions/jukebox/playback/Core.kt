@@ -59,6 +59,8 @@ object Core {
     val queue = mutableStateOf<List<QItem>>(emptyList())
     val index = mutableStateOf(0)
     val art = mutableStateOf<Bitmap?>(null)
+    val rgDb = mutableStateOf<Float?>(null)
+    private var lastInfoUri: String? = null          // ReplayGain used on this song
     val palette = mutableStateOf(Art.BRAND)
     val levels = mutableStateOf(FloatArray(24))
     val radioSong = mutableStateOf("")
@@ -136,6 +138,9 @@ object Core {
             }
         }
         val tr = q?.let { if (it.kind == "track") Library.byUri(it.uri) else null }
+        if (q?.uri != lastInfoUri) { lastInfoUri = q?.uri; com.tomstechsolutions.jukebox.data.HiRes.now.value = null
+            if (q != null && q.kind == "track") scope.launch { com.tomstechsolutions.jukebox.data.HiRes.now.value =
+                withContext(Dispatchers.IO) { com.tomstechsolutions.jukebox.data.HiRes.info(com.tomstechsolutions.jukebox.App.ctx, q.uri, tr?.mime ?: "") } } }
         format.value = when (q?.kind) {
             "radio" -> station.value?.let { s -> listOf(s.codec, if (s.bitrate > 0) "${s.bitrate} kbps" else "").filter { it.isNotBlank() }.joinToString(" · ") } ?: "Radio"
             "podcast" -> "Podcast"
@@ -159,8 +164,11 @@ object Core {
             .setIsPlayable(true).setIsBrowsable(false)
         if (artwork.isNotBlank()) md.setArtworkUri(Uri.parse(artwork))
         else if (q.albumId > 0) md.setArtworkUri(Uri.parse("content://media/external/audio/albumart/${q.albumId}"))
-        val b = MediaItem.Builder().setMediaId(q.uri).setUri(q.uri).setMediaMetadata(md.build())
-            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(Uri.parse(q.uri)).build())
+        val cue = com.tomstechsolutions.jukebox.data.HiRes.cueParts(q.uri)
+        val real = cue?.first ?: q.uri
+        val b = MediaItem.Builder().setMediaId(q.uri).setUri(real).setMediaMetadata(md.build())
+            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(Uri.parse(real)).build())
+        if (cue != null) { val cc = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(cue.second); if (cue.third > cue.second) cc.setEndPositionMs(cue.third); b.setClippingConfiguration(cc.build()) }
         if (q.uri.contains(".m3u8")) b.setMimeType("application/x-mpegURL")
         return b.build()
     }

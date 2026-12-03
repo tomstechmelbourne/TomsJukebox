@@ -56,7 +56,16 @@ class PlaybackService : MediaSessionService() {
         super.onCreate()
         viz = Viz(this)
         recorder = Recorder(this)
+        // DSD (.dsf / .dff) songs come as "dsd:<uri>" and are turned into PCM on the loading thread first
+        val dataFactory = androidx.media3.datasource.ResolvingDataSource.Factory(androidx.media3.datasource.DefaultDataSource.Factory(this)) { spec ->
+            if (spec.uri.scheme == "dsd") {
+                val orig = spec.uri.schemeSpecificPart
+                val wav = com.tomstechsolutions.jukebox.data.HiRes.dsdToWav(this, orig) ?: throw java.io.IOException("DSD")
+                spec.buildUpon().setUri(Uri.fromFile(wav)).build()
+            } else spec
+        }
         player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataFactory))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
@@ -76,6 +85,7 @@ class PlaybackService : MediaSessionService() {
                 setShake(isPlaying && Prefs.shakeSkip.value)
             }
             override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) { updateWidgets() }
+            override fun onTracksChanged(tracks: androidx.media3.common.Tracks) { applyReplayGain(tracks) }
             override fun onMetadata(metadata: androidx.media3.common.Metadata) {
                 // radio: the song name the station sends (ICY StreamTitle)
                 for (i in 0 until metadata.length()) {
@@ -154,6 +164,11 @@ class PlaybackService : MediaSessionService() {
             val fixed = mediaItems.map { m ->
                 val u = m.requestMetadata.mediaUri ?: m.localConfiguration?.uri ?: Uri.parse(m.mediaId)
                 val b = m.buildUpon().setUri(u)
+                // a song inside one long FLAC (CUE): play only its part
+                com.tomstechsolutions.jukebox.data.HiRes.cueParts(m.mediaId)?.let { (real, st, en) ->
+                    b.setUri(Uri.parse(real)); val cc = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(st)
+                    if (en > st) cc.setEndPositionMs(en); b.setClippingConfiguration(cc.build()) }
+                if (com.tomstechsolutions.jukebox.data.HiRes.isDsd(m.mediaId)) b.setUri(Uri.parse("dsd:" + Uri.encode(m.mediaId)))
                 if (u.toString().contains(".m3u8")) b.setMimeType("application/x-mpegURL")
                 b.build()
             }.toMutableList()
@@ -200,6 +215,34 @@ class PlaybackService : MediaSessionService() {
         if (on) sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(shakeListener, it, SensorManager.SENSOR_DELAY_UI) }
         else sm.unregisterListener(shakeListener)
         shakeOn = on
+    }
+
+    // ---------- ReplayGain (0.9.10): even loudness from the song's own tags ----------
+    fun applyReplayGain(tracks: androidx.media3.common.Tracks? = try { player.currentTracks } catch (_: Exception) { null }) {
+        val mode = Prefs.replayGain.value
+        if (mode == "off" || Prefs.pureMode.value || tracks == null) { player.volume = 1f; Core.rgDb.value = null; return }
+        val tags = HashMap<String, String>()
+        tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }.forEach { g -> for (i in 0 until g.length) g.getTrackFormat(i).metadata?.let { md ->
+            for (k in 0 until md.length()) { val e = md.get(k)
+                try {
+                    val cls = e.javaClass
+                    when (cls.simpleName) {
+                        "VorbisComment" -> { val key = cls.getField("key").get(e) as String; val v = cls.getField("value").get(e) as String; tags[key.uppercase()] = v }
+                        "TextInformationFrame" -> { val d = (cls.getField("description").get(e) as? String).orEmpty()
+                            val v = try { (cls.getField("values").get(e) as List<*>).firstOrNull()?.toString() } catch (_: Exception) { cls.getField("value").get(e) as? String }
+                            if (d.isNotBlank() && v != null) tags[d.uppercase()] = v }
+                        "InternalFrame" -> { val d = (cls.getField("description").get(e) as? String).orEmpty(); val v = cls.getField("text").get(e) as? String
+                            if (d.isNotBlank() && v != null) tags[d.uppercase()] = v }
+                    }
+                } catch (_: Exception) { }
+            } } }
+        val db = com.tomstechsolutions.jukebox.data.HiRes.gainDb(if (mode == "album") tags["REPLAYGAIN_ALBUM_GAIN"] ?: tags["REPLAYGAIN_TRACK_GAIN"] else tags["REPLAYGAIN_TRACK_GAIN"] ?: tags["REPLAYGAIN_ALBUM_GAIN"])
+        val peak = (if (mode == "album") tags["REPLAYGAIN_ALBUM_PEAK"] else tags["REPLAYGAIN_TRACK_PEAK"])?.trim()?.toFloatOrNull()
+        if (db == null) { player.volume = 1f; Core.rgDb.value = null; return }
+        var lin = Math.pow(10.0, (db + Prefs.replayPreamp.value) / 20.0).toFloat()
+        if (peak != null && peak > 0f) lin = minOf(lin, 1f / peak)        // never clip
+        player.volume = lin.coerceIn(0.05f, 1f)                            // the player can only turn down
+        Core.rgDb.value = db
     }
 
     // ---------- auto-play when headphones / Bluetooth connect ----------

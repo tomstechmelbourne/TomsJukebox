@@ -30,7 +30,9 @@ class MainActivity : ComponentActivity() {
     val picker = mutableStateOf("")                 // trang chọn kiểu đang mở
     val fullViz = mutableStateOf(false)
     val forceStandby = mutableStateOf(false)        // emulator test / long-press shortcut
-    val coverEditor = mutableStateOf(false)         // the cover-screen edge editor
+    val coverEditor = mutableStateOf(false)
+    val soundPath = mutableStateOf(false)           // Hi-Res: "Đường Đi Của Âm Thanh"
+    val losslessCheck = mutableStateOf("")          // Hi-Res: uri being checked with the spectrum         // the cover-screen edge editor
     val previewSplash = mutableIntStateOf(-1)
     var skipSplash = false
     val confirmDelete = mutableStateOf<List<String>>(emptyList())   // Android 9 and older: our own "are you sure"
@@ -147,6 +149,7 @@ class MainActivity : ComponentActivity() {
         if (i.getBooleanExtra("force_tabletop", false)) Fold.forceTabletop.value = true
         if (i.getBooleanExtra("force_standby", false)) { forceStandby.value = true; Charging.on.value = true }
         if (i.getBooleanExtra("cover_editor", false)) coverEditor.value = true
+        if (i.getBooleanExtra("sound_path", false)) soundPath.value = true
         i.getIntExtra("cover_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.coverEdgeEffect.value = it; Prefs.coverEdgeWhen.value = "always" }
         i.getStringExtra("open_picker")?.takeIf { it in Pickers.cats }?.let { picker.value = it }
         if (i.getBooleanExtra("full_viz", false)) fullViz.value = true

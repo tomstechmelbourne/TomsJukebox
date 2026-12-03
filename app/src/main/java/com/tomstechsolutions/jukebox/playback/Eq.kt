@@ -106,7 +106,7 @@ class EqEngine {
     }
 
     fun apply() {
-        val on = Prefs.eqOn.value
+        val on = Prefs.eqOn.value && !Prefs.pureMode.value
         val gains = EqPresets.currentGains()
         val e = eq ?: return
         try {

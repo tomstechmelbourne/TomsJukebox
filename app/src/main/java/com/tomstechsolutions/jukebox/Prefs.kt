@@ -165,6 +165,12 @@ object Prefs {
     val eqOn = p("eq_on", true)
     val eqPerDevice = p("eq_per_device", true)     // 0.9.10: own EQ per headphones / Bluetooth / car / speaker
     val eqRoutes = p("eq_routes", "")
+    // 0.9.10 Hi-Res
+    val pureMode = p("pure_mode", false)          // Chế Độ Thuần Âm: no EQ, bass, loudness, ReplayGain or speed changes
+    val replayGain = p("replay_gain", "off")      // off / track / album
+    val replayPreamp = p("replay_preamp", 0f)
+    val showFormat = p("show_format", true)       // quality badge under the title
+    val cueSplit = p("cue_split", true)           // one long FLAC + CUE → separate songs
     val bass = p("bass", 0)
     val treble = p("treble", 0)
     // sleep timer (last setting)

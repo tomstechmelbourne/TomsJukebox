@@ -122,7 +122,8 @@ fun NowPlayingScreen(act: MainActivity, th: JTheme, embedded: Boolean, onClose: 
                 Column(Modifier.weight(1f)) {
                     Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = Color.White, fontSize = 22.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(listOf(Core.artist.value, Core.album.value).filter { it.isNotBlank() }.joinToString("  ·  "), color = Color(0xFFE8DCD0), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (Core.format.value.isNotBlank() && !short) Text(Core.format.value, color = Color(0xFFB8A99C), fontSize = 12.sp)
+                    if (!short && Prefs.showFormat.value && HiResBadgeAvailable()) QualityBadge(Modifier.padding(top = 3.dp)) { act.soundPath.value = true }
+                    else if (Core.format.value.isNotBlank() && !short) Text(Core.format.value, color = Color(0xFFB8A99C), fontSize = 12.sp)
                 }
                 val fav = Core.uri.value.isNotBlank() && Core.uri.value in Prefs.favSet()
                 IconBtn(if (fav) Gl.starFull else Gl.star, if (fav) ORANGE else Color.White) { if (Core.uri.value.isNotBlank()) Prefs.toggleFav(Core.uri.value) }

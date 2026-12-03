@@ -40,6 +40,7 @@ object Library {
                 } catch (_: Exception) { }
             }
         } catch (_: Exception) { }
+        if (Prefs.cueSplit.value) try { splitCues(ctx, out) } catch (_: Exception) { }
         val hid = Prefs.hiddenSet()
         val ov = com.tomstechsolutions.jukebox.ui.Batch.overrides()
         if (ov.length() > 0) out.keys.toList().forEach { k -> ov.optJSONObject(k)?.let { o -> out[k] = out[k]!!.copy(
@@ -48,6 +49,29 @@ object Library {
         tracks.value = out.values.filter { it.uri !in hid }.sortedWith(compareBy({ it.artist.lowercase() }, { it.album.lowercase() }, { it.trackNo }, { it.title.lowercase() }))
         scanning.value = false
         loaded.value = true
+    }
+
+    /** 0.9.10: one long FLAC with a CUE sheet (inside the FLAC, or a .cue next to it in an added folder) shows as separate songs. */
+    private val cueFiles = HashMap<String, String>()     // folder name + file name (no extension, lower case) → .cue document uri
+    private fun splitCues(ctx: Context, out: LinkedHashMap<String, Track>) {
+        val sp = ctx.getSharedPreferences("cue_cache", Context.MODE_PRIVATE); val ed = sp.edit()
+        out.values.filter { t -> val m = t.mime.lowercase(); "flac" in m || t.title.lowercase().endsWith(".flac") || cueFiles.containsKey((t.folder + "/" + t.title).lowercase()) }.toList().forEach { t ->
+            val key = t.uri + "|" + t.durationMs
+            val ext = cueFiles[(t.folder + "/" + t.title).lowercase()]
+            if (ext == null && sp.getString(key, null) == "none") return@forEach
+            val flac = HiRes.readFlac(ctx, t.uri)
+            val cueText = ext?.let { u -> try { ctx.contentResolver.openInputStream(Uri.parse(u))?.use { readText(it.readBytes()) } } catch (_: Exception) { null } } ?: flac?.tags?.get("CUESHEET")
+            val cue = cueText?.let { HiRes.parseCue(it) }
+            val parts = HiRes.splitByCue(t, cue, flac)
+            if (parts.size >= 2) { out.remove(t.uri); parts.forEach { out[it.uri] = it } } else ed.putString(key, "none")
+        }
+        ed.apply()
+    }
+    /** .cue files are often not UTF-8 (Windows code pages): try UTF-8 first, then Windows-1258 (Vietnamese) / 1252. */
+    private fun readText(b: ByteArray): String {
+        val u = String(b, Charsets.UTF_8)
+        if (!u.contains('\uFFFD')) return u.removePrefix("\uFEFF")
+        return try { String(b, charset("windows-1258")) } catch (_: Exception) { String(b, Charsets.ISO_8859_1) }
     }
 
     private fun queryMediaStore(ctx: Context): List<Track> {
@@ -111,7 +135,7 @@ object Library {
 
     private fun clean(s: String?): String = if (s == null || s == "<unknown>") "" else s
 
-    private val audioExt = setOf("mp3", "flac", "m4a", "aac", "ogg", "opus", "wav", "wma", "alac", "aiff", "aif", "ape", "dsf", "mka")
+    private val audioExt = setOf("mp3", "flac", "m4a", "aac", "ogg", "opus", "wav", "wma", "alac", "aiff", "aif", "ape", "wv", "dsf", "dff", "mka")
 
     /** Folders added with "+ Thêm Thư Mục…" (Storage Access Framework, works for SD cards and USB drives). */
     private fun walkTree(ctx: Context, tree: Uri): List<Track> {
@@ -129,6 +153,7 @@ object Library {
                     val id = c.getString(0); val name = c.getString(1) ?: ""; val mime = c.getString(2) ?: ""
                     if (mime == DocumentsContract.Document.MIME_TYPE_DIR) { stack.add(id to name); continue }
                     val ext = name.substringAfterLast('.', "").lowercase()
+                    if (ext == "cue") { cueFiles[(folderName + "/" + name.substringBeforeLast('.')).lowercase()] = DocumentsContract.buildDocumentUriUsingTree(tree, id).toString(); continue }
                     if (!mime.startsWith("audio/") && ext !in audioExt) continue
                     val uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
                     n++

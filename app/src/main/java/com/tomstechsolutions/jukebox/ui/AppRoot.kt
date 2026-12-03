@@ -157,6 +157,8 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         if (act.showSleep.value) SleepDialog(th) { act.showSleep.value = false }
         if (act.picker.value.isNotBlank()) StylePicker(act.picker.value, th) { act.picker.value = "" }
         if (act.coverEditor.value) CoverEdgeEditor(th) { act.coverEditor.value = false }
+        if (act.soundPath.value) SoundPathDialog(th) { act.soundPath.value = false }
+        if (act.losslessCheck.value.isNotBlank()) LosslessCheckScreen(th, act.losslessCheck.value) { act.losslessCheck.value = "" }
         X97Host(act, th)
         if (act.fullViz.value) FullViz { act.fullViz.value = false }
         if (act.previewSplash.intValue >= 0) AnimatedSplash(act.previewSplash.intValue) { act.previewSplash.intValue = -1 }
