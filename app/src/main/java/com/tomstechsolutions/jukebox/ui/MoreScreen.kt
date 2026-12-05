@@ -72,6 +72,7 @@ fun HuePicker(current: Int, th: JTheme, onPick: (Int) -> Unit) {
 @Composable
 fun MoreScreen(act: MainActivity, th: JTheme) {
     val ctx = LocalContext.current
+    var facePick by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
     var mailFail by remember { mutableStateOf(false) }
     var showMsgs by remember { mutableStateOf(false) }
@@ -159,6 +160,8 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
                 t("Lying sideways or half-folded on the table while charging: big clock, cover, title and big buttons.", "Đặt nằm ngang hoặc gập dựng trên bàn khi đang sạc: đồng hồ to, ảnh bìa, tên bài và nút to.")) { Prefs.standbyOn.value = it }
             SwitchRow(t("Dim Red At Night", "Ban Đêm Tối Màu Đỏ"), th, Prefs.standbyNight.value, t("10 pm – 6 am, easy on the eyes.", "22 giờ – 6 giờ sáng, đỡ chói mắt.")) { Prefs.standbyNight.value = it }
             Text(t("Also in Android Settings › Display › Screen Saver › Tom's Jukebox.", "Cũng có trong Cài Đặt Android › Màn Hình › Trình Bảo Vệ Màn Hình › Tom's Jukebox."), color = th.muted, fontSize = 12.sp)
+            Row { Btn(t("Clock Face", "Mặt Đồng Hồ") + ": " + AodFaces.name(AodFaces.current()) + "…", th, primary = true) { facePick = true } }
+            if (facePick) AodFacePicker(th) { facePick = false }
             Row { Btn(t("Try It", "Xem Thử"), th) { act.forceStandby.value = true; Charging.dismissed.value = false } }
         }
 
@@ -240,6 +243,17 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
                     try { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName))) } catch (_: Exception) { }
                 }
             }
+            if (Prefs.customLock.value) {
+                Text(t("Background", "Nền Màn Hình Khoá"), color = th.text, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                Row(Modifier.horizontalScroll(rememberScrollState())) {
+                    listOf("art" to t("Blurred Cover", "Ảnh Bìa Mờ"), "face" to t("Clock Face", "Mặt Đồng Hồ"), "nativity" to t("Bethlehem Pictures", "Hình Hang Đá Bê-lem"))
+                        .forEach { (k, n) -> Chip(n, Prefs.lockBg.value == k, th) { Prefs.lockBg.value = k } }
+                }
+                if (Prefs.lockBg.value == "face") Btn(t("Clock Face", "Mặt Đồng Hồ") + ": " + AodFaces.name(AodFaces.current()) + "…", th) { facePick = true }
+                if (Prefs.lockBg.value == "nativity") Text(t("The two pictures take turns, one a day.", "2 hình đổi qua lại, mỗi ngày một hình."), color = th.muted, fontSize = 12.sp)
+            }
+            SwitchRow(t("Hide Song Names On The Lock Screen", "Ẩn Chữ Trên Màn Hình Khoá"), th, Prefs.lockHideText.value,
+                t("Now Bar and the lock screen card show only \"Tom's Jukebox\" and the buttons.", "Now Bar và thẻ nhạc trên màn hình khoá chỉ hiện \"Tom's Jukebox\" và nút bấm.")) { Prefs.lockHideText.value = it }
             Text(t("Samsung Now Bar and the lock screen controls show Tom's Jukebox automatically (Settings › Lock screen and AOD › Now bar). Always On Display can't be drawn by other apps.",
                 "Samsung Now Bar và nút điều khiển trên màn hình khoá tự hiện Tom's Jukebox (Cài đặt › Màn hình khoá và AOD › Now bar). Màn hình Always On Display thì ứng dụng khác không vẽ được."),
                 color = th.muted, fontSize = 12.sp)

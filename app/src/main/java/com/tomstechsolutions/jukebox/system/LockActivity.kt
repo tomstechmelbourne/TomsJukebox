@@ -82,19 +82,23 @@ class LockActivity : ComponentActivity() {
             }.pointerInput(Unit) {
                 detectTapGestures(onDoubleTap = { Prefs.lockY.value = -1f; Prefs.lockX.value = 0.5f; Prefs.lockYLand.value = -1f; Prefs.lockXLand.value = 0.5f })
             }) {
-                Core.art.value?.let { a ->
+                val bg = Prefs.lockBg.value
+                if (bg == "face") com.tomstechsolutions.jukebox.ui.AodWeb(com.tomstechsolutions.jukebox.ui.AodFaces.current().let { if (it == "classic") "b:0" else it }, Modifier.fillMaxSize())
+                else if (bg == "nativity") com.tomstechsolutions.jukebox.ui.NativityBackground(Modifier.fillMaxSize())
+                else Core.art.value?.let { a ->
                     Image(a.asImageBitmap(), null, Modifier.fillMaxSize().then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(50.dp) else Modifier),
                         contentScale = ContentScale.Crop, alpha = 0.35f)
                 }
                 Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(if (Prefs.lockStyle.value == "card") 18.dp else 60.dp))
-                    if (Prefs.lockStyle.value == "card" && LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
+                    if (bg == "face") Spacer(Modifier.height(1.dp))
+                    else if (Prefs.lockStyle.value == "card" && LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
                         // giống ảnh Tom gửi: ổ khoá nhỏ, giờ và phút xếp chồng, ngày tháng bên dưới
                         Text("🔒", fontSize = 16.sp)
                         Text(SimpleDateFormat("HH", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Light, lineHeight = 80.sp)
                         Text(SimpleDateFormat("mm", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Light, lineHeight = 80.sp)
                     } else Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 88.sp, fontWeight = FontWeight.Light)
-                    Text(SimpleDateFormat(t("EEEE, d MMMM", "EEEE, 'ngày' d 'tháng' M"), if (t("en", "vi") == "vi") Locale("vi") else Locale.ENGLISH).format(Date(now)),
+                    if (bg != "face") Text(SimpleDateFormat(t("EEEE, d MMMM", "EEEE, 'ngày' d 'tháng' M"), if (t("en", "vi") == "vi") Locale("vi") else Locale.ENGLISH).format(Date(now)),
                         color = Color(0xFFDDDDDD), fontSize = 18.sp)
                     Spacer(Modifier.weight(1f))
                     Text(t("Swipe up to unlock", "Vuốt lên để mở khoá"), color = Color(0xFF999999), fontSize = 13.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))

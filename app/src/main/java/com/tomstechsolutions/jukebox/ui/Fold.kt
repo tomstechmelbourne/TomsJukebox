@@ -186,6 +186,7 @@ object Charging {
 /** Big clock, cover, title and big buttons; dim red at night; sleep timer button. Used in the app and as the Android screen saver. */
 @Composable
 fun StandbyScreen(th: JTheme, onClose: (() -> Unit)?, onSleep: () -> Unit) {
+    if (AodFaces.current() != "classic") { AodStandby(th, onClose, onSleep); return }
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(1000); tick++ } }
     val now = remember(tick) { Date() }
