@@ -83,6 +83,7 @@ class PlaybackService : MediaSessionService() {
                 mediaItem?.mediaId?.let { id -> com.tomstechsolutions.jukebox.data.Library.byUri(id)?.let { com.tomstechsolutions.jukebox.ui.History.add(this@PlaybackService, it) } }
                 Core.saveQueue(); updateWidgets()
                 LockMedia.reconnecting = false; LockMedia.paused = null; retries = 0
+                Core.radioSong.value = ""   // 0.9.12: the last station's song name must not stay on the new station's card
                 main.postDelayed({ refreshButtons(); loadLyrics() }, 300)
             }
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED || state == Player.STATE_IDLE) PlayLog.add("trạng thái " + PlayLog.stateName(state)); if (state == Player.STATE_ENDED) sleep.onEnded(); updateWidgets() }
