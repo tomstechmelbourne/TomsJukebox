@@ -115,7 +115,7 @@ object Motifs {
         "east" to ("Eastern" to "Phương Đông"), "vn" to ("Vietnam" to "Việt Nam"), "cn" to ("China" to "Trung Quốc"), "tibet" to ("Tibet" to "Tây Tạng"),
         "nature" to ("Nature" to "Thiên Nhiên"), "stage" to ("Stage" to "Sân Khấu"), "music" to ("Music" to "Âm Nhạc"), "modern" to ("Modern" to "Hiện Đại"), "colour" to ("Multicolour" to "Nhiều Màu"), "classic" to ("Classic" to "Cổ Điển"),
         "xmas" to ("Christmas" to "Giáng Sinh"), "tet" to ("Tết" to "Tết"), "3d" to ("3D" to "Nổi 3D"), "fold" to ("Z Fold Cover Screen" to "Màn Hình Ngoài Z Fold"),
-        "samsung" to ("Samsung Style" to "Kiểu Samsung"), "new" to ("Recently Added" to "Mới Thêm Gần Đây"),
+        "samsung" to ("Samsung Style" to "Kiểu Samsung"), "laser" to ("Lasers" to "Laser"), "wave" to ("Music Waves" to "Sóng Nhạc"), "new" to ("Recently Added" to "Mới Thêm Gần Đây"),
     )
 
     // ---- which theme a setting points at ----

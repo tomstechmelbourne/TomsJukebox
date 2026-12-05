@@ -124,7 +124,7 @@ object EdgeEffects {
         "Two Cover Colours" to "Hai Màu Ảnh Bìa Nhịp Thở",
         "Fluid" to "Chất Lỏng", "Snowflakes" to "Bông Tuyết", "Petals" to "Cánh Hoa", "Raindrops" to "Giọt Mưa", "Clouds" to "Mây Trôi",
         "Stars" to "Ngôi Sao", "Popcorn" to "Bỏng Ngô", "Alert Flash" to "Lóe Báo", "Edge Wave" to "Sóng Viền", "Corner Fireworks" to "Pháo Hoa Góc",
-    ) + CoverFx.names
+    ) + CoverFx.names + EdgeFx6.names
     val SAMSUNG = (28..42).toSet() + (56..65)
     fun name(i: Int) = if (i == -2) t("Follow Skin (the effect made for each skin)", "Theo Skin (kiểu đi kèm từng skin)") else names.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
     val speeds = listOf(0.3f, 0.6f, 1f, 1.7f, 2.8f)

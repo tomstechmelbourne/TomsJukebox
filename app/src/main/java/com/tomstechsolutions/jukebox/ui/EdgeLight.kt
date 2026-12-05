@@ -206,6 +206,7 @@ fun DrawScope.drawEdge(effect: Int, time: Float, radiusPx: Float, cols: List<Col
         in 28..55 -> drawEdge3(effect, t, time, path, pm, len, radiusPx, cols, thick, a, change)
         in 56..65 -> drawEdge4(effect, t, time, path, pm, len, cols, thick, a, change)
         in 66..77 -> with(CoverFx) { draw(effect, t, time, path, pm, len, radiusPx, cols, thick, a, change) }
+        in 78..95 -> with(EdgeFx6) { draw(effect, time, speed, radiusPx, cols, thick, a) }
         else -> whole(colourAt(cols, 0f))
     }
 }
