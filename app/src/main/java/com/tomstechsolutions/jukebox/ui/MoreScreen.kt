@@ -176,7 +176,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         // ---------- edge lighting ----------
         SectionTitle(t("Edge Lighting", "Ánh Sáng Chạy Viền"), th)
         Card(th) {
-            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("66 effects – choose with \"Look › Extra Tweaks › Edge Lighting\".", "66 kiểu – chọn ở mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\".")) { Prefs.edgeOn.value = it }
+            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("${EdgeEffects.names.size} effects – choose with \"Look › Extra Tweaks › Edge Lighting\".", "${EdgeEffects.names.size} kiểu – chọn ở mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\".")) { Prefs.edgeOn.value = it }
             Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(14.dp))) { EdgePreview(Motifs.edgeStyle().first, Modifier.fillMaxSize()) }
             Text(t("Change the effect with \"Look › Extra Tweaks › Edge Lighting\".", "Đổi kiểu bằng mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\"."), color = th.muted, fontSize = 12.sp)
             SliderRow(t("Speed", "Tốc Độ") + "  ( [ ] )", th, Prefs.edgeSpeed.value.toFloat(), 0f..4f, 3, EdgeEffects.speedName(Prefs.edgeSpeed.value)) { Prefs.edgeSpeed.value = it.toInt() }
@@ -217,6 +217,37 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         Extras097(act, th)
 
         // ---------- sleep, driving ----------
+        // ---------- 0.9.11: edge for other music apps ----------
+        SectionTitle(t("Edge Lighting For Other Music Apps", "Viền Theo Nhạc App Khác"), th)
+        Card(th) {
+            val om = com.tomstechsolutions.jukebox.system.OtherMusic
+            SwitchRow(t("Light The Edge When Another App Plays", "Bật Viền Khi App Khác Phát Nhạc"), th, Prefs.otherEdge.value,
+                t("Spotify, YouTube Music, Samsung Music… The edge runs over that app while it plays and turns off when the music stops.",
+                    "Spotify, YouTube Music, Samsung Music… Viền chạy trên app đó khi đang phát nhạc, nhạc dừng thì tự tắt.")) { Prefs.otherEdge.value = it; om.refresh() }
+            if (Prefs.otherEdge.value) {
+                val access = om.hasAccess(ctx)
+                Text((if (access) "✓ " else "✗ ") + t("Notification access – to know which app plays what.", "Truy cập thông báo – để biết app nào đang phát bài gì."), color = if (access) th.text else th.accent, fontSize = 13.sp)
+                if (!access) Btn(t("Open Notification Access", "Mở Quyền Truy Cập Thông Báo"), th) { om.askAccess(ctx) }
+                val mic = androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                Text((if (mic) "✓ " else "✗ ") + t("Microphone – Android asks for it to measure the sound going to the speaker. Nothing is recorded, saved or sent. Without it the edge follows a made-up beat.",
+                    "Micro – Android bắt xin quyền này mới đo được sóng nhạc đang phát ra loa. App không thâu âm, không lưu, không gửi đi đâu. Không cho thì viền chạy nhịp giả."), color = if (mic) th.text else th.muted, fontSize = 13.sp)
+                if (!mic) Btn(t("Allow Microphone", "Cho Phép Micro"), th) { act.ask(android.Manifest.permission.RECORD_AUDIO) }
+                val draw = com.tomstechsolutions.jukebox.system.OtherEdgeOverlay.canDraw(ctx)
+                Text((if (draw) "✓ " else "✗ ") + t("Display over other apps – to draw the edge on top.", "Hiển thị trên ứng dụng khác – để vẽ viền lên trên."), color = if (draw) th.text else th.accent, fontSize = 13.sp)
+                if (!draw) Btn(t("Open Permission", "Mở Quyền"), th) { com.tomstechsolutions.jukebox.system.OtherEdgeOverlay.askDraw(ctx) }
+                val apps = om.seenApps.value
+                if (apps.isNotEmpty()) {
+                    Text(t("Apps (tap to leave one out)", "Các app (bấm để bỏ ra / bật lại)"), color = th.text, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        apps.forEach { pkg -> val off = pkg in Prefs.otherEdgeOff.value.split('\n')
+                            Chip(om.appName(ctx, pkg), !off, th) { val l = Prefs.otherEdgeOff.value.split('\n').filter { it.isNotBlank() }
+                                Prefs.otherEdgeOff.value = (if (off) l - pkg else l + pkg).joinToString("\n"); om.refresh() } }
+                    }
+                }
+                if (om.playing.value) Text("♪ " + om.appName(ctx, om.app.value) + (if (om.title.value.isNotBlank()) " · " + om.title.value else ""), color = th.accent, fontSize = 13.sp)
+            }
+        }
+
         SectionTitle(t("Sleep Timer And Driving", "Hẹn Giờ Và Lái Xe"), th)
         Row { Btn(t("Sleep Timer…", "Hẹn Giờ Tắt Nhạc…"), th, Gl.timer, primary = true) { act.showSleep.value = true } }
 

@@ -181,7 +181,7 @@ object SkinArt3 {
             "x_nativity" -> {   // Tom's manger picture of the day, soft and dimmed, a wooden beam with fairy lights on top
                 val ctx = Core.app; val img = ctx?.let { Nativity.soft(it, Nativity.today()) }
                 if (img != null) drawImage(img, srcOffset = androidx.compose.ui.unit.IntOffset(0, (img.height * 0.3f).toInt()), srcSize = androidx.compose.ui.unit.IntSize(img.width, (img.height * 0.4f).toInt()),
-                    dstSize = androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt()), filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+                    dstSize = androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt()))
                 else vg(0xFF3A2312, 0xFF101A33)
                 drawRect(Color(0x73000000))
                 val beam = h * 0.16f; drawRect(Brush.verticalGradient(listOf(Color(0xFF6B4526), Color(0xFF3A2312))), Size(w, beam))

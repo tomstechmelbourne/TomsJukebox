@@ -148,6 +148,9 @@ object Prefs {
     val lockBg = p("lock_bg", "art")                        // art / face / nativity
     val lockHideText = p("lock_hide_text", false)
     val lockLyrics = p("lock_lyrics", true)                 // lyric line on the lock screen card
+    val otherEdge = p("other_edge", false)                  // 0.9.11: edge lighting for other music apps
+    val otherEdgeOff = p("other_edge_off", "")              // packages left out, one per line
+    val otherEdgeEffect = p("other_edge_effect", -1)        // -1 = same as the app's own edge
     val vnRemind = p("vn_remind", "")                       // Giờ Tiếng Việt: names of programmes to remind 5 minutes before, one per line
     // 0.9.10: Thánh Ca & Giờ Kinh, Nhạc Theo Giờ
     val angelus = p("angelus", false)

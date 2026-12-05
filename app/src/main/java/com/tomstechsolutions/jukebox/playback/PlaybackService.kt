@@ -86,6 +86,7 @@ class PlaybackService : MediaSessionService() {
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) sleep.onEnded(); updateWidgets() }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 updateWidgets()
+                try { com.tomstechsolutions.jukebox.system.OtherMusic.refresh() } catch (_: Exception) { }
                 if (isPlaying && (LockMedia.reconnecting || LockMedia.paused != null)) { LockMedia.reconnecting = false; LockMedia.paused = null; retries = 0; refreshCard() }
                 main.removeCallbacks(widgetTick); if (isPlaying) main.postDelayed(widgetTick, 20_000)
                 if (!isPlaying) { Core.saveQueue(); Core.savePodPos() }
