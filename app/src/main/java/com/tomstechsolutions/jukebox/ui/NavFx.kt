@@ -265,7 +265,7 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
                 }
                 7 -> {                                                  // neon sign: flickers, then a steady glow
                     val a = flick(v)
-                    val w0 = 140.dp.toPx(); val h0 = 34.dp.toPx(); val ty = c.y + 84.dp.toPx()
+                    val w0 = 140.dp.toPx(); val h0 = 30.dp.toPx(); val ty = c.y + 62.dp.toPx()
                     for (k in 3 downTo 0) drawRoundRect(NEON_PINK.copy(alpha = a * (0.10f + 0.22f * (3 - k) / 3f)), Offset(c.x - w0 - k * 6, ty - h0 - k * 6),
                         androidx.compose.ui.geometry.Size((w0 + k * 6) * 2, (h0 + k * 6) * 2), androidx.compose.ui.geometry.CornerRadius(22.dp.toPx()), style = Stroke(3.dp.toPx() + k * 3))
                     drawCircle(Brush.radialGradient(listOf(NEON_PINK.copy(alpha = 0.25f * a), Color.Transparent), c, 140.dp.toPx()), 140.dp.toPx(), c)
@@ -280,7 +280,7 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
                         for (k in 0 until 6) { val an = v * 12f * side + k * PI.toFloat() / 3; drawLine(Color(0xFF26343E), rc, Offset(rc.x + cos(an) * r * 0.5f, rc.y + sin(an) * r * 0.5f), 3.dp.toPx()) } }
                 }
                 9 -> {                                                  // two VU meters, needles jump with the start
-                    val mw = 120.dp.toPx(); val mh = 70.dp.toPx(); val my = c.y + 150.dp.toPx()
+                    val mw = 120.dp.toPx(); val mh = 70.dp.toPx(); val my = c.y + 196.dp.toPx()
                     for ((n, side) in listOf(0 to -1f, 1 to 1f)) { val mc = Offset(c.x + side * (mw * 0.55f), my)
                         drawRoundRect(Color(0xFFF3E7C6), Offset(mc.x - mw / 2, mc.y - mh), androidx.compose.ui.geometry.Size(mw, mh * 1.2f), androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()))
                         drawArc(Color(0xFFB0472E), 200f, 140f, false, Offset(mc.x - mw * 0.4f, mc.y - mh * 0.8f), androidx.compose.ui.geometry.Size(mw * 0.8f, mh * 1.4f), style = Stroke(2.dp.toPx()))
