@@ -1,0 +1,16 @@
+== RB 2TripleO
+   OK  2TripleO | AU | AAC+ 128 | https://playerservices.streamtheworld.com/api/livestream-redirect/2OOOAAC.aac | 
+   OK  2TripleO - Sydney - 98.5 FM (AAC) | AU | AAC+ 128 | http://playerservices.streamtheworld.com/api/livestream-redirect/2OOOAAC.aac | 
+   OK  2TripleO - Sydney - 98.5 FM (MP3) | AU | MP3 128 | http://playerservices.streamtheworld.com/api/livestream-redirect/2OOO.mp3 | 
+== RB TripleO
+   OK  2TripleO | AU | AAC+ 128 | https://playerservices.streamtheworld.com/api/livestream-redirect/2OOOAAC.aac | 
+   OK  2TripleO - Sydney - 98.5 FM (AAC) | AU | AAC+ 128 | http://playerservices.streamtheworld.com/api/livestream-redirect/2OOOAAC.aac | 
+   OK  2TripleO - Sydney - 98.5 FM (MP3) | AU | MP3 128 | http://playerservices.streamtheworld.com/api/livestream-redirect/2OOO.mp3 | 
+== RB 2OOO
+== RB 98.5 Sydney
+== RB 2000 Languages
+== PAGE https://radio2tripleo.com.au/ ERR HTTP Error 403: Forbidden
+== PAGE https://www.radio2tripleo.com.au/listen-live/ ERR HTTP Error 403: Forbidden
+== PAGE https://streema.com/radios/2000FM (162485 bytes)
+== PAGE https://onlineradiobox.com/au/2ooo/ (110555 bytes)
+   https://28893.live.streamtheworld.com/2OOOAAC.aac
