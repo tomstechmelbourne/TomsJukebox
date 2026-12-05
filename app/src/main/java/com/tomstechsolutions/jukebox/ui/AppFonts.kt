@@ -12,24 +12,12 @@ import com.tomstechsolutions.jukebox.t
 import java.io.File
 
 /**
- * Font chữ: font máy, bộ font biển hiệu Sài Gòn xưa "Saigon 1985" (Thái Hiệu – Fontzin, Tom gửi),
- * và font Tom tự thêm từ điện thoại (.ttf / .otf).
+ * Font chữ: từ 0.9.12 chỉ dùng font của máy (Tom bỏ mục Font Chữ). Phần còn lại giữ để xoá font cũ.
  */
 object AppFonts {
     data class F(val key: String, val en: String, val vi: String, val res: Int?)
-    val builtIn = listOf(
-        F("default", "Phone Default", "Mặc Định Của Máy", null),
-        F("sg85_saigon1985", "Saigon 1985 (Script)", "Sài Gòn 1985 (Chữ Viết)", R.font.sg85_saigon1985),
-        F("sg85_cua_hang", "Cửa Hàng 99", "Cửa Hàng 99", R.font.sg85_cua_hang),
-        F("sg85_chi_son_1", "Chí Sơn 1", "Chí Sơn 1", R.font.sg85_chi_son_1),
-        F("sg85_chi_son_2", "Chí Sơn 2", "Chí Sơn 2", R.font.sg85_chi_son_2),
-        F("sg85_hien_khanh_1", "Hiền Khánh 1", "Hiền Khánh 1", R.font.sg85_hien_khanh_1),
-        F("sg85_hien_khanh_2", "Hiền Khánh 2", "Hiền Khánh 2", R.font.sg85_hien_khanh_2),
-        F("sg85_hien_khanh_3", "Hiền Khánh 3", "Hiền Khánh 3", R.font.sg85_hien_khanh_3),
-        F("sg85_hong_ky_1", "Hồng Ký 1", "Hồng Ký 1", R.font.sg85_hong_ky_1),
-        F("sg85_hong_ky_2", "Hồng Ký 2", "Hồng Ký 2", R.font.sg85_hong_ky_2),
-        F("sg85_phat_tai", "Phát Tài", "Phát Tài", R.font.sg85_phat_tai),
-    )
+    /** 0.9.12: Tom chose the phone's own font only (Samsung font follows Settings › Display › Font). */
+    val builtIn = listOf(F("default", "Phone Default", "Mặc Định Của Máy", null))
 
     private fun dir(ctx: Context) = File(ctx.filesDir, "fonts").apply { mkdirs() }
     /** Fonts Tom added from the phone: key "file:<name>". */
@@ -39,11 +27,13 @@ object AppFonts {
     fun name(key: String) = all().firstOrNull { it.key == key }?.let { t(it.en, it.vi) } ?: t("Phone Default", "Mặc Định Của Máy")
 
     private val cache = HashMap<String, FontFamily?>()
-    fun family(key: String): FontFamily? = cache.getOrPut(key) {
+    @Suppress("UNUSED_PARAMETER")
+    fun family(key: String): FontFamily? = null   // always the phone font
+    private fun familyOld(key: String): FontFamily? = cache.getOrPut(key) {
         when {
             key == "default" || key.isBlank() -> null
             key.startsWith("file:") -> File(dir(App.ctx), key.removePrefix("file:")).takeIf { it.exists() }?.let { try { FontFamily(Font(it)) } catch (_: Exception) { null } }
-            else -> builtIn.firstOrNull { it.key == key }?.res?.let { FontFamily(Font(it)) }
+            else -> null
         }
     }
     fun title(): FontFamily? = family(Prefs.fontTitle.value)
@@ -66,3 +56,6 @@ object AppFonts {
         if (Prefs.fontBody.value == key) Prefs.fontBody.value = "default"
     }
 }
+
+/** 0.9.12: remove fonts added in earlier versions. */
+fun AppFonts.cleanup(ctx: Context) { try { File(ctx.filesDir, "fonts").deleteRecursively() } catch (_: Exception) { } ; Prefs.fontTitle.value = "default"; Prefs.fontBody.value = "default" }

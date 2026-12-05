@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -97,14 +99,32 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         }
         val cover = isCoverScreen()
         val split = foldSplit(maxWidth)
+        val hsplit = foldSplitH(maxWidth, maxHeight)
+        // 0.9.12: is Now Playing already on screen beside the lists? (then no second mini player anywhere)
+        NowPane.visible.value = !(Prefs.foldTabletop.value && Fold.tabletop()) && (wide && (split != null || hsplit == null) || hsplit != null)
         if (Prefs.foldTabletop.value && Fold.tabletop()) {
             // Flex Mode: half-folded on a table
             val fi = Fold.info.value
             TabletopScreen(th, if (fi.has) fi.top else with(LocalDensity.current) { (maxHeight / 2).roundToPx() }, if (fi.has) fi.bottom else with(LocalDensity.current) { (maxHeight / 2).roundToPx() })
+        } else if (hsplit != null) {
+            // 0.9.12 Z Fold unfolded and held upright (3:4): the fold runs across, so Now Playing on top, the lists below it
+            val (topH, gapH) = hsplit
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxWidth().height(topH).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+                    NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }, landscapeLayout = true)
+                }
+                Spacer(Modifier.height(gapH))
+                Column(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))) {
+                    Header(act, th, compact = true)
+                    Box(Modifier.weight(1f)) { Tabs(act, th) }
+                    BottomNav(act, th)
+                }
+            }
         } else if (wide && split != null) {
             // Z Fold unfolded: Now Playing ends at the fold, the lists start after it
+            val inL = with(LocalDensity.current) { WindowInsets.safeDrawing.getLeft(this, androidx.compose.ui.unit.LayoutDirection.Ltr).toDp() }
             Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                Box(Modifier.width(split.first).fillMaxHeight()) { NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }) }
+                Box(Modifier.width((split.first - inL).coerceAtLeast(200.dp)).fillMaxHeight()) { NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }) }
                 Spacer(Modifier.width(split.second))
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     Header(act, th)
@@ -150,7 +170,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
                 dismissButton = { androidx.compose.material3.TextButton(onClick = { act.confirmDelete.value = emptyList() }) { Text(t("Cancel", "Huỷ")) } })
         }
 
-        AnimatedVisibility(act.openNow.value && !wide, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+        AnimatedVisibility(act.openNow.value && !NowPane.visible.value, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
             NowPlayingScreen(act, th, embedded = false, onClose = { act.openNow.value = false }, onDriving = { driving = true })
         }
         AnimatedVisibility(driving, enter = fadeIn(), exit = fadeOut()) { DrivingScreen(th) { driving = false } }
@@ -227,3 +247,6 @@ fun Splash() {
     }
 }
 
+
+/** 0.9.12: true while Now Playing sits beside / above the lists (Fold unfolded, landscape, DeX). */
+object NowPane { val visible = androidx.compose.runtime.mutableStateOf(false) }

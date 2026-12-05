@@ -74,6 +74,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
     val ctx = LocalContext.current
     var facePick by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
+    var playLog by remember { mutableStateOf(false) }
     var mailFail by remember { mutableStateOf(false) }
     var showMsgs by remember { mutableStateOf(false) }
     var toast by remember { mutableStateOf("") }
@@ -102,7 +103,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         Text(t("One choice changes everything: skin, player bar and buttons (also on the lock screen, widgets and Driving mode), colours, time bar, edge lighting, visualisation and the opening sound.",
             "Chọn một lần là đổi hết: skin, thanh phát nhạc và nút bấm (cả màn hình khoá, widget, chế độ Lái Xe), màu, thanh thời gian, ánh sáng chạy viền, sóng nhạc và tiếng mở app."), color = th.muted, fontSize = 12.sp)
         StyleRow("look", th) { c -> act.picker.value = c }
-        Pill(Modifier.padding(vertical = 8.dp), big = true)
+        if (!NowPane.visible.value) Pill(Modifier.padding(vertical = 8.dp), big = true)   // Now Playing is already beside the list
         Card(th) {
             SwitchRow(t("Christmas And Tết Looks By The Calendar", "Tự Đổi Giao Diện Giáng Sinh Và Tết"), th, Prefs.lookSeasonAuto.value,
                 t("1–26 December: Christmas look. 23rd of the last lunar month to the 10th of Tết: Tết look. Afterwards your own look comes back.",
@@ -285,6 +286,9 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
             }
             SwitchRow(t("Hide Song Names On The Lock Screen", "Ẩn Chữ Trên Màn Hình Khoá"), th, Prefs.lockHideText.value,
                 t("Now Bar and the lock screen card show only \"Tom's Jukebox\" and the buttons.", "Now Bar và thẻ nhạc trên màn hình khoá chỉ hiện \"Tom's Jukebox\" và nút bấm.")) { Prefs.lockHideText.value = it }
+            SwitchRow(t("Classic Music Card", "Thẻ Nhạc Kiểu Cũ"), th, Prefs.lockClassic.value,
+                t("Plain card without the new picture and buttons. Turns on by itself if the new card fails. Takes effect after the music stops and starts again.",
+                  "Thẻ đơn giản, không hình tự vẽ và nút riêng. Tự bật nếu thẻ mới bị lỗi. Có hiệu lực sau khi tắt nhạc rồi phát lại.")) { Prefs.lockClassic.value = it }
             Text(t("Samsung Now Bar and the lock screen controls show Tom's Jukebox automatically (Settings › Lock screen and AOD › Now bar). Always On Display can't be drawn by other apps.",
                 "Samsung Now Bar và nút điều khiển trên màn hình khoá tự hiện Tom's Jukebox (Cài đặt › Màn hình khoá và AOD › Now bar). Màn hình Always On Display thì ứng dụng khác không vẽ được."),
                 color = th.muted, fontSize = 12.sp)
@@ -370,7 +374,11 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
                 }
             }
         }
-        Btn(t("About", "Giới Thiệu"), th, Gl.info) { about = true }
+        Row {
+            Btn(t("About", "Giới Thiệu"), th, Gl.info) { about = true }
+            Spacer(Modifier.width(8.dp))
+            Btn(t("Playback Log", "Nhật Ký Phát Nhạc"), th) { playLog = true }
+        }
         // status row: Messages | Feedback | Version
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(t("Messages", "Tin Nhắn") + (if (Messages.unread() > 0) " (${Messages.unread()})" else ""), color = th.accent, fontSize = 13.sp,
@@ -384,5 +392,6 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         Spacer(Modifier.height(30.dp))
     }
     if (about) AboutDialog(th) { about = false }
+    if (playLog) PlayLogDialog(th) { playLog = false }
     if (mailFail) FeedbackFallback(th) { mailFail = false }
 }

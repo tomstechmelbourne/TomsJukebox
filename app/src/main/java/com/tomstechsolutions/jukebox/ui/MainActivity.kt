@@ -116,6 +116,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Core.connect(applicationContext)
+        Migrate0912.run(this)
         try { Looks.checkSeason() } catch (_: Exception) { }
         Fold.start(this)
         AppShortcuts.update(this)
@@ -156,6 +157,16 @@ class MainActivity : ComponentActivity() {
         i.getStringExtra("sc_action")?.let { AppShortcuts.handle(this, it) }
         i.getStringExtra("standby_face")?.let { Prefs.standbyFace.value = it; Prefs.standbyFaceSeason.value = false }
         i.getStringExtra("play_station")?.let { n -> com.tomstechsolutions.jukebox.data.Stations.all.firstOrNull { it.name == n }?.let { st -> Core.whenReady(this) { Core.radioList = com.tomstechsolutions.jukebox.data.Stations.all; Core.playStation(st) } } }
+        // 0.9.12 emulator playback test: play a local test stream / file as radio, song or podcast; toggle play/pause
+        i.getStringExtra("test_play_url")?.let { url -> val kind = i.getStringExtra("test_kind") ?: "track"
+            Core.whenReady(this) {
+                when (kind) {
+                    "radio" -> Core.playStation(com.tomstechsolutions.jukebox.data.Station("Test Radio", "", "AU", "VIC", "talk", url = url))
+                    "podcast" -> Core.playEpisode(com.tomstechsolutions.jukebox.data.Episode("Test Episode", url, "", 240, "Test Podcast", "", ""), fromStart = true)
+                    else -> Core.controller?.let { c -> Core.station.value = null; c.setMediaItem(Core.item(com.tomstechsolutions.jukebox.playback.QItem(url, "Test Song", "Test Artist", "Test Album", "track", 0))); c.prepare(); c.play() }
+                }
+            } }
+        if (i.getBooleanExtra("test_toggle", false)) Core.whenReady(this) { Core.toggle() }
         i.getStringExtra("radio_filter")?.let { RadioNav.filter.value = it; tab.intValue = 1 }
         i.getIntExtra("cover_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.coverEdgeEffect.value = it; Prefs.coverEdgeWhen.value = "always" }
         i.getStringExtra("open_picker")?.takeIf { it in Pickers.cats }?.let { picker.value = it }

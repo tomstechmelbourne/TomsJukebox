@@ -75,6 +75,8 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         player.addListener(object : Player.Listener {
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { PlayLog.add((if (playWhenReady) "▶ phát" else "⏸ dừng") + " — " + PlayLog.pwrName(reason)) }
+            override fun onPlaybackSuppressionReasonChanged(r: Int) { if (r != 0) PlayLog.add("tạm im (app khác giữ âm thanh / loa), mã $r") }
             override fun onAudioSessionIdChanged(audioSessionId: Int) { eq.attach(audioSessionId); viz.attach(audioSessionId) }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) sleep.onAutoTransition()
@@ -83,9 +85,10 @@ class PlaybackService : MediaSessionService() {
                 LockMedia.reconnecting = false; LockMedia.paused = null; retries = 0
                 main.postDelayed({ refreshButtons(); loadLyrics() }, 300)
             }
-            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) sleep.onEnded(); updateWidgets() }
+            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED || state == Player.STATE_IDLE) PlayLog.add("trạng thái " + PlayLog.stateName(state)); if (state == Player.STATE_ENDED) sleep.onEnded(); updateWidgets() }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 updateWidgets()
+                main.removeCallbacks(cardWatch); if (isPlaying && LockMedia.enabled) main.postDelayed(cardWatch, 9000)
                 try { com.tomstechsolutions.jukebox.system.OtherMusic.refresh() } catch (_: Exception) { }
                 if (isPlaying && (LockMedia.reconnecting || LockMedia.paused != null)) { LockMedia.reconnecting = false; LockMedia.paused = null; retries = 0; refreshCard() }
                 main.removeCallbacks(widgetTick); if (isPlaying) main.postDelayed(widgetTick, 20_000)
@@ -95,6 +98,7 @@ class PlaybackService : MediaSessionService() {
             override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) { updateWidgets() }
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) { applyReplayGain(tracks) }
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                PlayLog.add("lỗi phát: " + error.errorCodeName + " " + (error.cause?.javaClass?.simpleName ?: ""))
                 // radio dropped: "Đang nối lại…" on the card, try 3 times, then suggest another station of the same group
                 if (player.mediaMetadata.extras?.getString("kind") != "radio") return
                 if (retries < 3) { retries++; LockMedia.reconnecting = true; refreshCard()
@@ -118,8 +122,10 @@ class PlaybackService : MediaSessionService() {
 
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("open_now", true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        LockMedia.enabled = !Prefs.lockClassic.value
         sp = SessionPlayer(player)
-        session = MediaSession.Builder(this, sp).setSessionActivity(open).setCallback(Callback())
+        PlayLog.add("dịch vụ phát nhạc bắt đầu · thẻ " + (if (LockMedia.enabled) "mới" else "kiểu cũ"))
+        session = MediaSession.Builder(this, if (LockMedia.enabled) sp else player).setSessionActivity(open).setCallback(Callback())
             .setMediaButtonPreferences(LockMedia.buttons("track", false, false)).build()
         main.post(cardTick)
         Core.service = this
@@ -132,11 +138,14 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        PlayLog.add("app bị vuốt tắt khỏi đa nhiệm")
         val p = session?.player
         if (p == null || !p.playWhenReady || p.mediaItemCount == 0) stopSelf()
     }
 
     override fun onDestroy() {
+        PlayLog.add("dịch vụ phát nhạc kết thúc" + (if (::player.isInitialized && player.playWhenReady) " (đang phát!)" else ""))
+        main.removeCallbacks(cardWatch)
         Core.saveQueue()
         try { unregisterReceiver(screenReceiver) } catch (_: Exception) { }
         try { audioManager().unregisterAudioDeviceCallback(deviceCallback) } catch (_: Exception) { }
@@ -238,6 +247,23 @@ class PlaybackService : MediaSessionService() {
             }
             return true
         }
+    }
+
+    /**
+     * Safety net (0.9.12): 9 s after music starts, our notification must be showing. If it is not, the new card is not
+     * working on this phone: note it, switch to the classic card for the next start, and tell the user.
+     */
+    private val cardWatch = Runnable {
+        try {
+            if (!player.isPlaying || Build.VERSION.SDK_INT < 23) return@Runnable
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            val ok = nm.activeNotifications.any { it.packageName == packageName && it.id == androidx.media3.session.DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID }
+            if (!ok && androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+                PlayLog.add("⚠ đang phát mà không thấy thẻ nhạc → chuyển về thẻ kiểu cũ")
+                Prefs.lockClassic.value = true
+                com.tomstechsolutions.jukebox.ui.Toasts.show(t("Music card problem — switched to the classic card. Reopen the app.", "Thẻ nhạc mới bị lỗi — đã chuyển về thẻ kiểu cũ. Mở lại app nhé."))
+            } else if (ok) PlayLog.add("thẻ nhạc OK")
+        } catch (e: Exception) { PlayLog.add("kiểm tra thẻ: " + e) }
     }
 
     // ---------- 0.9.11: the lock screen card ----------

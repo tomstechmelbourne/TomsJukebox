@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -149,4 +150,30 @@ fun AboutDialog(th: JTheme, onClose: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text(t("Close", "Đóng"), color = th.accent) } })
+}
+
+/** Nhật Ký Phát Nhạc (0.9.12): why music started / stopped, newest first; send by e-mail, copy or clear. */
+@Composable
+fun PlayLogDialog(th: JTheme, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    var lines by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(com.tomstechsolutions.jukebox.playback.PlayLog.all().reversed()) }
+    AlertDialog(onDismissRequest = onClose, containerColor = if (th.light) Color.White else Color(0xFF14232D),
+        title = { Text(t("Playback Log", "Nhật Ký Phát Nhạc"), color = th.text, fontWeight = FontWeight.Bold) },
+        text = {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                Text(t("If music stops by itself, send this to Tom's Technology Solutions.", "Nếu nhạc tự dừng, gửi nhật ký này cho Tom's Technology Solutions."), color = th.muted, fontSize = 12.sp)
+                if (lines.isEmpty()) Text(t("Nothing yet.", "Chưa có gì."), color = th.muted)
+                lines.take(150).forEach { Text(it, color = th.text, fontSize = 12.sp, modifier = androidx.compose.ui.Modifier.padding(vertical = 2.dp)) }
+            }
+        },
+        confirmButton = { TextButton(onClick = {
+            val body = "${App.NAME} ${App.VERSION} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n\n" + lines.take(150).joinToString("\n")
+            val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_EMAIL, arrayOf(App.EMAIL))
+                .putExtra(Intent.EXTRA_SUBJECT, "Nhật Ký Phát Nhạc ${App.NAME} ${App.VERSION}").putExtra(Intent.EXTRA_TEXT, body)
+            try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {
+                (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("log", body)) }
+        }) { Text(t("Send By E-mail", "Gửi Qua E-mail")) } },
+        dismissButton = { androidx.compose.foundation.layout.Row {
+            TextButton(onClick = { com.tomstechsolutions.jukebox.playback.PlayLog.clear(); lines = emptyList() }) { Text(t("Clear", "Xoá")) }
+            TextButton(onClick = onClose) { Text(t("Close", "Đóng")) } } })
 }

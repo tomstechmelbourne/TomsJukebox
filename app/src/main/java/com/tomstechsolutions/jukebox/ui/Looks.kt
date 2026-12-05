@@ -101,12 +101,19 @@ object Looks {
             L("t_cholon", "Chợ Lớn Lanterns", "Đèn Lồng Chợ Lớn", tet, "t_cholon", 25, "lk:t_cholon", 54, 61, sound = 5, bar = "#EF4444"),
             L("t_aodai", "Áo Dài Spring Outing", "Áo Dài Du Xuân", tet, "t_aodai", 24, "lk:t_aodai", 58, 39, sound = 5, bar = "#EF4444"),
         )
+        // 0.9.12: Tom removed 8 looks
+        l.removeAll { it.id in REMOVED }
         // the 70 Bộ Chủ Đề stay as whole looks too
         Motifs.list.indices.filter { it !in VizStyles.removed }.forEach { i ->
             l += Look("m:$i", VizStyles.names[i].first, VizStyles.names[i].second, Motifs.groups(i), "pack", -1, "pack", -1, i, pack = i)
         }
         l
     }
+
+    /** Looks Tom removed in 0.9.12 (anyone using one goes back to Mặc Định). */
+    val REMOVED = setOf("lk:double", "lk:woodradio", "lk:winamp", "lk:sonmai", "lk:gold", "lk:hud", "lk:dash", "lk:gachbong")
+    /** Their skins, no longer offered on their own either. */
+    val REMOVED_SKINS = setOf("radio", "winamp", "lacquer", "gold", "hud", "dash", "gachbong")
 
     fun byId(id: String) = list.firstOrNull { it.id == id }
     fun current(): Look? = byId(Prefs.look.value)
@@ -141,7 +148,7 @@ object Looks {
         Prefs.playerStyle.value = lk.player
         // the card player shows the look's own skin (Mặc Định keeps the album cover behind the card)
         Prefs.cardBg.value = if (lk.id == "lk:default") "cover" else "skin"; Prefs.pillAlpha.value = 1f
-        if (Prefs.splashSound.value != 0) Prefs.splashSound.value = lk.sound
+        if (Prefs.splashSound.value != 0 && Prefs.splashSound.value != SplashFx.SOUND_RANDOM) Prefs.splashSound.value = lk.sound
         Prefs.coverEdgeEffect.value = coverEdgeFor(lk)
         Motifs.addRecent("look", id)
         try { com.tomstechsolutions.jukebox.system.Widgets.refresh(com.tomstechsolutions.jukebox.App.ctx) } catch (_: Exception) { }
@@ -213,4 +220,25 @@ object Looks {
     }
 
     fun seasonName(s: String?) = when (s) { "xmas" -> t("Christmas", "Giáng Sinh"); "tet" -> t("Lunar New Year", "Tết"); else -> "" }
+}
+
+/** 0.9.12 one-time changes Tom asked for, plus a check every start for things that were removed. */
+object Migrate0912 {
+    fun run(ctx: android.content.Context) {
+        try {
+            if (!Prefs.migrated0912.value) {
+                Prefs.lookSeasonAuto.value = false; Prefs.lookSeasonApplied.value = ""
+                Looks.apply("lk:default")                                   // Giao diện mặc định: Tom's Tech
+                Prefs.splashStyle.value = SplashFx.RANDOM; Prefs.splashSound.value = SplashFx.SOUND_RANDOM
+                Prefs.recStyle.value = 1; Prefs.recColour.value = "red"; Prefs.recBlink.value = true
+                AppFonts.cleanup(ctx)
+                Prefs.migrated0912.value = true
+            }
+            if (Prefs.look.value in Looks.REMOVED || Prefs.skin.value in Looks.REMOVED_SKINS) Looks.apply("lk:default")
+            if (Prefs.lookXmas.value in Looks.REMOVED) Prefs.lookXmas.value = "lk:x_holynight"
+            if (Prefs.lookTet.value in Looks.REMOVED) Prefs.lookTet.value = "lk:t_mai"
+            if (Prefs.recStyle.value != 1) Prefs.recStyle.value = 1
+            if (Prefs.recColour.value != "red") Prefs.recColour.value = "red"
+        } catch (e: Exception) { android.util.Log.w("TJ", "migrate 0.9.12", e) }
+    }
 }

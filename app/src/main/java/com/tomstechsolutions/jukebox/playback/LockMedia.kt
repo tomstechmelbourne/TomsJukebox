@@ -34,6 +34,8 @@ import java.util.concurrent.ConcurrentHashMap
  */
 @OptIn(UnstableApi::class)
 object LockMedia {
+    /** false = classic card (plain player, no overlay). Read once when the service starts. */
+    @Volatile var enabled = true
     // ---- custom buttons ----
     const val FAV = "tj.fav"; const val REC = "tj.rec"; const val PREV_ST = "tj.prevSt"; const val NEXT_ST = "tj.nextSt"
     const val BACK15 = "tj.back15"; const val FWD30 = "tj.fwd30"; const val SPEED = "tj.speed"; const val PLUS15 = "tj.plus15"; const val LYR = "tj.lyr"
@@ -64,6 +66,7 @@ object LockMedia {
 
     // ---- the one line ----
     fun overlay(m: MediaMetadata, p: Player): MediaMetadata {
+        if (p.currentMediaItem == null || m.title.isNullOrBlank()) return m   // nothing loaded: no made-up picture
         if (Prefs.lockHideText.value) return m.buildUpon().setTitle("Tom's Jukebox").setArtist(t("Playing music", "Đang phát nhạc")).setAlbumTitle(null)
             .setDisplayTitle(null).setSubtitle(null).setArtworkData(art("Tom's Jukebox", "TJ", "", "HIDE"), MediaMetadata.PICTURE_TYPE_FRONT_COVER).setArtworkUri(null).build()
         val kind = m.extras?.getString("kind") ?: "track"
@@ -153,14 +156,42 @@ object LockMedia {
  */
 @OptIn(UnstableApi::class)
 class SessionPlayer(private val inner: Player) : ForwardingPlayer(inner) {
+    /** listener → the forwarding wrapper we registered for it. */
     private val wrapped = ConcurrentHashMap<Player.Listener, Player.Listener>()
-    private inner class L(val d: Player.Listener) : Player.Listener by d {
-        override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = d.onMediaMetadataChanged(this@SessionPlayer.mediaMetadata)
-        override fun onAvailableCommandsChanged(availableCommands: Player.Commands) = d.onAvailableCommandsChanged(this@SessionPlayer.availableCommands)
+    private val delegateOf = ConcurrentHashMap<Player.Listener, Player.Listener>()
+
+    /*
+     * 0.9.11 bug: the wrapper was `Player.Listener by d`. Kotlin does not forward Java default methods through `by`,
+     * and every Player.Listener method is a Java default method, so the session never heard "playing" — no ⏸,
+     * no notification, and Android stopped the service after ~20 s. Now a dynamic proxy forwards EVERY call;
+     * only the two values we change are swapped.
+     */
+    private fun wrap(d: Player.Listener): Player.Listener {
+        val h = java.lang.reflect.InvocationHandler { proxy, m, args ->
+            when (m.name) {
+                "equals" -> return@InvocationHandler proxy === args?.getOrNull(0)
+                "hashCode" -> return@InvocationHandler System.identityHashCode(proxy)
+                "toString" -> return@InvocationHandler "SessionPlayer.L(" + d + ")"
+            }
+            val a = args ?: emptyArray()
+            val out = when {
+                m.name == "onMediaMetadataChanged" && a.size == 1 -> arrayOf<Any?>(safeMeta())
+                m.name == "onAvailableCommandsChanged" && a.size == 1 -> arrayOf<Any?>(availableCommands)
+                else -> a
+            }
+            try { m.invoke(d, *out) } catch (e: java.lang.reflect.InvocationTargetException) { throw e.targetException ?: e }
+        }
+        return java.lang.reflect.Proxy.newProxyInstance(Player.Listener::class.java.classLoader, arrayOf(Player.Listener::class.java), h) as Player.Listener
     }
-    override fun addListener(listener: Player.Listener) { val w = L(listener); wrapped[listener] = w; super.addListener(w) }
-    override fun removeListener(listener: Player.Listener) { val w = wrapped.remove(listener) ?: listener; super.removeListener(w) }
-    override fun getMediaMetadata(): MediaMetadata = try { LockMedia.overlay(super.getMediaMetadata(), this) } catch (_: Exception) { super.getMediaMetadata() }
+    private fun safeMeta(): MediaMetadata = try { mediaMetadata } catch (_: Exception) { inner.mediaMetadata }
+    override fun addListener(listener: Player.Listener) {
+        val w = if (LockMedia.enabled) wrap(listener) else listener
+        wrapped[listener] = w; delegateOf[w] = listener; super.addListener(w)
+    }
+    override fun removeListener(listener: Player.Listener) {
+        val w = wrapped.remove(listener) ?: listener; delegateOf.remove(w); super.removeListener(w)
+    }
+    override fun getMediaMetadata(): MediaMetadata = if (!LockMedia.enabled) super.getMediaMetadata() else try { LockMedia.overlay(super.getMediaMetadata(), this) } catch (e: Exception) { PlayLog.add("card overlay error: " + e); super.getMediaMetadata() }
     private fun live() = (inner.mediaMetadata.extras?.getString("kind") == "radio") || (inner.isCurrentMediaItemLive)
     override fun getAvailableCommands(): Player.Commands {
         val c = super.getAvailableCommands()
@@ -171,6 +202,7 @@ class SessionPlayer(private val inner: Player) : ForwardingPlayer(inner) {
     /** Tell every screen the text changed (song name, timer, lyric line, reconnecting). */
     fun refresh() {
         val m = mediaMetadata; val ev = Player.Events(androidx.media3.common.FlagSet.Builder().add(Player.EVENT_MEDIA_METADATA_CHANGED).build())
-        wrapped.values.forEach { (it as? L)?.let { l -> l.d.onMediaMetadataChanged(m); l.d.onEvents(this, ev) } }
+        if (!LockMedia.enabled) return
+        wrapped.keys.toList().forEach { d -> try { d.onMediaMetadataChanged(m); d.onEvents(this, ev) } catch (e: Exception) { PlayLog.add("card refresh error: " + e) } }
     }
 }

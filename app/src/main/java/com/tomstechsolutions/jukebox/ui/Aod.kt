@@ -1,5 +1,7 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.ui.graphics.compositeOver
+
 import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
 import android.webkit.JavascriptInterface
@@ -13,6 +15,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -173,29 +178,38 @@ fun AodStandby(th: JTheme, onClose: (() -> Unit)?, onSleep: () -> Unit) {
 
 /** Picker: list of faces by group, each opens a full-screen preview. */
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 fun AodFacePicker(th: JTheme, onDismiss: () -> Unit) {
     var preview by remember { mutableStateOf<String?>(null) }
+    val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.86f).dp
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(th.card).padding(16.dp)) {
-            Text(t("Clock Face", "Mặt Đồng Hồ"), color = th.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text(t("For Standby While Charging and the Tom's Jukebox lock screen. Tap a name to preview, tap the preview to choose.",
-                "Cho Màn Hình Chờ Khi Sạc và màn hình khoá Tom's Jukebox. Bấm tên để coi thử, bấm vô hình coi thử để chọn."), color = th.muted, fontSize = 12.sp)
-            SwitchRow(t("Follow The Season", "Theo Dịp"), th, Prefs.standbyFaceSeason.value,
-                t("1–26 December: Bethlehem Night. 23 tháng Chạp – mùng 10: Tết Day By Day.", "1–26/12: Đêm Thánh Bê-lem. 23 tháng Chạp – mùng 10 Tết: Lịch Tết Theo Ngày.")) { Prefs.standbyFaceSeason.value = it }
-            Text(t("Goat (Year Of The Goat faces)", "Kiểu dê (các mặt năm Đinh Mùi)"), color = th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState())) { AodFaces.goats.forEach { (k, n) -> Chip(n, Prefs.goatStyle.value == k, th) { Prefs.goatStyle.value = k } } }
-            LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false).padding(top = 8.dp)) {
+        // 0.9.12: solid background (the theme's card colour is see-through), list scrolls, "Done" on its own bar
+        Column(Modifier.fillMaxWidth().heightIn(max = maxH).clip(RoundedCornerShape(20.dp)).background(dialogSurface(th))) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false).padding(horizontal = 16.dp)) {
+                item {
+                    Text(t("Clock Face", "Mặt Đồng Hồ"), color = th.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+                    Text(t("For Standby While Charging and the Tom's Jukebox lock screen. Tap a name to preview, tap the preview to choose.",
+                        "Cho Màn Hình Chờ Khi Sạc và màn hình khoá Tom's Jukebox. Bấm tên để coi thử, bấm vô hình coi thử để chọn."), color = th.muted, fontSize = 12.sp)
+                    SwitchRow(t("Follow The Season", "Theo Dịp"), th, Prefs.standbyFaceSeason.value,
+                        t("1–26 December: Bethlehem Night. 23 tháng Chạp – mùng 10: Tết Day By Day.", "1–26/12: Đêm Thánh Bê-lem. 23 tháng Chạp – mùng 10 Tết: Lịch Tết Theo Ngày.")) { Prefs.standbyFaceSeason.value = it }
+                    Text(t("Goat (Year Of The Goat faces)", "Kiểu dê (các mặt năm Đinh Mùi)"), color = th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                    androidx.compose.foundation.layout.FlowRow { AodFaces.goats.forEach { (k, n) -> Chip(n, Prefs.goatStyle.value == k, th) { Prefs.goatStyle.value = k } } }
+                }
                 val groups = listOf("basic" to t("Clocks", "Đồng Hồ"), "xmas" to t("Christmas", "Giáng Sinh"), "tet" to t("Tết", "Tết"), "sky" to t("Real Sky", "Trời Thật"))
                 groups.forEach { (g, gn) ->
                     item { Text(gn, color = th.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)) }
                     items(AodFaces.list.filter { it.group == g }) { f ->
                         val on = Prefs.standbyFace.value == f.key
-                        Text((if (on) "● " else "") + t(f.en, f.vi), color = if (on) th.accent else th.text, fontSize = 15.sp,
+                        Text((if (on) "✓ " else "") + t(f.en, f.vi), color = if (on) th.accent else th.text, fontSize = 15.sp,
+                            fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
                             modifier = Modifier.fillMaxWidth().clickable { if (f.key == "classic") Prefs.standbyFace.value = "classic" else preview = f.key }.padding(vertical = 9.dp))
                     }
                 }
+                item { Spacer(Modifier.height(8.dp)) }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Btn(t("Done", "Xong"), th, primary = true) { onDismiss() } }
+            Box(Modifier.fillMaxWidth().background(dialogSurface(th)).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.CenterEnd) {
+                Btn(t("Done", "Xong"), th, primary = true) { onDismiss() }
+            }
         }
     }
     preview?.let { k ->
@@ -246,3 +260,6 @@ fun NativityBackground(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** A solid colour for dialogs: the theme's card colour laid on its top colour (cards are see-through in dark themes). */
+fun dialogSurface(th: JTheme): Color = if (th.light) Color.White else th.card.compositeOver(th.top).let { if (it.alpha < 1f) it.copy(alpha = 1f) else it }

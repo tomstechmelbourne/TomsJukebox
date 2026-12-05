@@ -127,6 +127,24 @@ fun foldSplit(totalWidth: Dp): Pair<Dp, Dp>? {
 }
 
 /**
+ * 0.9.12: unfolded and held upright (Z Fold8 inner screen in 3:4) the fold runs ACROSS the screen.
+ * Returns (height of the top part, height of the fold gap) so Now Playing sits above the fold and the lists below.
+ * Without fold info (emulator, other tablets) a tall wide window is split at 46 %.
+ */
+@Composable
+fun foldSplitH(totalWidth: Dp, totalHeight: Dp): Pair<Dp, Dp>? {
+    if (totalWidth < 600.dp || totalHeight < totalWidth * 1.08f || totalHeight < 700.dp) return null
+    val fi = Fold.info.value
+    val d = LocalDensity.current
+    if (fi.has && !fi.vertical) {
+        val top = with(d) { fi.top.toDp() }; val gap = with(d) { (fi.bottom - fi.top).toDp() }
+        if (top > 260.dp && top < totalHeight - 300.dp) return top to gap
+    }
+    if (fi.has && fi.vertical) return null
+    return totalHeight * 0.46f to 0.dp
+}
+
+/**
  * Flex Mode: the phone half-folded on a table. Top half = cover, title and the visualisation;
  * bottom half = time bar and big buttons, so nothing sits on the fold.
  */

@@ -169,20 +169,48 @@ fun BottomNav(act: MainActivity, th: JTheme) {
 /** Màn hình mở app: 5 kiểu + Ngẫu Nhiên, theo phong cách Pixel mới (icon động, nở ra thành app). */
 object SplashFx {
     val names = listOf("Icon Blooms Open" to "Icon Nở Ra", "Disc Spins In" to "Đĩa Quay Vào", "Music Wave Wake-Up" to "Sóng Nhạc Đánh Thức",
-        "Morphing Shape" to "Hình Khối Biến Hình", "Album Cover Colour" to "Theo Màu Ảnh Bìa", "Random" to "Ngẫu Nhiên", "Headphones Wake-Up" to "Tai Nghe Đánh Thức")
-    /** Order shown in Settings: the new default first. */
-    val order = listOf(6, 0, 1, 2, 3, 4, 5)
+        "Morphing Shape" to "Hình Khối Biến Hình", "Album Cover Colour" to "Theo Màu Ảnh Bìa", "Random" to "Ngẫu Nhiên", "Headphones Wake-Up" to "Tai Nghe Đánh Thức",
+        // 0.9.12
+        "Neon Sign Lights Up" to "Đèn Neon Bật Sáng", "Cassette Reels" to "Băng Cassette Kéo Băng", "VU Needles Jump" to "Kim VU Bật Lên",
+        "Stage Curtain" to "Màn Nhung Sân Khấu", "Laser Draws The Logo" to "Laser Quét Logo", "8-bit Pixels" to "Pixel 8-bit Ghép Hình",
+        "Falling Snow (Christmas)" to "Tuyết Rơi (Giáng Sinh)", "Fireworks (Tết)" to "Pháo Hoa (Tết)")
+    const val RANDOM = 5
+    /** Order shown in Settings: Random (the default from 0.9.12) first. */
+    val order = listOf(5, 6, 0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14)
+    /** What "Random" picks from: snow only in the Christmas season, fireworks only around Tết. */
+    fun randomStyle(): Int {
+        val s = try { Looks.season() } catch (_: Exception) { null }
+        val l = mutableListOf(0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12)
+        if (s == "xmas") l += 13; if (s == "tet") l += 14
+        return l.random()
+    }
     var slowK = 1   // emulator test only: play the opening slowly so screenshots can catch each step
-    val sounds = listOf("Off" to "Tắt", "Warm Chord" to "Hợp Âm Ấm", "Needle On Vinyl" to "Kim Đặt Đĩa Than", "Soft Drums" to "Nhịp Trống Nhẹ", "Christmas Bells" to "Chuông Giáng Sinh", "Lion Dance Drum" to "Trống Múa Lân")
+    val sounds = listOf("Off" to "Tắt", "Warm Chord" to "Hợp Âm Ấm", "Needle On Vinyl" to "Kim Đặt Đĩa Than", "Soft Drums" to "Nhịp Trống Nhẹ", "Christmas Bells" to "Chuông Giáng Sinh", "Lion Dance Drum" to "Trống Múa Lân",
+        // 0.9.12 (made in tools/make_splash_sounds.py)
+        "Cassette Play Key" to "Bấm Nút Play Cassette", "Tuning The Radio" to "Dò Đài Radio", "One Đàn Tranh Note" to "Đàn Tranh Một Nốt",
+        "Guitar Strum" to "Quẹt Hợp Âm Guitar", "Tube Amp Warming Up" to "Bật Ampli Đèn", "Random" to "Ngẫu Nhiên")
+    const val SOUND_RANDOM = 11
+    /** Order shown in Settings: Random first, Off last. */
+    val soundOrder = listOf(11, 1, 2, 3, 6, 7, 8, 9, 10, 4, 5, 0)
+    /** Christmas bells only in the Christmas season, the lion-dance drum only around Tết. */
+    fun randomSound(): Int {
+        val s = try { Looks.season() } catch (_: Exception) { null }
+        val l = mutableListOf(1, 2, 3, 6, 7, 8, 9, 10)
+        if (s == "xmas") l += 4; if (s == "tet") l += 5
+        return l.random()
+    }
     fun soundName(i: Int) = sounds.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
     private var player: android.media.MediaPlayer? = null
     /** The short opening sound: not in silent / vibrate mode and not over music that is already playing. */
-    fun playSound(ctx: android.content.Context, kind: Int = Prefs.splashSound.value, preview: Boolean = false) {
-        if (kind <= 0) return
+    fun playSound(ctx: android.content.Context, kindIn: Int = Prefs.splashSound.value, preview: Boolean = false) {
+        if (kindIn <= 0) return
+        val kind = if (kindIn == SOUND_RANDOM) randomSound() else kindIn
         try {
             val am = ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
             if (!preview && (am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL || Core.playing.value || am.isMusicActive)) return
-            val res = when (kind) { 2 -> com.tomstechsolutions.jukebox.R.raw.splash_vinyl; 3 -> com.tomstechsolutions.jukebox.R.raw.splash_drum; 4 -> com.tomstechsolutions.jukebox.R.raw.splash_bells; 5 -> com.tomstechsolutions.jukebox.R.raw.splash_lion; else -> com.tomstechsolutions.jukebox.R.raw.splash_warm }
+            val res = when (kind) { 2 -> com.tomstechsolutions.jukebox.R.raw.splash_vinyl; 3 -> com.tomstechsolutions.jukebox.R.raw.splash_drum; 4 -> com.tomstechsolutions.jukebox.R.raw.splash_bells; 5 -> com.tomstechsolutions.jukebox.R.raw.splash_lion
+                6 -> com.tomstechsolutions.jukebox.R.raw.splash_cassette; 7 -> com.tomstechsolutions.jukebox.R.raw.splash_tune; 8 -> com.tomstechsolutions.jukebox.R.raw.splash_dantranh
+                9 -> com.tomstechsolutions.jukebox.R.raw.splash_guitar; 10 -> com.tomstechsolutions.jukebox.R.raw.splash_amp; else -> com.tomstechsolutions.jukebox.R.raw.splash_warm }
             player?.release()
             val attrs = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                 .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
@@ -198,7 +226,7 @@ object SplashFx {
 
 @Composable
 fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
-    val style = remember { if (styleIn == 5) listOf(0, 1, 2, 3, 4, 6).random() else if (styleIn == 6) 6 else styleIn.coerceIn(0, 4) }
+    val style = remember { if (styleIn == SplashFx.RANDOM) SplashFx.randomStyle() else if (styleIn in 0..14) styleIn else 6 }
     val total = if (style == 6) (if (Prefs.splashFast.value) 1000 else 1500) else if (Prefs.splashFast.value) 950 else 1600
     val ctx = androidx.compose.ui.platform.LocalContext.current
     if (style == 6) { WakeSplash(total * SplashFx.slowK, onDone); return }
@@ -235,12 +263,77 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
                     val f = ((v * 1.6f + k * 0.17f) % 1f); val x = c.x + (k - 2.5f) * 26.dp.toPx(); val y = c.y + 40.dp.toPx() - f * 160.dp.toPx()
                     drawCircle(ORANGE.copy(alpha = 1 - f), 5.dp.toPx(), Offset(x, y)); drawLine(ORANGE.copy(alpha = 1 - f), Offset(x + 5.dp.toPx(), y), Offset(x + 5.dp.toPx(), y - 16.dp.toPx()), 2.dp.toPx())
                 }
+                7 -> {                                                  // neon sign: flickers, then a steady glow
+                    val a = flick(v)
+                    val w0 = 150.dp.toPx(); val h0 = 30.dp.toPx(); val ty = c.y + 92.dp.toPx()
+                    for (k in 3 downTo 0) drawRoundRect(NEON_PINK.copy(alpha = a * (0.10f + 0.22f * (3 - k) / 3f)), Offset(c.x - w0 - k * 6, ty - h0 - k * 6),
+                        androidx.compose.ui.geometry.Size((w0 + k * 6) * 2, (h0 + k * 6) * 2), androidx.compose.ui.geometry.CornerRadius(22.dp.toPx()), style = Stroke(3.dp.toPx() + k * 3))
+                    drawCircle(Brush.radialGradient(listOf(NEON_PINK.copy(alpha = 0.25f * a), Color.Transparent), c, 140.dp.toPx()), 140.dp.toPx(), c)
+                }
+                8 -> {                                                  // cassette: body and two turning reels
+                    val bw = 150.dp.toPx(); val bh = 92.dp.toPx(); val by = c.y + 30.dp.toPx()
+                    drawRoundRect(Color(0xFF26343E), Offset(c.x - bw, by - bh), androidx.compose.ui.geometry.Size(bw * 2, bh * 2), androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()))
+                    drawRoundRect(Color(0xFF3B4C58), Offset(c.x - bw * 0.7f, by - bh * 0.35f), androidx.compose.ui.geometry.Size(bw * 1.4f, bh * 0.7f), androidx.compose.ui.geometry.CornerRadius(30.dp.toPx()))
+                    for (side in listOf(-1f, 1f)) { val rc = Offset(c.x + side * bw * 0.46f, by); val r = 24.dp.toPx()
+                        drawCircle(Color(0xFF6B4A2E), r * (if (side < 0) 1.25f - v * 0.4f else 0.85f + v * 0.4f), rc)
+                        drawCircle(Color.White, r * 0.55f, rc)
+                        for (k in 0 until 6) { val an = v * 12f * side + k * PI.toFloat() / 3; drawLine(Color(0xFF26343E), rc, Offset(rc.x + cos(an) * r * 0.5f, rc.y + sin(an) * r * 0.5f), 3.dp.toPx()) } }
+                }
+                9 -> {                                                  // two VU meters, needles jump with the start
+                    val mw = 120.dp.toPx(); val mh = 70.dp.toPx(); val my = c.y + 150.dp.toPx()
+                    for ((n, side) in listOf(0 to -1f, 1 to 1f)) { val mc = Offset(c.x + side * (mw * 0.55f), my)
+                        drawRoundRect(Color(0xFFF3E7C6), Offset(mc.x - mw / 2, mc.y - mh), androidx.compose.ui.geometry.Size(mw, mh * 1.2f), androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()))
+                        drawArc(Color(0xFFB0472E), 200f, 140f, false, Offset(mc.x - mw * 0.4f, mc.y - mh * 0.8f), androidx.compose.ui.geometry.Size(mw * 0.8f, mh * 1.4f), style = Stroke(2.dp.toPx()))
+                        val swing = (sin(v * 22f + n * 1.7f) * 0.5f + 0.5f) * (1 - open) * min(1f, v * 4f)
+                        val an = (-140f + 100f * swing) * PI.toFloat() / 180f
+                        drawLine(Color(0xFF1A1A1A), mc, Offset(mc.x + cos(an) * mh * 0.9f, mc.y + sin(an) * mh * 0.9f), 2.dp.toPx()) }
+                }
+                10 -> {                                                 // red velvet curtain; opens instead of the bloom
+                    val half = size.width / 2
+                    val cover = if (open > 0f) half * (1 - open) * 0.62f else half * 0.62f
+                    for (side in listOf(0, 1)) { val x0 = if (side == 0) 0f else size.width - cover
+                        drawRect(Brush.horizontalGradient(listOf(Color(0xFF7A0E14), Color(0xFFB71C25), Color(0xFF7A0E14)), x0, x0 + cover.coerceAtLeast(1f), androidx.compose.ui.graphics.TileMode.Repeated),
+                            Offset(x0, 0f), androidx.compose.ui.geometry.Size(cover, size.height))
+                        for (k in 0 until 6) { val fx = x0 + cover * k / 6f; drawLine(Color(0x55000000), Offset(fx, 0f), Offset(fx, size.height), 2.dp.toPx()) } }
+                    drawRect(Color(0xFF8E1219), Offset.Zero, androidx.compose.ui.geometry.Size(size.width, 26.dp.toPx() * (1 - open)))
+                }
+                11 -> {                                                 // lasers from the corners draw a ring around the logo
+                    val r0 = 84.dp.toPx(); val sweep = min(1f, v / 0.42f) * 360f
+                    val an = (sweep - 90f) * PI.toFloat() / 180f; val tip = Offset(c.x + cos(an) * r0, c.y + sin(an) * r0)
+                    val la = (1 - open).coerceIn(0f, 1f)
+                    for ((cx, cy) in listOf(0f to 0f, size.width to 0f, 0f to size.height, size.width to size.height))
+                        drawLine(LASER.copy(alpha = 0.55f * la), Offset(cx, cy), tip, 2.dp.toPx())
+                    drawArc(LASER.copy(alpha = la), -90f, sweep, false, Offset(c.x - r0, c.y - r0), androidx.compose.ui.geometry.Size(r0 * 2, r0 * 2), style = Stroke(4.dp.toPx()))
+                    drawCircle(Color.White.copy(alpha = la), 5.dp.toPx(), tip)
+                }
+                12 -> {                                                 // 8-bit pixels fly in and build a frame around the logo
+                    val cell = 12.dp.toPx(); val n = 13; val f = min(1f, v / 0.42f)
+                    for (i in 0 until n) for (j in 0 until n) { if (i in 1 until n - 1 && j in 1 until n - 1) continue
+                        val tx = c.x + (i - n / 2f) * cell; val ty = c.y + (j - n / 2f) * cell
+                        val sx = hash(i, j) * size.width; val sy = hash(j, i + 7) * size.height
+                        val k = ((f - hash(i + 3, j) * 0.5f) / 0.5f).coerceIn(0f, 1f)
+                        drawRect((if ((i + j) % 2 == 0) ORANGE else SKY).copy(alpha = 1 - open), Offset(sx + (tx - sx) * k, sy + (ty - sy) * k), androidx.compose.ui.geometry.Size(cell * 0.9f, cell * 0.9f)) }
+                }
+                13 -> for (k in 0 until 70) {                           // snow
+                    val x = hash(k, 1) * size.width + sin(v * 6f + k) * 12.dp.toPx(); val y = ((hash(k, 2) + v * (0.5f + hash(k, 3))) % 1f) * size.height
+                    drawCircle(Color.White.copy(alpha = 0.6f + 0.4f * hash(k, 4)), (2f + hash(k, 5) * 3f).dp.toPx(), Offset(x, y))
+                }
+                14 -> for (b in 0 until 4) {                            // fireworks bursts
+                    val t0 = b * 0.14f; val f = ((v - t0) / 0.45f); if (f <= 0f || f >= 1f) continue
+                    val bc = Offset(size.width * (0.2f + 0.6f * hash(b, 9)), size.height * (0.18f + 0.3f * hash(b, 8)))
+                    val col = listOf(Color(0xFFFFD23F), Color(0xFFFF4D6D), Color(0xFF48B0C8), Color(0xFFFF8A1E))[b]
+                    for (k in 0 until 18) { val an = k / 18f * 2 * PI.toFloat(); val rr = f * 90.dp.toPx()
+                        drawCircle(col.copy(alpha = 1 - f), 3.dp.toPx(), Offset(bc.x + cos(an) * rr, bc.y + sin(an) * rr + f * f * 30.dp.toPx())) }
+                }
                 else -> drawCircle(Brush.radialGradient(listOf(ORANGE.copy(alpha = 0.35f), Color.Transparent), c, 150.dp.toPx() * pop), 150.dp.toPx() * pop, c)
             }
-            // the "bloom": a growing hole shows the app underneath
-            if (open > 0f && style != 1) drawCircle(Color.Black, maxR * open * open, c, blendMode = BlendMode.Clear)
+            // the "bloom": a growing hole shows the app underneath (the curtain opens its own way)
+            if (open > 0f && style == 10) { val half = size.width / 2; val cover = half * (1 - open) * 0.62f
+                drawRect(Color.Black, Offset(cover, 26.dp.toPx() * (1 - open)), androidx.compose.ui.geometry.Size((size.width - cover * 2).coerceAtLeast(0f), size.height), blendMode = BlendMode.Clear) }
+            else if (open > 0f && style != 1) drawCircle(Color.Black, maxR * open * open, c, blendMode = BlendMode.Clear)
         }
-        val iconAlpha = if (style == 1) 1f - open else (1f - open * 1.6f).coerceIn(0f, 1f)
+        val fl = if (style == 7) flick(v) else 1f
+        val iconAlpha = (if (style == 1) 1f - open else (1f - open * 1.6f).coerceIn(0f, 1f)) * fl
         val iconScale = if (style == 1) pop * (1f - open * 0.6f) else pop * (1f + open * 1.4f)
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
             Image(painterResource(R.drawable.app_logo), null, Modifier.size(120.dp).graphicsLayer {
@@ -252,7 +345,7 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
             Text(buildAnnotatedString {
                 withStyle(SpanStyle(color = SKY)) { append("TOM'S ") }
                 withStyle(SpanStyle(color = ORANGE)) { append("JUKEBOX") }
-            }, fontSize = 30.sp, fontWeight = FontWeight.Black, modifier = Modifier.graphicsLayer { alpha = (min(1f, v * 3f) - open * 2f).coerceIn(0f, 1f) })
+            }, fontSize = 30.sp, fontWeight = FontWeight.Black, modifier = Modifier.graphicsLayer { alpha = (min(1f, v * 3f) - open * 2f).coerceIn(0f, 1f) * fl })
             Text("Focus On One Thing And Do It Well", color = SPLASH_TEXT, fontSize = 13.sp, modifier = Modifier.graphicsLayer { alpha = (min(1f, v * 2.5f - 0.3f) - open * 2f).coerceIn(0f, 1f) })
         }
     }
@@ -294,3 +387,10 @@ private fun WakeSplash(total: Int, onDone: () -> Unit) {
         }
     }
 }
+
+private val NEON_PINK = Color(0xFFFF4FA3)
+private val LASER = Color(0xFF39FF88)
+/** Neon tube switching on: a few flickers in the first part, then steady. */
+private fun flick(v: Float): Float = if (v > 0.32f) 1f else when (((v * 50).toInt()) % 5) { 0 -> 0.15f; 2 -> 0.5f; else -> 1f }
+/** Repeatable 0..1 "random" number for positions. */
+private fun hash(i: Int, k: Int): Float { val x = kotlin.math.sin(i * 12.9898f + k * 78.233f) * 43758.547f; return x - kotlin.math.floor(x) }

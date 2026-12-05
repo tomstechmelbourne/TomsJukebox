@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -82,7 +83,7 @@ fun openOutputSwitcher(ctx: Context) {
 }
 
 @Composable
-fun NowPlayingScreen(act: MainActivity, th: JTheme, embedded: Boolean, onClose: () -> Unit, onDriving: () -> Unit) {
+fun NowPlayingScreen(act: MainActivity, th: JTheme, embedded: Boolean, onClose: () -> Unit, onDriving: () -> Unit, landscapeLayout: Boolean = false) {
     val ctx = LocalContext.current
     val pal = Core.palette.value
     var view by remember { mutableIntStateOf(0) }  // 0 cover, 1 lyrics, 2 queue
@@ -91,9 +92,14 @@ fun NowPlayingScreen(act: MainActivity, th: JTheme, embedded: Boolean, onClose: 
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
     val short = maxHeight < 560.dp
     val tiny = maxHeight < 430.dp
+    // 0.9.12: a wide, low area (top half of an upright unfolded Fold): cover on the left, the rest on the right
+    val side = landscapeLayout && maxWidth > maxHeight * 1.25f
+    val coverW = minOf(maxHeight, maxWidth * 0.45f)
     Box(Modifier.fillMaxSize().background(if (embedded) Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)) else bg)
         .then(if (embedded) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing)).clickable(enabled = false) {}) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+        Row(Modifier.fillMaxSize()) {
+        if (side) Box(Modifier.width(coverW).fillMaxHeight()) { CoverArea() }
+        Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!embedded) IconBtn(Gl.down, Color.White) { onClose() } else Spacer(Modifier.width(44.dp))
                 Text(t("Now Playing", "Đang Phát"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
@@ -110,7 +116,7 @@ fun NowPlayingScreen(act: MainActivity, th: JTheme, embedded: Boolean, onClose: 
                     }
                 }
             }
-            if (tiny && view == 0) Spacer(Modifier.weight(1f))
+            if ((tiny || side) && view == 0) Spacer(Modifier.weight(1f))
             else Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 when (view) {
                     1 -> LyricsView(Modifier.fillMaxSize())
@@ -145,6 +151,7 @@ fun NowPlayingScreen(act: MainActivity, th: JTheme, embedded: Boolean, onClose: 
                 IconBtn(Gl.cast, Color.White, 22.dp) { openOutputSwitcher(ctx) }
             }
         }
+        }
     }
     }
 }
@@ -170,10 +177,14 @@ fun CoverArea() {
                 if (Core.uri.value.isNotBlank()) { if (Prefs.toggleFav(Core.uri.value)) heart = System.currentTimeMillis() }
             })
         }, contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxSize(0.9f).aspectRatio(1f, matchHeightConstraintsFirst = true).offset { IntOffset(off.roundToInt(), 0) }
+        // 0.9.12: square from the SMALLER side, so it never spills into the next column (Fold opened, held upright)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val side = minOf(maxWidth, maxHeight) * 0.9f
+        Box(Modifier.size(side).offset { IntOffset(off.roundToInt(), 0) }
             .clip(RoundedCornerShape(26.dp)).background(Color(0xFF1C2A33)), contentAlignment = Alignment.Center) {
-            if (art != null) Image(art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else G(Gl.note, Color(0x66FFFFFF), 96.dp)
+            if (art != null && Core.title.value.isNotBlank()) Image(art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else G(Gl.note, Color(0x66FFFFFF), minOf(96.dp, side * 0.4f))
+        }
         }
         val since = System.currentTimeMillis() - heart
         if (since < 900) G(Gl.starFull, ORANGE.copy(alpha = 1f - since / 900f), (90 * (1f + since / 900f * 0.6f)).dp)

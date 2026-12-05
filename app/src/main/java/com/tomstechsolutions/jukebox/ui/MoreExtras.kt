@@ -76,7 +76,7 @@ fun MoreExtras(act: MainActivity, th: JTheme) {
         Text(t("Opening Sound", "Âm Thanh Mở App"), color = th.text, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
         Text(t("About one second, in time with the bars. Silent when the phone is on silent or vibrate, or when music is already playing.",
             "Khoảng 1 giây, khớp với lúc sóng âm nhảy. Tự im khi máy để im lặng / rung, hoặc khi đang có nhạc phát."), color = th.muted, fontSize = 12.sp)
-        FlowRow { SplashFx.sounds.indices.forEach { i -> Chip(SplashFx.soundName(i), Prefs.splashSound.value == i, th) { Prefs.splashSound.value = i; SplashFx.playSound(ctxS, i, preview = true) } } }
+        FlowRow { SplashFx.soundOrder.forEach { i -> Chip(SplashFx.soundName(i), Prefs.splashSound.value == i, th) { Prefs.splashSound.value = i; SplashFx.playSound(ctxS, i, preview = true) } } }
         if (Prefs.splashSound.value > 0) SliderRow(t("Sound Volume", "Âm Lượng"), th, Prefs.splashVol.value, 0.1f..1f, label = "${(Prefs.splashVol.value * 100).toInt()}%") { Prefs.splashVol.value = it }
         Row {
             Btn(t("Preview", "Xem Thử"), th, primary = true) { act.previewSplash.intValue = Prefs.splashStyle.value }
@@ -98,62 +98,6 @@ fun MoreExtras(act: MainActivity, th: JTheme) {
         FlowRow { listOf("small" to t("Compact", "Gọn"), "medium" to t("Medium", "Vừa"), "large" to t("Large", "To")).forEach { (k, n) -> Chip(n, Prefs.lockSize.value == k, th) { Prefs.lockSize.value = k } } }
         SliderRow(t("Transparency", "Độ Trong Suốt"), th, 1f - Prefs.lockAlpha.value, 0f..0.8f, label = "${((1f - Prefs.lockAlpha.value) * 100).toInt()}%") { Prefs.lockAlpha.value = 1f - it }
         Text(t("Double-tap an empty spot on the lock screen to put the pill back at the bottom.", "Nhấp 2 lần vào chỗ trống trên màn hình khoá để đưa viên thuốc về dưới cùng."), color = th.muted, fontSize = 12.sp)
-    }
-
-    SectionTitle(t("Fonts", "Font Chữ"), th)
-    Card(th) {
-        val ctx = androidx.compose.ui.platform.LocalContext.current
-        var tick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) { val k = AppFonts.import(ctx, uri); if (k != null) { Prefs.fontTitle.value = k; tick++ }
-                else com.tomstechsolutions.jukebox.data.Messages.add(t("That file isn't a font (.ttf / .otf).", "File này không phải font (.ttf / .otf).")) }
-        }
-        val fonts = androidx.compose.runtime.remember(tick) { AppFonts.all(ctx) }
-        for ((which, label, pref) in listOf(Triple(0, t("Titles & song names", "Font tiêu đề & tên bài"), Prefs.fontTitle), Triple(1, t("Normal text", "Font chữ thường"), Prefs.fontBody))) {
-            Text(label + ": " + AppFonts.name(pref.value), color = th.text, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            androidx.compose.foundation.lazy.LazyRow(Modifier.padding(vertical = 4.dp)) {
-                items(fonts.size) { i -> val f = fonts[i]; val on = pref.value == f.key
-                    androidx.compose.foundation.layout.Column(Modifier.padding(end = 6.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                        .background(if (on) th.accent.copy(alpha = 0.25f) else th.card)
-                        .androidx_combined({ pref.value = f.key }, { if (f.key.startsWith("file:")) { AppFonts.remove(ctx, f.key); tick++ } }).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(if (which == 0) "Thạch Trắng" else "Chè đậu xanh", color = if (on) th.accent else th.text, fontSize = 20.sp, fontFamily = AppFonts.family(f.key), maxLines = 1)
-                        Text(t(f.en, f.vi), color = th.muted, fontSize = 10.sp, maxLines = 1)
-                    }
-                }
-            }
-        }
-        Text(t("Preview:", "Xem trước:"), color = th.muted, fontSize = 12.sp)
-        Text("Tom's Jukebox – Hiền Khánh 718", color = th.text, fontSize = 24.sp, fontFamily = AppFonts.title())
-        Text("Thạch trắng, chè đậu xanh thơm ngon tinh khiết", color = th.text, fontSize = 15.sp, fontFamily = AppFonts.body())
-        Row { Btn(t("+ Add Font From Phone", "+ Thêm Font Từ Điện Thoại"), th, primary = true) { pick.launch(arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream", "*/*")) } }
-        Text(t("\"Saigon 1985\" sign-painting fonts by Thái Hiệu (Fontzin). Long-press a font you added to remove it.",
-            "Bộ font biển hiệu Sài Gòn xưa \"Saigon 1985\" do Thái Hiệu (Fontzin) thiết kế. Nhấn giữ font tự thêm để xoá."), color = th.muted, fontSize = 11.sp)
-    }
-
-    SectionTitle(t("Record Button", "Nút Thâu Âm"), th)
-    Card(th) {
-        Text(t("Design (tap to choose):", "Kiểu nút (nhấn để chọn):"), color = th.text, fontSize = 14.sp)
-        FlowRow {
-            RecArt.names.indices.forEach { i ->
-                val on = Prefs.recStyle.value == i
-                androidx.compose.foundation.layout.Column(Modifier.padding(3.dp).width(78.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                    .background(if (on) th.accent.copy(alpha = 0.25f) else th.card).clickable { Prefs.recStyle.value = i }.padding(6.dp),
-                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                    Row {
-                        for (stop in listOf(false, true)) androidx.compose.foundation.Canvas(Modifier.size(30.dp)) {
-                            drawIntoCanvas { cv -> if (i == 0) ButtonArt.draw(cv.nativeCanvas, if (stop) ButtonArt.REC_STOP else ButtonArt.REC, Prefs.btnStyle.value, size.width, android.graphics.Color.WHITE)
-                                else RecArt.draw(cv.nativeCanvas, stop, i, size.width, RecArt.colour()) }
-                        }
-                    }
-                    Text(RecArt.name(i), color = if (on) th.accent else th.text, fontSize = 10.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 12.sp)
-                }
-            }
-        }
-        Text(t("Colour:", "Màu nút thâu:"), color = th.text, fontSize = 14.sp)
-        FlowRow { RecArt.colours.forEach { (k, en, vi) -> Chip(t(en, vi), Prefs.recColour.value == k, th) { Prefs.recColour.value = k } } }
-        if (Prefs.recColour.value == "custom") HuePicker(Prefs.recCustom.value, th) { Prefs.recCustom.value = it }
-        SwitchRow(t("Blink While Recording", "Nhấp Nháy Khi Đang Thâu"), th, Prefs.recBlink.value) { Prefs.recBlink.value = it }
-        Text(t("Left = ready to record, right = recording (tap to stop).", "Hình trái = sẵn sàng thâu, hình phải = đang thâu (bấm để dừng)."), color = th.muted, fontSize = 12.sp)
     }
 
     SectionTitle("Podcast", th)

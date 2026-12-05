@@ -43,7 +43,7 @@ fun Color.darken(k: Float) = Color(red * k, green * k, blue * k, alpha)
 
 object SkinList {
     val keys = listOf("pill", "xp", "metal", "wood", "glass", "slim", "ipod", "liquid", "grain", "marble", "clear", "lacquer",
-        "ceramic", "carbon", "leather", "alu", "gold", "neon", "cassette", "tinted") + SkinArt2.KEYS + SkinArt3.KEYS
+        "ceramic", "carbon", "leather", "alu", "gold", "neon", "cassette", "tinted").plus(SkinArt2.KEYS).plus(SkinArt3.KEYS).filter { it !in Looks.REMOVED_SKINS }
     val woodTypes = listOf("Walnut" to "Óc Chó", "Oak" to "Sồi", "Mahogany" to "Gụ")
     val marbleTypes = listOf("White" to "Trắng Vân Xám", "Black Gold" to "Đen Vân Vàng", "Jade" to "Xanh Ngọc")
     fun name(k: String) = when (k) {

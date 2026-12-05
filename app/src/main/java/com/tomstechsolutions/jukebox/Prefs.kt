@@ -62,8 +62,8 @@ object Prefs {
     val navFx = p("nav_fx", "glow")               // hiệu ứng thanh điều hướng, nhiều kiểu cách nhau dấu phẩy
     val navHaptic = p("nav_haptic", true)
     val fxSpeed = p("fx_speed", 1.0f)
-    val splashStyle = p("splash_style2", 6)       // 0 Icon Nở Ra .. 4 Theo Màu Ảnh Bìa, 5 Ngẫu Nhiên, 6 Tai Nghe Đánh Thức (mặc định từ 0.9.8)
-    val splashSound = p("splash_sound", 1)        // 0 tắt, 1 Hợp Âm Ấm, 2 Kim Đặt Đĩa Than, 3 Nhịp Trống Nhẹ
+    val splashStyle = p("splash_style2", 5)   // 0.9.12: Ngẫu Nhiên by default;       // 0 Icon Nở Ra .. 4 Theo Màu Ảnh Bìa, 5 Ngẫu Nhiên, 6 Tai Nghe Đánh Thức (mặc định từ 0.9.8)
+    val splashSound = p("splash_sound", 11)       // 0 tắt … 10, 11 = Ngẫu Nhiên (default from 0.9.12)
     val splashVol = p("splash_vol", 0.7f)
     val splashOn = p("splash_on", true)
     val splashFast = p("splash_fast", false)
@@ -109,7 +109,7 @@ object Prefs {
     val skinAuto = p("skin_auto", false)
     // 0.9.10: one "Giao Diện" (look) for everything + Giáng Sinh / Tết by the calendar
     val look = p("look", "")
-    val lookSeasonAuto = p("look_season_auto", true)
+    val lookSeasonAuto = p("look_season_auto", false)   // 0.9.12: off by default (Tom wants Tom's Tech look)
     val lookXmas = p("look_xmas", "lk:x_holynight")
     val lookTet = p("look_tet", "lk:t_mai")
     val lookBeforeSeason = p("look_before_season", "")
@@ -147,6 +147,8 @@ object Prefs {
     val goatStyle = p("goat_style", "side")                 // side / cute / gold / paper
     val lockBg = p("lock_bg", "art")                        // art / face / nativity
     val lockHideText = p("lock_hide_text", false)
+    val lockClassic = p("lock_classic", false)
+    val migrated0912 = p("migrated_0912", false)               // 0.9.12: thẻ nhạc kiểu cũ (tự bật nếu thẻ mới lỗi)
     val lockLyrics = p("lock_lyrics", true)                 // lyric line on the lock screen card
     val otherEdge = p("other_edge", false)                  // 0.9.11: edge lighting for other music apps
     val otherEdgeOff = p("other_edge_off", "")              // packages left out, one per line
