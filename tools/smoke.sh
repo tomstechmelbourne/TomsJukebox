@@ -71,10 +71,10 @@ for e in 78 81 86 90 92 95; do adb shell am start -n $M --ei try_edge $e --es op
 adb shell am start -n $M --es apply_look lk:x_nativity --es open_tab 0; sleep 3; adb exec-out screencap -p > shots/api${API}_look_x_nativity.png
 for F in b:0 b:3 b2:1 b2:5 b2:11 b2:13 b3:1 b3:9 d:2 d:3; do adb shell am start -n $M --es standby_face $F --ez force_standby true; sleep 5; adb exec-out screencap -p > shots/api${API}_face_${F/:/_}.png; done
 adb shell am start -n $M --ez force_standby false --es standby_face classic; sleep 2
-adb shell am start -n $M --es radio_filter VNHOURS; sleep 3; adb exec-out screencap -p > shots/api${API}_vnhours.png
-adb shell am start -n $M --es play_station "Cherry Radio (Melbourne)"; sleep 15; adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > shots/api${API}_notif_radio.png
+adb shell am start -n $M --es radio_filter VNHOURS; sleep 3; adb exec-out screencap -p > shots/api${API}_vnhours.png; adb shell input swipe 500 900 500 300 300; sleep 1.5; adb exec-out screencap -p > shots/api${API}_vnhours_2.png
+adb shell "am start -n $M --es play_station 'Cherry Radio (Melbourne)'"; sleep 15; adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > shots/api${API}_notif_radio.png
 adb shell cmd statusbar collapse; sleep 1
-adb shell am start -n $M --es play_station "VOV Giao Thông TP.HCM"; sleep 15; adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > shots/api${API}_notif_radio2.png
+adb shell "am start -n $M --es play_station 'SBS Radio 1'"; sleep 15; adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > shots/api${API}_notif_radio2.png
 adb shell cmd statusbar collapse; adb shell input keyevent 85; sleep 1
 adb shell am start -n $M --es apply_look lk:default --es open_tab 0; sleep 2
 if [ "$API" = "fold" ]; then
