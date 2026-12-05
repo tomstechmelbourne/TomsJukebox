@@ -97,10 +97,12 @@ adb shell am start -n $M --es open_tab 4; sleep 3; for k in 1 2 3 4 5 6 7 8; do 
 # the real playback test (3 minutes each for song, radio, podcast; screen off/on)
 bash tools/playtest.sh $API
 # Galaxy Z Fold8 sizes: inner screen upright (3:4), inner screen sideways (4:3), cover screen (10:16)
-adb shell "am start -n $M --es test_play_url 'file:///sdcard/Music/tj_test.wav' --es test_kind track --es open_tab 0"; sleep 4
-for sz in 1848x2448 2448x1848 1248x1972; do
-  adb shell wm size $sz; adb shell wm density 420; sleep 5
-  [ $sz = 1248x1972 ] && adb shell am start -n $M --ez force_cover true --es open_tab 0 || adb shell am start -n $M --ez force_cover false --es open_tab 0
+adb shell "am start -n $M --es test_play_url 'http://127.0.0.1:8765/test.wav' --es test_kind track --es open_tab 0"; sleep 4
+# same shapes as the Fold8 screens, sized so every emulator can show them (inner 3:4 upright 704×939 dp, inner 4:3, cover 10:16 ≈ 412 dp wide)
+for sz in 1386x1848 1848x1386 1152x1820; do
+  case $sz in 1152x1820) adb shell wm density 448 ;; *) adb shell wm density 315 ;; esac
+  adb shell wm size $sz; sleep 5
+  [ $sz = 1152x1820 ] && adb shell am start -n $M --ez force_cover true --es open_tab 0 || adb shell am start -n $M --ez force_cover false --es open_tab 0
   sleep 4; adb exec-out screencap -p > shots/api${API}_fold8_${sz}_library.png
   adb shell am start -n $M --es open_tab 1; sleep 3; adb exec-out screencap -p > shots/api${API}_fold8_${sz}_radio.png
   adb shell am start -n $M --es open_tab 4; sleep 3; adb exec-out screencap -p > shots/api${API}_fold8_${sz}_more.png
@@ -108,6 +110,7 @@ for sz in 1848x2448 2448x1848 1248x1972; do
 done
 adb shell wm size reset; adb shell wm density reset; adb shell am start -n $M --ez force_cover false; sleep 3
 adb shell input keyevent 85; sleep 1
+pkill -f 'http.server 8765' || true
 # phones with two screens print a warning line before the picture: cut it off
 python3 -c "
 import glob

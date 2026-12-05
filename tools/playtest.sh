@@ -5,7 +5,7 @@
 #   - our music notification is showing,
 #   - the app is still alive.
 # Then: screen off/on while playing (must keep playing), pause + screen off/on (must stay paused).
-# The test sound is made here and served from this computer (the emulator reaches it as 10.0.2.2), so no internet is needed.
+# The test sound is made here and served from this computer (the emulator reaches it through adb reverse), so no internet is needed.
 API=$1
 M=com.tomstechsolutions.jukebox/.ui.MainActivity
 PKG=com.tomstechsolutions.jukebox
@@ -26,8 +26,10 @@ with wave.open('/tmp/tjsrv/test.wav', 'wb') as w:
         frames += struct.pack('<h', int(9000 * math.sin(2 * math.pi * f * t)))
     w.writeframes(bytes(frames))
 EOF
-(cd /tmp/tjsrv && python3 -m http.server 8765 >/dev/null 2>&1 &)
+(cd /tmp/tjsrv && exec python3 -m http.server 8765 >/dev/null 2>&1 < /dev/null) &
+SRV=$!
 sleep 2
+adb reverse tcp:8765 tcp:8765   # the phone reaches this computer as 127.0.0.1:8765 (works on every Android version)
 adb push /tmp/tjsrv/test.wav /sdcard/Music/tj_test.wav >/dev/null 2>&1
 
 state() {   # PLAYING / PAUSED / ... from the media session of our package
@@ -59,12 +61,12 @@ run() {   # kind url
   if [ $bad = 0 ]; then say "  PASS $kind: played 3 minutes, notification showing the whole time"; else say "  FAIL $kind"; ok=0; fi
 }
 
-run track "file:///sdcard/Music/tj_test.wav"
-run radio "http://10.0.2.2:8765/test.wav"
-run podcast "http://10.0.2.2:8765/test.wav"
+run track "http://127.0.0.1:8765/test.wav"
+run radio "http://127.0.0.1:8765/test.wav"
+run podcast "http://127.0.0.1:8765/test.wav"
 
 say "=== screen off / on while playing"
-adb shell "am start -n $M --es test_play_url 'file:///sdcard/Music/tj_test.wav' --es test_kind track" >/dev/null; sleep 6
+adb shell "am start -n $M --es test_play_url 'http://127.0.0.1:8765/test.wav' --es test_kind track" >/dev/null; sleep 6
 adb shell input keyevent KEYCODE_SLEEP; sleep 25
 s1=$(state); adb shell input keyevent KEYCODE_WAKEUP; sleep 4; s2=$(state)
 say "  screen off 25 s: [$s1]  after screen on: [$s2]"
@@ -81,3 +83,4 @@ case "$p1 $p2" in *PAUSED*PAUSED*|"state=2 state=2") say "  PASS stays paused (n
 say "=== play log (Nhật Ký Phát Nhạc) lines"
 adb logcat -d -s TJPlayLog:I | tail -40 | tee -a $OUT >/dev/null
 [ $ok = 1 ] && say "PLAYTEST PASS" || say "PLAYTEST FAIL"
+# keep the test server for the Fold8 shots; smoke.sh stops it

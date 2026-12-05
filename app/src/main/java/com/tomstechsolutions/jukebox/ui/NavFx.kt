@@ -234,9 +234,9 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
     val hpf = LocalHapticFeedback.current
     LaunchedEffect(Unit) {
         SplashFx.playSound(ctx)
-        p.animateTo(0.42f, tween((total * 0.42f).toInt()))
+        p.animateTo(0.42f, tween((total * 0.42f * SplashFx.slowK).toInt()))
         if (Prefs.splashHaptic.value && Prefs.haptics.value) hpf.performHapticFeedback(HapticFeedbackType.LongPress)
-        p.animateTo(1f, tween((total * 0.58f).toInt(), easing = LinearEasing))
+        p.animateTo(1f, tween((total * 0.58f * SplashFx.slowK).toInt(), easing = LinearEasing))
         onDone()
     }
     val v = p.value
@@ -265,7 +265,7 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
                 }
                 7 -> {                                                  // neon sign: flickers, then a steady glow
                     val a = flick(v)
-                    val w0 = 150.dp.toPx(); val h0 = 30.dp.toPx(); val ty = c.y + 92.dp.toPx()
+                    val w0 = 140.dp.toPx(); val h0 = 34.dp.toPx(); val ty = c.y + 84.dp.toPx()
                     for (k in 3 downTo 0) drawRoundRect(NEON_PINK.copy(alpha = a * (0.10f + 0.22f * (3 - k) / 3f)), Offset(c.x - w0 - k * 6, ty - h0 - k * 6),
                         androidx.compose.ui.geometry.Size((w0 + k * 6) * 2, (h0 + k * 6) * 2), androidx.compose.ui.geometry.CornerRadius(22.dp.toPx()), style = Stroke(3.dp.toPx() + k * 3))
                     drawCircle(Brush.radialGradient(listOf(NEON_PINK.copy(alpha = 0.25f * a), Color.Transparent), c, 140.dp.toPx()), 140.dp.toPx(), c)
