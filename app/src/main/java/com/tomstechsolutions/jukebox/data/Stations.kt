@@ -123,14 +123,9 @@ object Stations {
         Station("M Radio Vietnam", "M Radio Vietnam", "OS", "OS", "pop"),
         // 0.9.8 – Tiếng Việt Ở Úc. 5/12/2026: 2 link của Cherry Radio giờ cùng chạy về 1 luồng, nên gộp lại 1 đài
         Station("Cherry Radio (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tin-tuc.mp3", 128, "MP3"),
-        // 0.9.8 – VOH và đài miền Nam (VOH: link của trang voh.com.vn)
-        Station("VOH FM 99.9", "VOH FM 99.9", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk05OS45LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.zVLoKcCW3tFLySpEQHcYh11PHIxk2ZE1pj5P-GFIm1I-/htvc/VOH-FM99.9.adm.tms/playlist.m3u8", 0, "AAC"),
-        Station("VOH FM 95.6", "VOH FM 95.6", "VN", "VOH", "pop", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk05NS42LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.isr2nlUkXOPGSxT-KT8FcZQFCcXn58RZrCyqoB3zDGg-/htvc/VOH-FM95.6.adm.tms/playlist.m3u8", 0, "AAC"),
-        Station("VOH FM 87.7 – Giao Thông", "VOH FM 87.7", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk04Ny43LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.uqGbd46T32wvTu5qrL2cOng9Vsf7ZHbSTE10PHpP2bE-/htvc/VOH-FM87.7.adm.tms/playlist.m3u8", 0, "AAC"),
-        Station("VOH AM 610", "VOH AM 610", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtQU02MTAuYWRtLnRtcy8iLCJleHAiOjE5MjQ5MjUyMjh9.dAa1es3LlAVnvQ-oLGNBqfEI0yz7fPrjEML_rJAklMQ-/htvc/VOH-AM610.adm.tms/playlist.m3u8", 0, "AAC"),
+        // 0.9.8 – đài miền Nam. 5/12/2026: bỏ VOH (4 đài) và Đài Vĩnh Long – chỉ nghe được trong Việt Nam
         Station("VOV Mê Kông", "VOV Mekong", "VN", "VOV", "talk", "https://play.vovgiaothong.vn/live/mekong/playlist.m3u8", 0, "AAC"),
         Station("Đài Cần Thơ", "Can Tho", "VN", "PROV", "talk", "https://live.canthotv.vn/live/radiocs2/playlist.m3u8", 0, "AAC"),
-        Station("Đài Vĩnh Long", "Vinh Long", "VN", "PROV", "talk", "https://radiovietnamonline.com/api/v3/radios/phatthanh/radio-vinhlong.m3u8", 0, "AAC"),
         // 0.9.8 – Kênh Nhạc
         Station("Nostalgie (Nhạc Pháp Xưa)", "Radio Nostalgie France", "WW", "MUSIC", "classic", "https://streaming.nrjaudio.fm/oug7girb92oc?origine=tingfm", 128, "MP3"),
         Station("ICI 100% Chansons Françaises", "ICI 100% Chansons", "WW", "MUSIC", "classic", "https://icecast.radiofrance.fr/fbchansonfrancaise-hifi.aac", 192, "AAC"),
