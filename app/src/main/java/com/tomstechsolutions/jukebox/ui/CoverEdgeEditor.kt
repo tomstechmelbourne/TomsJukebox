@@ -99,7 +99,7 @@ fun CoverEdgeEditor(th: JTheme, onClose: () -> Unit) {
             SwitchRow(t("Edge Lighting On The Cover Screen", "Bật Viền Sáng Màn Hình Ngoài"), th, Prefs.coverEdgeOn.value) { Prefs.coverEdgeOn.value = it }
             SectionTitle(t("Effect", "Hiệu Ứng"), th)
             FlowRow {
-                val list = if (showAll) EdgeEffects.names.indices.toList() else (CoverFx.FIRST until CoverFx.FIRST + CoverFx.names.size).toList()
+                val list = if (showAll) EdgeEffects.names.indices.toList() else (CoverFx.FIRST until CoverFx.FIRST + CoverFx.names.size).toList() + (EdgeFx6.FIRST..EdgeFx6.LAST).toList()
                 list.forEach { i -> Chip(EdgeEffects.name(i), e == i, th) { before(); Prefs.coverEdgeEffect.value = i } }
                 Chip(if (showAll) t("Only Cover Effects", "Chỉ Kiểu Màn Hình Ngoài") else t("All Effects…", "Tất Cả Kiểu…"), false, th) { showAll = !showAll }
             }

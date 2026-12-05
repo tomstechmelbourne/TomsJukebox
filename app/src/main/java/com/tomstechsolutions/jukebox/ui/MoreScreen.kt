@@ -72,6 +72,7 @@ fun HuePicker(current: Int, th: JTheme, onPick: (Int) -> Unit) {
 @Composable
 fun MoreScreen(act: MainActivity, th: JTheme) {
     val ctx = LocalContext.current
+    var facePick by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
     var mailFail by remember { mutableStateOf(false) }
     var showMsgs by remember { mutableStateOf(false) }
@@ -159,6 +160,8 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
                 t("Lying sideways or half-folded on the table while charging: big clock, cover, title and big buttons.", "Đặt nằm ngang hoặc gập dựng trên bàn khi đang sạc: đồng hồ to, ảnh bìa, tên bài và nút to.")) { Prefs.standbyOn.value = it }
             SwitchRow(t("Dim Red At Night", "Ban Đêm Tối Màu Đỏ"), th, Prefs.standbyNight.value, t("10 pm – 6 am, easy on the eyes.", "22 giờ – 6 giờ sáng, đỡ chói mắt.")) { Prefs.standbyNight.value = it }
             Text(t("Also in Android Settings › Display › Screen Saver › Tom's Jukebox.", "Cũng có trong Cài Đặt Android › Màn Hình › Trình Bảo Vệ Màn Hình › Tom's Jukebox."), color = th.muted, fontSize = 12.sp)
+            Row { Btn(t("Clock Face", "Mặt Đồng Hồ") + ": " + AodFaces.name(AodFaces.current()) + "…", th, primary = true) { facePick = true } }
+            if (facePick) AodFacePicker(th) { facePick = false }
             Row { Btn(t("Try It", "Xem Thử"), th) { act.forceStandby.value = true; Charging.dismissed.value = false } }
         }
 
@@ -173,7 +176,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         // ---------- edge lighting ----------
         SectionTitle(t("Edge Lighting", "Ánh Sáng Chạy Viền"), th)
         Card(th) {
-            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("66 effects – choose with \"Look › Extra Tweaks › Edge Lighting\".", "66 kiểu – chọn ở mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\".")) { Prefs.edgeOn.value = it }
+            SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("${EdgeEffects.names.size} effects – choose with \"Look › Extra Tweaks › Edge Lighting\".", "${EdgeEffects.names.size} kiểu – chọn ở mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\".")) { Prefs.edgeOn.value = it }
             Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(14.dp))) { EdgePreview(Motifs.edgeStyle().first, Modifier.fillMaxSize()) }
             Text(t("Change the effect with \"Look › Extra Tweaks › Edge Lighting\".", "Đổi kiểu bằng mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\"."), color = th.muted, fontSize = 12.sp)
             SliderRow(t("Speed", "Tốc Độ") + "  ( [ ] )", th, Prefs.edgeSpeed.value.toFloat(), 0f..4f, 3, EdgeEffects.speedName(Prefs.edgeSpeed.value)) { Prefs.edgeSpeed.value = it.toInt() }
@@ -214,6 +217,37 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         Extras097(act, th)
 
         // ---------- sleep, driving ----------
+        // ---------- 0.9.11: edge for other music apps ----------
+        SectionTitle(t("Edge Lighting For Other Music Apps", "Viền Theo Nhạc App Khác"), th)
+        Card(th) {
+            val om = com.tomstechsolutions.jukebox.system.OtherMusic
+            SwitchRow(t("Light The Edge When Another App Plays", "Bật Viền Khi App Khác Phát Nhạc"), th, Prefs.otherEdge.value,
+                t("Spotify, YouTube Music, Samsung Music… The edge runs over that app while it plays and turns off when the music stops.",
+                    "Spotify, YouTube Music, Samsung Music… Viền chạy trên app đó khi đang phát nhạc, nhạc dừng thì tự tắt.")) { Prefs.otherEdge.value = it; om.refresh() }
+            if (Prefs.otherEdge.value) {
+                val access = om.hasAccess(ctx)
+                Text((if (access) "✓ " else "✗ ") + t("Notification access – to know which app plays what.", "Truy cập thông báo – để biết app nào đang phát bài gì."), color = if (access) th.text else th.accent, fontSize = 13.sp)
+                if (!access) Btn(t("Open Notification Access", "Mở Quyền Truy Cập Thông Báo"), th) { om.askAccess(ctx) }
+                val mic = androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                Text((if (mic) "✓ " else "✗ ") + t("Microphone – Android asks for it to measure the sound going to the speaker. Nothing is recorded, saved or sent. Without it the edge follows a made-up beat.",
+                    "Micro – Android bắt xin quyền này mới đo được sóng nhạc đang phát ra loa. App không thâu âm, không lưu, không gửi đi đâu. Không cho thì viền chạy nhịp giả."), color = if (mic) th.text else th.muted, fontSize = 13.sp)
+                if (!mic) Btn(t("Allow Microphone", "Cho Phép Micro"), th) { act.ask(android.Manifest.permission.RECORD_AUDIO) }
+                val draw = com.tomstechsolutions.jukebox.system.OtherEdgeOverlay.canDraw(ctx)
+                Text((if (draw) "✓ " else "✗ ") + t("Display over other apps – to draw the edge on top.", "Hiển thị trên ứng dụng khác – để vẽ viền lên trên."), color = if (draw) th.text else th.accent, fontSize = 13.sp)
+                if (!draw) Btn(t("Open Permission", "Mở Quyền"), th) { com.tomstechsolutions.jukebox.system.OtherEdgeOverlay.askDraw(ctx) }
+                val apps = om.seenApps.value
+                if (apps.isNotEmpty()) {
+                    Text(t("Apps (tap to leave one out)", "Các app (bấm để bỏ ra / bật lại)"), color = th.text, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        apps.forEach { pkg -> val off = pkg in Prefs.otherEdgeOff.value.split('\n')
+                            Chip(om.appName(ctx, pkg), !off, th) { val l = Prefs.otherEdgeOff.value.split('\n').filter { it.isNotBlank() }
+                                Prefs.otherEdgeOff.value = (if (off) l - pkg else l + pkg).joinToString("\n"); om.refresh() } }
+                    }
+                }
+                if (om.playing.value) Text("♪ " + om.appName(ctx, om.app.value) + (if (om.title.value.isNotBlank()) " · " + om.title.value else ""), color = th.accent, fontSize = 13.sp)
+            }
+        }
+
         SectionTitle(t("Sleep Timer And Driving", "Hẹn Giờ Và Lái Xe"), th)
         Row { Btn(t("Sleep Timer…", "Hẹn Giờ Tắt Nhạc…"), th, Gl.timer, primary = true) { act.showSleep.value = true } }
 
@@ -240,6 +274,17 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
                     try { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName))) } catch (_: Exception) { }
                 }
             }
+            if (Prefs.customLock.value) {
+                Text(t("Background", "Nền Màn Hình Khoá"), color = th.text, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                Row(Modifier.horizontalScroll(rememberScrollState())) {
+                    listOf("art" to t("Blurred Cover", "Ảnh Bìa Mờ"), "face" to t("Clock Face", "Mặt Đồng Hồ"), "nativity" to t("Bethlehem Pictures", "Hình Hang Đá Bê-lem"))
+                        .forEach { (k, n) -> Chip(n, Prefs.lockBg.value == k, th) { Prefs.lockBg.value = k } }
+                }
+                if (Prefs.lockBg.value == "face") Btn(t("Clock Face", "Mặt Đồng Hồ") + ": " + AodFaces.name(AodFaces.current()) + "…", th) { facePick = true }
+                if (Prefs.lockBg.value == "nativity") Text(t("The two pictures take turns, one a day.", "2 hình đổi qua lại, mỗi ngày một hình."), color = th.muted, fontSize = 12.sp)
+            }
+            SwitchRow(t("Hide Song Names On The Lock Screen", "Ẩn Chữ Trên Màn Hình Khoá"), th, Prefs.lockHideText.value,
+                t("Now Bar and the lock screen card show only \"Tom's Jukebox\" and the buttons.", "Now Bar và thẻ nhạc trên màn hình khoá chỉ hiện \"Tom's Jukebox\" và nút bấm.")) { Prefs.lockHideText.value = it }
             Text(t("Samsung Now Bar and the lock screen controls show Tom's Jukebox automatically (Settings › Lock screen and AOD › Now bar). Always On Display can't be drawn by other apps.",
                 "Samsung Now Bar và nút điều khiển trên màn hình khoá tự hiện Tom's Jukebox (Cài đặt › Màn hình khoá và AOD › Now bar). Màn hình Always On Display thì ứng dụng khác không vẽ được."),
                 color = th.muted, fontSize = 12.sp)

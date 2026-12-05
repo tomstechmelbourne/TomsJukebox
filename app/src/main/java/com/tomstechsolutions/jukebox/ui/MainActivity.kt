@@ -120,6 +120,7 @@ class MainActivity : ComponentActivity() {
         Fold.start(this)
         AppShortcuts.update(this)
         try { Angelus.schedule(this) } catch (_: Exception) { }
+        try { com.tomstechsolutions.jukebox.playback.VnHours.schedule(this) } catch (_: Exception) { }
         if (intent?.getBooleanExtra("open_now", false) == true) { skipSplash = true; openNow.value = true }
         intent?.let { openFrom(it) }
         audioAllowed.value = hasAudio()
@@ -153,6 +154,9 @@ class MainActivity : ComponentActivity() {
         if (i.getBooleanExtra("cover_editor", false)) coverEditor.value = true
         if (i.getBooleanExtra("sound_path", false)) soundPath.value = true
         i.getStringExtra("sc_action")?.let { AppShortcuts.handle(this, it) }
+        i.getStringExtra("standby_face")?.let { Prefs.standbyFace.value = it; Prefs.standbyFaceSeason.value = false }
+        i.getStringExtra("play_station")?.let { n -> com.tomstechsolutions.jukebox.data.Stations.all.firstOrNull { it.name == n }?.let { st -> Core.whenReady(this) { Core.radioList = com.tomstechsolutions.jukebox.data.Stations.all; Core.playStation(st) } } }
+        i.getStringExtra("radio_filter")?.let { RadioNav.filter.value = it; tab.intValue = 1 }
         i.getIntExtra("cover_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.coverEdgeEffect.value = it; Prefs.coverEdgeWhen.value = "always" }
         i.getStringExtra("open_picker")?.takeIf { it in Pickers.cats }?.let { picker.value = it }
         if (i.getBooleanExtra("full_viz", false)) fullViz.value = true
@@ -163,11 +167,13 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         CoverEdgeOverlay.appInFront = false
+        com.tomstechsolutions.jukebox.system.OtherEdgeOverlay.appInFront = false; com.tomstechsolutions.jukebox.system.OtherMusic.refresh()
     }
 
     override fun onResume() {
         super.onResume()
         CoverEdgeOverlay.appInFront = true; CoverEdgeOverlay.update(this)
+        com.tomstechsolutions.jukebox.system.OtherEdgeOverlay.appInFront = true; com.tomstechsolutions.jukebox.system.OtherEdgeOverlay.hide()
         Anim.checkBattery(this)
         if (Prefs.deskLyrics.value) LyricsOverlay.update(this)
         val now = hasAudio()

@@ -50,7 +50,7 @@ object CoverFx {
         75 to listOf(Param("hold", "Seconds To Show", "Số Giây Hiện", 1f, 8f, 3f, 6), Param("idle", "Glow Between Songs", "Sáng Nhẹ Giữa Bài", 0f, 1f, 1f, 0)),
         76 to listOf(Param("leds", "LEDs Per Side", "Số Đèn LED Mỗi Bên", 8f, 40f, 20f, 31), Param("peak", "Peak Hold", "Giữ Đỉnh", 0f, 1f, 1f, 0)),
         77 to listOf(Param("slow", "Breathing Speed", "Tốc Độ Thở", 0.2f, 2f, 0.6f)),
-    )
+    ) + EdgeFx6.params
 
     fun param(effect: Int, key: String): Float {
         val p = params[effect]?.firstOrNull { it.key == key } ?: return 0f

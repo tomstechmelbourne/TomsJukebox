@@ -25,13 +25,13 @@ import kotlin.random.Random
  */
 object SkinArt3 {
     val MODERN = listOf("oneui", "nowbar", "frostcover", "island", "puffy", "glowline", "winamp")
-    val XMAS = listOf("x_holynight", "x_bethlehem", "x_tree", "x_snow", "x_candy", "x_bells", "x_fireplace", "x_sleigh", "x_church", "x_aussie")
+    val XMAS = listOf("x_nativity", "x_holynight", "x_bethlehem", "x_tree", "x_snow", "x_candy", "x_bells", "x_fireplace", "x_sleigh", "x_church", "x_aussie")
     val TET = listOf("t_mai", "t_flowerboat", "t_nguyenhue", "t_banhtet", "t_fruits", "t_lixi", "t_lion", "t_fireworks", "t_cholon", "t_aodai")
     val KEYS = MODERN + XMAS + TET
     private val NAMES = mapOf(
         "oneui" to ("Samsung One UI" to "Samsung One UI"), "nowbar" to ("Now Bar" to "Now Bar"), "frostcover" to ("Frosted Cover Glass" to "Kính Mờ Theo Ảnh Bìa"),
         "island" to ("Dynamic Island" to "Đảo Động"), "puffy" to ("Puffy" to "Gối Phồng"), "glowline" to ("Glowing Rim" to "Viền Phát Sáng"), "winamp" to ("Winamp Classic" to "Winamp Cổ Điển"),
-        "x_holynight" to ("Silent Night" to "Đêm Thánh Vô Cùng"), "x_bethlehem" to ("Bethlehem Manger" to "Hang Đá Bê-lem"), "x_tree" to ("Lit Christmas Tree" to "Cây Thông Đèn Màu"),
+        "x_nativity" to ("Bethlehem Night (Manger Pictures)" to "Đêm Thánh Bê-lem"), "x_holynight" to ("Silent Night" to "Đêm Thánh Vô Cùng"), "x_bethlehem" to ("Bethlehem Manger" to "Hang Đá Bê-lem"), "x_tree" to ("Lit Christmas Tree" to "Cây Thông Đèn Màu"),
         "x_snow" to ("White Snow" to "Tuyết Trắng"), "x_candy" to ("Classic Red & Green" to "Đỏ Xanh Cổ Điển"), "x_bells" to ("Ringing Bells" to "Chuông Ngân"),
         "x_fireplace" to ("Warm Fireplace" to "Lò Sưởi Ấm"), "x_sleigh" to ("Flying Sleigh" to "Xe Tuần Lộc Bay"), "x_church" to ("Christmas Eve Church" to "Nhà Thờ Đêm Noel"),
         "x_aussie" to ("Aussie Summer Christmas" to "Giáng Sinh Ở Úc"),
@@ -43,7 +43,7 @@ object SkinArt3 {
     fun name(k: String) = NAMES[k]?.let { t(it.first, it.second) } ?: k
     /** The edge light that goes with each skin ("Theo Skin"). */
     val EDGE = mapOf("oneui" to 28, "nowbar" to 30, "frostcover" to 55, "island" to 30, "puffy" to 33, "glowline" to 7, "winamp" to 44,
-        "x_holynight" to 61, "x_bethlehem" to 3, "x_tree" to 26, "x_snow" to 57, "x_candy" to 26, "x_bells" to 4, "x_fireplace" to 10, "x_sleigh" to 14,
+        "x_nativity" to 95, "x_holynight" to 61, "x_bethlehem" to 3, "x_tree" to 26, "x_snow" to 57, "x_candy" to 26, "x_bells" to 4, "x_fireplace" to 10, "x_sleigh" to 14,
         "x_church" to 46, "x_aussie" to 26, "t_mai" to 58, "t_flowerboat" to 58, "t_nguyenhue" to 54, "t_banhtet" to 3, "t_fruits" to 27, "t_lixi" to 27,
         "t_lion" to 19, "t_fireworks" to 65, "t_cholon" to 54, "t_aodai" to 58)
 
@@ -60,6 +60,7 @@ object SkinArt3 {
             "winamp" -> s(0xFF7CFF6B, 0xFF4FAF45, 0xFF7CFF6B, 0xFF5A5E66, 4)
             "x_holynight" -> s(0xFFFFFFFF, 0xFFCFE0FF, 0xFFFFF3B0, 0xFFFFF3B0, 24)
             "x_bethlehem" -> s(0xFFFFF3D6, 0xFFE8CFA0, 0xFFFFC860, 0xFFFFC860, 24)
+            "x_nativity" -> s(0xFFFFF3D6, 0xFFE3C98F, 0xFFFFE3A0, 0xFFD9A94E, 24)
             "x_tree" -> s(0xFFFFFFFF, 0xFFCFEBD8, 0xFFFFFFFF, 0xFFFFD23F, 24)
             "x_snow" -> s(0xFF22405A, 0xFF4A6E8A, 0xFF2C6FA8, 0xFFFFFFFF, 26)
             "x_candy" -> s(0xFFFFFFFF, 0xFFFFD6DC, 0xFFFFFFFF, 0xFF1F8A44, 22)
@@ -177,6 +178,16 @@ object SkinArt3 {
                 star5(c, h * 0.12f * (1f + bass * 0.3f), Color(0xFFFFF3B0), 0.3f)
                 val hill = Path().apply { moveTo(0f, h * 0.86f); cubicTo(w * 0.3f, h * 0.72f, w * 0.6f, h * 0.9f, w, h * 0.78f); lineTo(w, h); lineTo(0f, h); close() }; drawPath(hill, Color(0xFF081226))
                 snow(30, 2, clock, 8f) }
+            "x_nativity" -> {   // Tom's manger picture of the day, soft and dimmed, a wooden beam with fairy lights on top
+                val ctx = Core.app; val img = ctx?.let { Nativity.soft(it, Nativity.today()) }
+                if (img != null) drawImage(img, srcOffset = androidx.compose.ui.unit.IntOffset(0, (img.height * 0.3f).toInt()), srcSize = androidx.compose.ui.unit.IntSize(img.width, (img.height * 0.4f).toInt()),
+                    dstSize = androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt()))
+                else vg(0xFF3A2312, 0xFF101A33)
+                drawRect(Color(0x73000000))
+                val beam = h * 0.16f; drawRect(Brush.verticalGradient(listOf(Color(0xFF6B4526), Color(0xFF3A2312)), 0f, beam), size = Size(w, beam))
+                val n = (w / (h * 0.11f)).toInt().coerceIn(6, 30)
+                for (k in 0 until n) { val f = (k + 0.5f) / n; val q = Offset(w * f, beam + sin(f * Math.PI.toFloat() * 2) * h * 0.03f + h * 0.02f); bulb(q, k, clock, lv, 2.4f) }
+                star5(Offset(w * 0.92f, h * 0.45f), h * 0.08f * (1f + bass * 0.3f), Color(0xFFFFF3B0), 0.3f) }
             "x_bethlehem" -> { vg(0xFF1B1030, 0xFF3A2410); stars(30, 3, clock, yMax = h * 0.5f)
                 star5(Offset(w * 0.5f, h * 0.14f), h * 0.07f, Color(0xFFFFE38A), 0.35f)
                 val roof = Path().apply { moveTo(w * 0.3f, h * 0.48f); lineTo(w * 0.5f, h * 0.22f); lineTo(w * 0.7f, h * 0.48f); close() }; drawPath(roof, Color(0xFF4A2C12))

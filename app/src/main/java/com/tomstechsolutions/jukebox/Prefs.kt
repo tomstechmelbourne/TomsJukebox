@@ -142,6 +142,16 @@ object Prefs {
     // 0.9.10: Màn Hình Chờ Khi Sạc
     val standbyOn = p("standby_on", true)
     val standbyNight = p("standby_night", true)
+    val standbyFace = p("standby_face", "classic")          // 0.9.11: "classic" or an AOD face "b:3", "b2:5", "b3:10", "d:2"
+    val standbyFaceSeason = p("standby_face_season", true)  // Đêm Thánh Bê-lem 1–26/12, Lịch Tết around Tết
+    val goatStyle = p("goat_style", "side")                 // side / cute / gold / paper
+    val lockBg = p("lock_bg", "art")                        // art / face / nativity
+    val lockHideText = p("lock_hide_text", false)
+    val lockLyrics = p("lock_lyrics", true)                 // lyric line on the lock screen card
+    val otherEdge = p("other_edge", false)                  // 0.9.11: edge lighting for other music apps
+    val otherEdgeOff = p("other_edge_off", "")              // packages left out, one per line
+    val otherEdgeEffect = p("other_edge_effect", -1)        // -1 = same as the app's own edge
+    val vnRemind = p("vn_remind", "")                       // Giờ Tiếng Việt: names of programmes to remind 5 minutes before, one per line
     // 0.9.10: Thánh Ca & Giờ Kinh, Nhạc Theo Giờ
     val angelus = p("angelus", false)
     val angelusVol = p("angelus_vol", 0.7f)

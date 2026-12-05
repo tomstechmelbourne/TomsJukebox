@@ -123,6 +123,9 @@ object Stations {
         Station("M Radio Vietnam", "M Radio Vietnam", "OS", "OS", "pop"),
         // 0.9.8 – Tiếng Việt Ở Úc. 5/12/2026: 2 link của Cherry Radio giờ cùng chạy về 1 luồng, nên gộp lại 1 đài
         Station("Cherry Radio (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tin-tuc.mp3", 128, "MP3"),
+        // 0.9.11 – có giờ tiếng Việt (coi mục Giờ Tiếng Việt); link thử 5/12/2026
+        Station("4EB 98.1 (Brisbane)", "4EB", "AU", "AUVN", "viet", "https://playerservices.streamtheworld.com/api/livestream-redirect/4EB.mp3", 128, "MP3"),
+        Station("2TripleO 98.5 (Radio 2ooo, Sydney)", "2TripleO", "AU", "AUVN", "viet", "https://playerservices.streamtheworld.com/api/livestream-redirect/2OOO.mp3", 128, "MP3"),
         // 0.9.8 – đài miền Nam. 5/12/2026: bỏ VOH (4 đài) và Đài Vĩnh Long – chỉ nghe được trong Việt Nam
         Station("VOV Mê Kông", "VOV Mekong", "VN", "VOV", "talk", "https://play.vovgiaothong.vn/live/mekong/playlist.m3u8", 0, "AAC"),
         Station("Đài Cần Thơ", "Can Tho", "VN", "PROV", "talk", "https://live.canthotv.vn/live/radiocs2/playlist.m3u8", 0, "AAC"),

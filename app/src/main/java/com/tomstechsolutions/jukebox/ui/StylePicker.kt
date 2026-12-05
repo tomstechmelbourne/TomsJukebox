@@ -94,6 +94,7 @@ object Pickers {
             if (i in setOf(31, 32, 33, 37, 39, 40, 43, 44, 48, 52, 55)) g += "colour"
             if (i in setOf(43, 46, 47, 51, 57, 58, 59, 60)) g += "nature"
             if (i == 54) { g += "vn"; g += "east" }
+            if (EdgeFx6.isLaser(i)) g += "laser"; if (i in 78..85) g += "wave"; if (i == 95) g += "xmas"
             PickItem("e:$i", EdgeEffects.name(i), g) } + motifs()
         "bar" -> BarColours.list.map { PickItem(it.third, t(it.first, it.second), basic) } + PickItem("custom", t("Custom Colour", "Tự Chọn Màu"), basic) + motifs()
         else -> VizStyles.names.indices.filter { it !in VizStyles.removed }.map { PickItem("v:$it", VizStyles.name(it), Motifs.groups(it) + (if (it < 36) basic else emptySet())) }
