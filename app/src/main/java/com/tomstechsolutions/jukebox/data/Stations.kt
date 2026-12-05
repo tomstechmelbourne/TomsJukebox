@@ -10,7 +10,7 @@ object Stations {
     /** SBS Việt ngữ is a daily programme on SBS Radio 1 (SBS's own stream server). */
     val sbsViet = Station("SBS Tiếng Việt (SBS Radio 1)", "SBS Radio 1", "AU", "AUVN", "viet", "https://sbs-ice.streamguys1.com/sbs1-sbs-web", 0, "AAC")
 
-    val all: List<Station> = listOf(
+    private val builtIn: List<Station> = listOf(
         sbsViet,
         Station("ABC NewsRadio", "ABC NewsRadio", "AU", "NAT", "news"),
         Station("ABC Radio National", "ABC Radio National", "AU", "NAT", "news"),
@@ -90,7 +90,7 @@ object Stations {
         Station("VOV2 – Văn Hoá Xã Hội", "VOV2", "VN", "VOV", "talk"),
         Station("VOV3 – Âm Nhạc", "VOV3", "VN", "VOV", "pop"),
         Station("VOV Giao Thông Hà Nội", "VOV Giao Thong Ha Noi", "VN", "VOV", "talk"),
-        Station("VOV Giao Thông TP.HCM", "VOV GT HCM", "VN", "VOV", "talk"),
+        Station("VOV Giao Thông TP.HCM", "VOV GT HCM", "VN", "VOV", "talk", "https://play.vovgiaothong.vn/live/gthcm/playlist.m3u8", 0, "AAC"),
         Station("Hà Nội FM 90", "FM HANOI 90", "VN", "HN", "talk"),
         Station("Hà Nội FM 96", "FM HANOI 96", "VN", "HN", "talk"),
         Station("Hải Phòng FM 102.2", "Hai Phong FM", "VN", "PROV", "talk"),
@@ -120,8 +120,63 @@ object Stations {
         Station("TNT Atlanta Radio", "TNT Atlanta Radio", "OS", "OS", "viet"),
         Station("Kali Saigon", "KALI SAIGON", "OS", "OS", "viet"),
         Station("Zing Bolero", "ZING BOLERO", "OS", "OS", "viet"),
-        Station("M Radio Vietnam", "M Radio Vietnam", "OS", "OS", "pop")
+        Station("M Radio Vietnam", "M Radio Vietnam", "OS", "OS", "pop"),
+        // 0.9.8 – Tiếng Việt Ở Úc (link phát lấy từ trang của đài, kiểm tra 29/11/2026)
+        Station("Cherry Radio – Tin Tức & Giải Trí (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tin-tuc.mp3", 0, "MP3"),
+        Station("Cherry Radio – Trữ Tình & Tiền Chiến (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tru-tinh.mp3", 0, "MP3"),
+        // 0.9.8 – VOH và đài miền Nam (VOH: link của trang voh.com.vn)
+        Station("VOH FM 99.9", "VOH FM 99.9", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk05OS45LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.zVLoKcCW3tFLySpEQHcYh11PHIxk2ZE1pj5P-GFIm1I-/htvc/VOH-FM99.9.adm.tms/playlist.m3u8", 0, "AAC"),
+        Station("VOH FM 95.6", "VOH FM 95.6", "VN", "VOH", "pop", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk05NS42LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.isr2nlUkXOPGSxT-KT8FcZQFCcXn58RZrCyqoB3zDGg-/htvc/VOH-FM95.6.adm.tms/playlist.m3u8", 0, "AAC"),
+        Station("VOH FM 87.7 – Giao Thông", "VOH FM 87.7", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk04Ny43LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.uqGbd46T32wvTu5qrL2cOng9Vsf7ZHbSTE10PHpP2bE-/htvc/VOH-FM87.7.adm.tms/playlist.m3u8", 0, "AAC"),
+        Station("VOH AM 610", "VOH AM 610", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtQU02MTAuYWRtLnRtcy8iLCJleHAiOjE5MjQ5MjUyMjh9.dAa1es3LlAVnvQ-oLGNBqfEI0yz7fPrjEML_rJAklMQ-/htvc/VOH-AM610.adm.tms/playlist.m3u8", 0, "AAC"),
+        Station("VOV Mê Kông", "VOV Mekong", "VN", "VOV", "talk", "https://play.vovgiaothong.vn/live/mekong/playlist.m3u8", 0, "AAC"),
+        Station("Đài Cần Thơ", "Can Tho", "VN", "PROV", "talk", "https://live.canthotv.vn/live/radiocs2/playlist.m3u8", 0, "AAC"),
+        Station("Đài Vĩnh Long", "Vinh Long", "VN", "PROV", "talk", "https://radiovietnamonline.com/api/v3/radios/phatthanh/radio-vinhlong.m3u8", 0, "AAC"),
+        // 0.9.8 – Kênh Nhạc
+        Station("Nostalgie (Nhạc Pháp Xưa)", "Radio Nostalgie France", "WW", "MUSIC", "classic", "https://streaming.nrjaudio.fm/oug7girb92oc?origine=tingfm", 128, "MP3"),
+        Station("ICI 100% Chansons Françaises", "ICI 100% Chansons", "WW", "MUSIC", "classic", "https://icecast.radiofrance.fr/fbchansonfrancaise-hifi.aac", 192, "AAC"),
+        Station("Radio Swiss Jazz", "Radio Swiss Jazz", "WW", "MUSIC", "jazz", "https://stream.srg-ssr.ch/srgssr/rsj/aac/192", 128, "AAC"),
+        Station("Smooth Chill (Thư Giãn)", "Smooth Chill", "WW", "MUSIC", "relax", "https://media-ssl.musicradio.com/ChillMP3", 128, "MP3"),
+        Station("ABC Classic 2 (Thính Phòng)", "ABC Classic 2", "WW", "MUSIC", "classical", "https://mediaserviceslive.akamaized.net/hls/live/2038317/classic2/index.m3u8", 252, "AAC"),
+        // 0.9.10 – Kênh Nhạc · Hi-Fi (lossless FLAC and AAC 320; checked from the build machine)
+        Station("Radio Paradise – Main Mix (FLAC)", "Radio Paradise FLAC", "WW", "HIFI", "hits", "https://stream.radioparadise.com/flac", 1411, "FLAC"),
+        Station("Radio Paradise – Mellow (FLAC)", "Radio Paradise Mellow FLAC", "WW", "HIFI", "relax", "https://stream.radioparadise.com/mellow-flac", 1411, "FLAC"),
+        Station("Radio Paradise – Rock (FLAC)", "Radio Paradise Rock FLAC", "WW", "HIFI", "classic", "https://stream.radioparadise.com/rock-flac", 1411, "FLAC"),
+        Station("Radio Paradise – Global (FLAC)", "Radio Paradise Global FLAC", "WW", "HIFI", "relax", "https://stream.radioparadise.com/global-flac", 1411, "FLAC"),
+        Station("Radio Paradise – Main Mix (AAC 320)", "Radio Paradise AAC 320", "WW", "HIFI", "hits", "https://stream.radioparadise.com/aac-320", 320, "AAC"),
+        Station("Rondo Classic Klasu (FLAC, Thính Phòng)", "Rondo Classic Klasu", "WW", "HIFI", "classical", "https://iradio.fi/klasu.flac", 1411, "FLAC"),
+        Station("FIP Hi-Fi", "FIP", "WW", "HIFI", "hits", "https://icecast.radiofrance.fr/fip-hifi.aac", 192, "AAC"),
+        Station("France Musique Hi-Fi (Thính Phòng)", "France Musique", "WW", "HIFI", "classical", "https://icecast.radiofrance.fr/francemusique-hifi.aac", 192, "AAC"),
+        Station("FIP Jazz Hi-Fi", "FIP Jazz", "WW", "HIFI", "jazz", "https://icecast.radiofrance.fr/fipjazz-hifi.aac", 192, "AAC"),
+        Station("FIP Groove Hi-Fi", "FIP Groove", "WW", "HIFI", "pop", "https://icecast.radiofrance.fr/fipgroove-hifi.aac", 192, "AAC"),
+        // 0.9.10 – Thánh Ca (no Vietnamese-language hymn radio streams were found; the Vietnamese hymn channels are on the Podcast page)
+        Station("Thánh Ca Gregorian (Calm Radio)", "Calm Radio - Gregorian", "WW", "HYMN", "hymn", "http://streams.calmradio.com/api/103/128/stream", 128, "MP3"),
+        Station("Thánh Ca Gregorian (Radio Art)", "Radio Art - Gregorian Chants", "WW", "HYMN", "hymn", "http://air.radioart.com/fGregorian_chants.mp3", 96, "MP3"),
+        Station("Iowa Catholic Radio – Sacred Music", "Iowa Catholic Radio: Sacred Music", "WW", "HYMN", "hymn", "https://streaming.live365.com/a39922", 128, "MP3"),
+        Station("Classical Catholic Radio", "Classical Catholic Radio", "WW", "HYMN", "hymn", "https://streaming.live365.com/a64105", 128, "MP3"),
+        Station("Ave Maria Radio", "Ave Maria Radio - Ann Arbor, MI", "WW", "HYMN", "hymn", "https://streaming.live365.com/a57262", 320, "MP3"),
+        Station("EWTN Catholic Radio", "EWTN Catholic Radio", "WW", "HYMN", "talk", "https://ewtn-ice.streamguys1.com/english-aac", 0, "AAC"),
     )
+
+    /** Stations Tom added himself with "Tự Thêm Đài" (name + stream link), kept in Prefs.customStations. */
+    private var customCache: Pair<String, List<Station>> = "" to emptyList()
+    fun custom(): List<Station> {
+        val raw = com.tomstechsolutions.jukebox.Prefs.customStations.value
+        if (raw != customCache.first) customCache = raw to raw.split('\n').mapNotNull { l ->
+            val p = l.split('\t'); if (p.size < 2 || p[1].isBlank()) null else Station(p[0], p[0], "WW", "MINE", "mine", p[1].trim())
+        }
+        return customCache.second
+    }
+    fun addCustom(name: String, url: String) {
+        val p = com.tomstechsolutions.jukebox.Prefs.customStations
+        p.value = (p.value.split('\n').filter { it.isNotBlank() && !it.startsWith(name + "\t") } + "$name\t$url").joinToString("\n")
+    }
+    fun removeCustom(name: String) {
+        val p = com.tomstechsolutions.jukebox.Prefs.customStations
+        p.value = p.value.split('\n').filter { it.isNotBlank() && !it.startsWith(name + "\t") }.joinToString("\n")
+    }
+
+    val all: List<Station> get() = builtIn + custom()
 
     val auStates = listOf("VIC", "NSW", "QLD", "SA", "WA", "TAS", "NT", "ACT")
 
@@ -133,6 +188,10 @@ object Stations {
         "PROV" -> t("Provinces", "Các Tỉnh")
         "AUVN" -> t("Vietnamese In Australia", "Tiếng Việt Tại Úc")
         "OS" -> t("Vietnamese Overseas", "Người Việt Hải Ngoại")
+        "MUSIC" -> t("Music Channels", "Kênh Nhạc")
+        "HIFI" -> t("Music Channels · Hi-Fi", "Kênh Nhạc · Hi-Fi")
+        "HYMN" -> t("Hymns & Prayer", "Thánh Ca & Giờ Kinh")
+        "MINE" -> t("Added By Me", "Đài Tự Thêm")
         else -> g
     }
 
@@ -148,6 +207,10 @@ object Stations {
         "country" -> t("Country", "Đồng Quê")
         "kids" -> t("Kids", "Thiếu Nhi")
         "viet" -> t("Vietnamese", "Tiếng Việt")
+        "classical" -> t("Classical", "Thính Phòng")
+        "relax" -> t("Relax", "Thư Giãn")
+        "mine" -> t("My Station", "Đài Của Tôi")
+        "hymn" -> t("Hymns", "Thánh Ca")
         else -> g
     }
 }
