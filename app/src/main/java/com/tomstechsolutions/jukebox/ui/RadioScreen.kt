@@ -47,6 +47,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var filter by rememberSaveable { mutableStateOf("NEAR") }
+    RadioNav.filter.value?.let { filter = it; RadioNav.filter.value = null }
     var query by rememberSaveable { mutableStateOf("") }
     var online by remember { mutableStateOf<List<Station>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
@@ -90,7 +91,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             busy = true; filter = "ONLINE"
             scope.launch { online = try { RadioApi.search(query) } catch (_: Exception) { note = t("Can't reach the station list right now.", "Hiện không kết nối được danh sách đài."); emptyList() }; busy = false }
         }
-        val chips = listOf("FAV" to "★ " + t("Favourites", "Yêu Thích"), "NEAR" to t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", "AUVN" to t("Vietnamese In Australia", "Tiếng Việt Ở Úc"), "NAT" to t("Australia-Wide", "Toàn Úc")) +
+        val chips = listOf("FAV" to "★ " + t("Favourites", "Yêu Thích"), "VNHOURS" to "🕖 " + t("Vietnamese Hours", "Giờ Tiếng Việt"), "NEAR" to t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", "AUVN" to t("Vietnamese In Australia", "Tiếng Việt Ở Úc"), "NAT" to t("Australia-Wide", "Toàn Úc")) +
             Stations.auStates.map { it to it } +
             listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Tiếng Việt Hải Ngoại"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "HIFI" to t("Hi-Fi", "Kênh Nhạc · Hi-Fi"), "HYMN" to t("Hymns & Prayer", "Thánh Ca & Giờ Kinh"), "GENRE" to t("Genres", "Thể Loại")) +
             (if (Stations.custom().isNotEmpty()) listOf("MINE" to t("Added By Me", "Đài Tự Thêm")) else emptyList())
@@ -124,6 +125,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             "GENRE" -> Stations.all.sortedBy { it.genre }
             else -> Stations.all.filter { it.group == filter }
         }
+        if (filter == "VNHOURS") { VnHoursList(th, Modifier.weight(1f)); return@Column }
         LazyColumn(verticalArrangement = Rows, modifier = Modifier.weight(1f)) {
             items(list) { s ->
                 val playing = Core.kind.value == "radio" && Core.station.value?.name == s.name
@@ -179,4 +181,41 @@ private fun AddStationDialog(th: JTheme, onClose: () -> Unit) {
         confirmButton = { androidx.compose.material3.TextButton(enabled = name.isNotBlank() && url.startsWith("http"), onClick = {
             Stations.addCustom(name.trim().replace('\t', ' '), url); Messages.add(t("Added ${name.trim()}.", "Đã thêm đài ${name.trim()}.")); onClose() }) { Text(t("Add", "Thêm"), color = th.accent) } },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text(t("Close", "Đóng")) } })
+}
+
+object RadioNav { val filter = mutableStateOf<String?>(null) }
+
+/** Giờ Tiếng Việt: the next 7 days, a red dot on what is on air now, the bell reminds 5 minutes before. */
+@Composable
+private fun VnHoursList(th: JTheme, modifier: Modifier) {
+    val ctx = LocalContext.current
+    var tick by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(30_000); tick++ } }
+    val now = remember(tick) { System.currentTimeMillis() }
+    val slots = remember(tick) { com.tomstechsolutions.jukebox.playback.VnHours.upcoming(7, now) }
+    val days = listOf(t("Sunday", "Chủ Nhật"), t("Monday", "Thứ Hai"), t("Tuesday", "Thứ Ba"), t("Wednesday", "Thứ Tư"), t("Thursday", "Thứ Năm"), t("Friday", "Thứ Sáu"), t("Saturday", "Thứ Bảy"))
+    LazyColumn(modifier, verticalArrangement = Rows) {
+        item { Text(t("Times are your phone's time. Community stations change their schedules now and then.", "Giờ theo giờ trên máy Tom. Các đài cộng đồng thỉnh thoảng đổi lịch."), color = th.muted, fontSize = 12.sp) }
+        var lastDay = ""
+        slots.forEach { s ->
+            val c = java.util.Calendar.getInstance().apply { timeInMillis = s.start }
+            val today = java.util.Calendar.getInstance()
+            val dname = if (c.get(java.util.Calendar.DAY_OF_YEAR) == today.get(java.util.Calendar.DAY_OF_YEAR)) t("Today", "Hôm Nay") + " · " + days[c.get(java.util.Calendar.DAY_OF_WEEK) - 1] else days[c.get(java.util.Calendar.DAY_OF_WEEK) - 1]
+            if (dname != lastDay) { lastDay = dname; item(key = "d" + s.start + s.p.name) { Text(dname, color = th.text, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)) } }
+            item(key = "s" + s.start + s.p.name) {
+                val live = now in s.start until s.end
+                val st = Stations.all.firstOrNull { it.name == s.p.station }
+                Row2(s.p.name, com.tomstechsolutions.jukebox.playback.VnHours.time(s.start) + " – " + com.tomstechsolutions.jukebox.playback.VnHours.time(s.end) + " · " + s.p.where +
+                    (if (s.p.unsure) " · " + t("time may change", "giờ có thể thay đổi") else ""), th, selected = live,
+                    leading = { if (live) Text("●", color = Color(0xFFFF4B4B), fontSize = 22.sp) else G(Gl.radio, th.accent, 30.dp) },
+                    trailing = {
+                        if (live) Text(t("ON AIR", "ĐANG PHÁT"), color = Color(0xFFFF6B6B), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 6.dp))
+                        val on = com.tomstechsolutions.jukebox.playback.VnHours.reminded(s.p.name)
+                        Text(if (on) "🔔" else "🔕", fontSize = 20.sp, modifier = Modifier.clickable { com.tomstechsolutions.jukebox.playback.VnHours.toggleRemind(ctx, s.p.name); tick++ }.padding(8.dp))
+                        if (st != null) IconBtn(Gl.play, th.text, 24.dp) { Core.radioList = Stations.all; Core.playStation(st) }
+                    }) { st?.let { Core.radioList = Stations.all; Core.playStation(it) } }
+            }
+        }
+        item { Text(t("🔔 = remind me 5 minutes before (a notification; tap it to listen).", "🔔 = nhắc trước 5 phút (hiện thông báo, bấm vô là nghe)."), color = th.muted, fontSize = 12.sp, modifier = Modifier.padding(vertical = 10.dp)) }
+    }
 }

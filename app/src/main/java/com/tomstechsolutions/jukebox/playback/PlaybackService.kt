@@ -37,6 +37,8 @@ import com.tomstechsolutions.jukebox.system.Widgets
 import com.tomstechsolutions.jukebox.ui.MainActivity
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import com.tomstechsolutions.jukebox.t
 import kotlin.math.sqrt
 
 /** Background playback (foreground service type mediaPlayback, as Android 14–17 require). The session it publishes
@@ -45,6 +47,8 @@ import kotlin.math.sqrt
 class PlaybackService : MediaSessionService() {
     lateinit var player: ExoPlayer
     private var session: MediaSession? = null
+    private lateinit var sp: SessionPlayer
+    private var retries = 0
     val eq = EqEngine()
     lateinit var viz: Viz
     lateinit var recorder: Recorder
@@ -76,22 +80,34 @@ class PlaybackService : MediaSessionService() {
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) sleep.onAutoTransition()
                 mediaItem?.mediaId?.let { id -> com.tomstechsolutions.jukebox.data.Library.byUri(id)?.let { com.tomstechsolutions.jukebox.ui.History.add(this@PlaybackService, it) } }
                 Core.saveQueue(); updateWidgets()
+                LockMedia.reconnecting = false; LockMedia.paused = null; retries = 0
+                main.postDelayed({ refreshButtons(); loadLyrics() }, 300)
             }
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) sleep.onEnded(); updateWidgets() }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 updateWidgets()
+                if (isPlaying && (LockMedia.reconnecting || LockMedia.paused != null)) { LockMedia.reconnecting = false; LockMedia.paused = null; retries = 0; refreshCard() }
                 main.removeCallbacks(widgetTick); if (isPlaying) main.postDelayed(widgetTick, 20_000)
                 if (!isPlaying) { Core.saveQueue(); Core.savePodPos() }
                 setShake(isPlaying && Prefs.shakeSkip.value)
             }
             override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) { updateWidgets() }
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) { applyReplayGain(tracks) }
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                // radio dropped: "Đang nối lại…" on the card, try 3 times, then suggest another station of the same group
+                if (player.mediaMetadata.extras?.getString("kind") != "radio") return
+                if (retries < 3) { retries++; LockMedia.reconnecting = true; refreshCard()
+                    main.postDelayed({ try { player.prepare(); player.play() } catch (_: Exception) { } }, 3000L * retries) }
+                else { LockMedia.reconnecting = false
+                    val alt = neighbourStation(1)
+                    LockMedia.paused = t("Station paused", "Đài tạm ngưng") + (alt?.let { " · " + t("try ", "thử ") + it.name + "?" } ?: ""); refreshCard() }
+            }
             override fun onMetadata(metadata: androidx.media3.common.Metadata) {
                 // radio: the song name the station sends (ICY StreamTitle)
                 for (i in 0 until metadata.length()) {
                     val e = metadata.get(i)
                     if (e is androidx.media3.extractor.metadata.icy.IcyInfo && !e.title.isNullOrBlank() && Core.kind.value == "radio") {
-                        Core.artist.value = e.title!!; Core.radioSong.value = e.title!!; updateWidgets()
+                        Core.artist.value = e.title!!; Core.radioSong.value = e.title!!; updateWidgets(); refreshCard()
                     }
                 }
             }
@@ -101,7 +117,10 @@ class PlaybackService : MediaSessionService() {
 
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("open_now", true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        session = MediaSession.Builder(this, player).setSessionActivity(open).setCallback(Callback()).build()
+        sp = SessionPlayer(player)
+        session = MediaSession.Builder(this, sp).setSessionActivity(open).setCallback(Callback())
+            .setMediaButtonPreferences(LockMedia.buttons("track", false, false)).build()
+        main.post(cardTick)
         Core.service = this
 
         ContextCompat.registerReceiver(this, screenReceiver, IntentFilter(Intent.ACTION_SCREEN_ON), ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -127,6 +146,7 @@ class PlaybackService : MediaSessionService() {
         session?.run { player.release(); release() }
         session = null
         Core.service = null
+        main.removeCallbacks(cardTick)
         scope.cancel()
         super.onDestroy()
     }
@@ -160,6 +180,28 @@ class PlaybackService : MediaSessionService() {
     }
 
     private inner class Callback : MediaSession.Callback {
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+            val sc = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().apply { LockMedia.ALL.forEach { add(LockMedia.cmd(it)) } }.build()
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session).setAvailableSessionCommands(sc).build()
+        }
+
+        override fun onCustomCommand(session: MediaSession, controller: MediaSession.ControllerInfo, customCommand: androidx.media3.session.SessionCommand, args: android.os.Bundle):
+            ListenableFuture<androidx.media3.session.SessionResult> {
+            when (customCommand.customAction) {
+                LockMedia.FAV -> { toggleFavNow(); refreshButtons() }
+                LockMedia.REC -> { if (Core.recording.value) Core.stopRecording() else Core.startRecording() }
+                LockMedia.PREV_ST -> neighbourStation(-1)?.let { Core.playStation(it) }
+                LockMedia.NEXT_ST -> neighbourStation(1)?.let { Core.playStation(it) }
+                LockMedia.BACK15 -> player.seekTo((player.currentPosition - 15_000).coerceAtLeast(0))
+                LockMedia.FWD30 -> player.seekTo(player.currentPosition + 30_000)
+                LockMedia.SPEED -> { val sp0 = listOf(1f, 1.25f, 1.5f, 1.75f, 2f, 0.8f); val cur = player.playbackParameters.speed
+                    player.setPlaybackSpeed(sp0[(sp0.indexOfFirst { kotlin.math.abs(it - cur) < 0.01f } + 1) % sp0.size]) }
+                LockMedia.PLUS15 -> { sleep.addMinutes(15); refreshCard() }
+                LockMedia.LYR -> { Prefs.lockLyrics.value = !Prefs.lockLyrics.value; refreshCard() }
+            }
+            return Futures.immediateFuture(androidx.media3.session.SessionResult(androidx.media3.session.SessionResult.RESULT_SUCCESS))
+        }
+
         override fun onAddMediaItems(mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>): ListenableFuture<MutableList<MediaItem>> {
             val fixed = mediaItems.map { m ->
                 val u = m.requestMetadata.mediaUri ?: m.localConfiguration?.uri ?: Uri.parse(m.mediaId)
@@ -195,6 +237,54 @@ class PlaybackService : MediaSessionService() {
             }
             return true
         }
+    }
+
+    // ---------- 0.9.11: the lock screen card ----------
+    private fun kindNow() = player.mediaMetadata.extras?.getString("kind") ?: "track"
+    private fun isFavNow(): Boolean = when (kindNow()) {
+        "radio" -> Core.station.value?.name?.let { it in Prefs.radioFavs.value.split('\n') } ?: false
+        else -> player.currentMediaItem?.mediaId?.let { it in Prefs.favSet() } ?: false
+    }
+    private fun toggleFavNow() {
+        if (kindNow() == "radio") { val n = Core.station.value?.name ?: return; val l = Prefs.radioFavs.value.split('\n').filter { it.isNotBlank() }
+            Prefs.radioFavs.value = (if (n in l) l - n else l + n).joinToString("\n") }
+        else player.currentMediaItem?.mediaId?.let { Prefs.toggleFav(it) }
+    }
+    /** The station before / after the one playing, in the same group (wraps around). */
+    private fun neighbourStation(dir: Int): com.tomstechsolutions.jukebox.data.Station? {
+        val cur = Core.station.value ?: return null
+        val list = com.tomstechsolutions.jukebox.data.Stations.all.filter { it.group == cur.group && !it.paused }
+        if (list.size < 2) return null
+        val i = list.indexOfFirst { it.name == cur.name }.coerceAtLeast(0)
+        return list[((i + dir) % list.size + list.size) % list.size]
+    }
+    fun refreshButtons() { try { session?.setMediaButtonPreferences(LockMedia.buttons(kindNow(), Core.sleepMode.value == "MINUTES" || Core.sleepMode.value == "AT", isFavNow())) } catch (_: Exception) { } }
+    fun refreshCard() { if (::sp.isInitialized) try { sp.refresh() } catch (_: Exception) { } }
+    private var lastSleepMin = -1L; private var lastSleeping = false
+    private val cardTick = object : Runnable {
+        override fun run() {
+            if (::player.isInitialized) {
+                // lyric line
+                val ly = LockMedia.lyrics
+                if (ly.isNotEmpty() && player.isPlaying && kindNow() == "track") {
+                    val pos = player.currentPosition; val line = ly.lastOrNull { it.timeMs <= pos }?.text?.trim()?.takeIf { it.isNotBlank() }
+                    if (line != LockMedia.lyricLine) { LockMedia.lyricLine = line; refreshCard() }
+                }
+                // sleep timer: once a minute, and the +15 button while it runs
+                val sleeping = Core.sleepMode.value == "MINUTES" || Core.sleepMode.value == "AT"
+                val m = if (sleeping) (Core.sleepRemaining.longValue + 59_999) / 60_000 else -1L
+                if (m != lastSleepMin) { lastSleepMin = m; refreshCard() }
+                if (sleeping != lastSleeping) { lastSleeping = sleeping; refreshButtons() }
+            }
+            main.postDelayed(this, 1000)
+        }
+    }
+    private fun loadLyrics() {
+        LockMedia.lyrics = emptyList(); LockMedia.lyricLine = null
+        if (kindNow() != "track" || !Prefs.lockLyrics.value) return
+        val md = player.mediaMetadata; val ti = md.title?.toString() ?: return; val ar = md.artist?.toString() ?: ""
+        val al = md.albumTitle?.toString() ?: ""; val dur = (player.duration.takeIf { it > 0 } ?: 0L) / 1000
+        scope.launch { LockMedia.lyrics = try { com.tomstechsolutions.jukebox.data.Lyrics.get(this@PlaybackService, ti, ar, al, dur).filter { it.timeMs > 0 } } catch (_: Exception) { emptyList() } }
     }
 
     // ---------- shake to skip ----------

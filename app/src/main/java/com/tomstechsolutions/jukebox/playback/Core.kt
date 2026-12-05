@@ -73,7 +73,10 @@ object Core {
     val error = mutableStateOf("")
     val station = mutableStateOf<Station?>(null)
 
+    /** The app context, for code that draws pictures from assets (0.9.11). */
+    @Volatile var app: Context? = null
     fun connect(ctx: Context) {
+        app = ctx.applicationContext
         if (controller != null || connecting) return
         connecting = true
         val token = SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))

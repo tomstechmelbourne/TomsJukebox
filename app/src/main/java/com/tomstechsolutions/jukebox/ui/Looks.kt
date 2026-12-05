@@ -28,7 +28,7 @@ object Looks {
     /** Colours for the looks that bring their own app colours: top, bottom, accent, light */
     private val COLS = mapOf(
         "oneui" to listOf(0xFFF2F2F4, 0xFFE6E8EE, 0xFF3E82F7, 1L), "puffy" to listOf(0xFFF4F1FB, 0xFFE4DDF3, 0xFF6E5BB8, 1L), "sonmai" to listOf(0xFF2A0A08, 0xFF120403, 0xFFE0B14A, 0L),
-        "x_holynight" to listOf(0xFF0B2E5C, 0xFF061A3A, 0xFFFFE38A, 0L), "x_bethlehem" to listOf(0xFF3A2410, 0xFF1B1030, 0xFFFFC860, 0L), "x_tree" to listOf(0xFF0D2B1E, 0xFF06140E, 0xFFE3262F, 0L),
+        "x_nativity" to listOf(0xFF3A2312, 0xFF101A33, 0xFFFFD36E, 0L), "x_holynight" to listOf(0xFF0B2E5C, 0xFF061A3A, 0xFFFFE38A, 0L), "x_bethlehem" to listOf(0xFF3A2410, 0xFF1B1030, 0xFFFFC860, 0L), "x_tree" to listOf(0xFF0D2B1E, 0xFF06140E, 0xFFE3262F, 0L),
         "x_snow" to listOf(0xFFEAF4FF, 0xFFCFE4F7, 0xFF2C6FA8, 1L), "x_candy" to listOf(0xFF8E0E1C, 0xFF4A0710, 0xFF2BAA55, 0L), "x_bells" to listOf(0xFF2A0B12, 0xFF14050A, 0xFFF2C14E, 0L),
         "x_fireplace" to listOf(0xFF3A1A0C, 0xFF1A0A05, 0xFFFF8A1E, 0L), "x_sleigh" to listOf(0xFF1E2E6E, 0xFF0B1440, 0xFFFFE38A, 0L), "x_church" to listOf(0xFF2A1A3A, 0xFF101A3C, 0xFFB49CFF, 0L),
         "x_aussie" to listOf(0xFFE9F7FF, 0xFFFFF1D6, 0xFFE3262F, 1L),
@@ -79,6 +79,7 @@ object Looks {
             L("lua", "Hà Đông Silk", "Lụa Hà Đông", setOf("vn", "east"), "lua", 12, "sunset"), L("gachbong", "Saigon Patterned Tiles", "Gạch Bông Sài Gòn", setOf("vn", "east"), "gachbong", 4, "ocean"),
             // Giáng Sinh
             L("x_holynight", "Silent Night", "Đêm Thánh Vô Cùng", xmas, "x_holynight", 23, "lk:x_holynight", 61, 11, sound = 4),
+            L("x_nativity", "Bethlehem Night (Manger Pictures)", "Đêm Thánh Bê-lem", xmas, "x_nativity", 23, "lk:x_nativity", 95, 28, sound = 4),
             L("x_bethlehem", "Bethlehem Manger", "Hang Đá Bê-lem", xmas, "x_bethlehem", 23, "lk:x_bethlehem", 3, 28, sound = 4),
             L("x_tree", "Lit Christmas Tree", "Cây Thông Đèn Màu", xmas, "x_tree", 20, "lk:x_tree", 26, 22, sound = 4, edgeColour = "rainbow"),
             L("x_snow", "White Snow", "Tuyết Trắng", xmas, "x_snow", 21, "lk:x_snow", 57, 22, sound = 4, bar = "#48B0C8"),

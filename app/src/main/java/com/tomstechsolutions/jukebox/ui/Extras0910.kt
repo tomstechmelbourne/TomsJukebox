@@ -98,7 +98,7 @@ object Angelus {
 class AngelusReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         try { com.tomstechsolutions.jukebox.App.ctx } catch (_: Exception) { try { Prefs.init(c) } catch (_: Exception) { } }
-        if (i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED) { Angelus.schedule(c); return }
+        if (i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED) { Angelus.schedule(c); try { com.tomstechsolutions.jukebox.playback.VnHours.schedule(c) } catch (_: Exception) { }; return }
         if (Prefs.angelus.value) Angelus.ring(c, i.getIntExtra("hour", 12))
         Angelus.schedule(c)
     }
