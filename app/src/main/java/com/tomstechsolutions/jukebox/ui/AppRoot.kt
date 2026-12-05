@@ -179,6 +179,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         if (act.coverEditor.value) CoverEdgeEditor(th) { act.coverEditor.value = false }
         if (act.soundPath.value) SoundPathDialog(th) { act.soundPath.value = false }
         QrDialog(th)
+        if (act.facePickerTest.value) AodFacePicker(th) { act.facePickerTest.value = false }
         if (act.losslessCheck.value.isNotBlank()) LosslessCheckScreen(th, act.losslessCheck.value) { act.losslessCheck.value = "" }
         X97Host(act, th)
         if (act.fullViz.value) FullViz { act.fullViz.value = false }

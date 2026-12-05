@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
     val picker = mutableStateOf("")                 // trang chọn kiểu đang mở
     val fullViz = mutableStateOf(false)
     val forceStandby = mutableStateOf(false)        // emulator test / long-press shortcut
+    val facePickerTest = mutableStateOf(false)      // emulator test: open the clock face picker
     val coverEditor = mutableStateOf(false)
     val soundPath = mutableStateOf(false)           // Hi-Res: "Đường Đi Của Âm Thanh"
     val losslessCheck = mutableStateOf("")          // Hi-Res: uri being checked with the spectrum         // the cover-screen edge editor
@@ -166,6 +167,7 @@ class MainActivity : ComponentActivity() {
                     else -> Core.controller?.let { c -> Core.station.value = null; c.setMediaItem(Core.item(com.tomstechsolutions.jukebox.playback.QItem(url, "Test Song", "Test Artist", "Test Album", "track", 0))); c.prepare(); c.play() }
                 }
             } }
+        if (i.hasExtra("face_picker")) facePickerTest.value = i.getBooleanExtra("face_picker", false)
         if (i.getBooleanExtra("test_toggle", false)) Core.whenReady(this) { Core.toggle() }
         i.getStringExtra("radio_filter")?.let { RadioNav.filter.value = it; tab.intValue = 1 }
         i.getIntExtra("cover_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.coverEdgeEffect.value = it; Prefs.coverEdgeWhen.value = "always" }

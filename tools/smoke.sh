@@ -52,7 +52,7 @@ for e in 57 65; do adb shell am start -n $M --ei try_edge $e --es open_tab 0; sl
 # 0.9.10: one Giao Diện for everything
 adb shell am start -n $M --es open_picker look; sleep 4; adb exec-out screencap -p > shots/api${API}_picker_look.png
 adb shell input keyevent 4; sleep 2
-for L in x_holynight x_tree x_aussie t_mai t_lion t_fireworks oneui nowbar winamp sonmai; do adb shell am start -n $M --es apply_look lk:$L --es open_tab 0; sleep 3; adb exec-out screencap -p > shots/api${API}_look_$L.png; done
+for L in x_holynight x_tree x_aussie t_mai t_lion t_fireworks oneui nowbar boombox tinted; do adb shell am start -n $M --es apply_look lk:$L --es open_tab 0; sleep 3; adb exec-out screencap -p > shots/api${API}_look_$L.png; done
 adb shell am start -n $M --es open_tab 4; sleep 3; adb exec-out screencap -p > shots/api${API}_more_look.png
 for k in 1 2 3 4 5 6; do adb shell input swipe 500 1000 500 300 300; sleep 1.5; adb exec-out screencap -p > shots/api${API}_more_scroll_$k.png; done
 adb shell am start -n $M --es open_tab 3; sleep 3; for k in 1 2 3; do adb shell input swipe 500 1000 500 300 300; sleep 1.5; adb exec-out screencap -p > shots/api${API}_eq_scroll_$k.png; done
@@ -83,6 +83,31 @@ if [ "$API" = "fold" ]; then
   adb shell settings put system user_rotation 1; sleep 4; adb exec-out screencap -p > shots/api${API}_unfolded_land.png
   adb shell settings put system user_rotation 0; sleep 3
 fi
+# ---------- 0.9.12 ----------
+# new opening animations (slowed down so each step can be seen)
+for st in 7 8 9 10 11 12 13 14; do adb shell am start -n $M --ei preview_splash $st --ei splash_slow 6; sleep 1.2; adb exec-out screencap -p > shots/api${API}_splash12_${st}_a.png; sleep 2.2; adb exec-out screencap -p > shots/api${API}_splash12_${st}_b.png; sleep 6; done
+# clock face picker: must have a solid background and the Done bar (normal and cover screen)
+adb shell am start -n $M --es open_tab 4 --ez face_picker true; sleep 3; adb exec-out screencap -p > shots/api${API}_facepicker.png
+adb shell input swipe 500 1400 500 500 300; sleep 1.5; adb exec-out screencap -p > shots/api${API}_facepicker_2.png
+adb shell input keyevent 4; sleep 1
+adb shell am start -n $M --ez force_cover true --es open_tab 4 --ez face_picker true; sleep 3; adb exec-out screencap -p > shots/api${API}_facepicker_cover.png
+adb shell input keyevent 4; adb shell am start -n $M --ez force_cover false; sleep 2
+# Settings › More: the Font and Record Button sections must be gone
+adb shell am start -n $M --es open_tab 4; sleep 3; for k in 1 2 3 4 5 6 7 8; do adb shell input swipe 500 1300 500 300 300; sleep 1.2; adb exec-out screencap -p > shots/api${API}_more12_$k.png; done
+# the real playback test (3 minutes each for song, radio, podcast; screen off/on)
+bash tools/playtest.sh $API
+# Galaxy Z Fold8 sizes: inner screen upright (3:4), inner screen sideways (4:3), cover screen (10:16)
+adb shell "am start -n $M --es test_play_url 'file:///sdcard/Music/tj_test.wav' --es test_kind track --es open_tab 0"; sleep 4
+for sz in 1848x2448 2448x1848 1248x1972; do
+  adb shell wm size $sz; adb shell wm density 420; sleep 5
+  [ $sz = 1248x1972 ] && adb shell am start -n $M --ez force_cover true --es open_tab 0 || adb shell am start -n $M --ez force_cover false --es open_tab 0
+  sleep 4; adb exec-out screencap -p > shots/api${API}_fold8_${sz}_library.png
+  adb shell am start -n $M --es open_tab 1; sleep 3; adb exec-out screencap -p > shots/api${API}_fold8_${sz}_radio.png
+  adb shell am start -n $M --es open_tab 4; sleep 3; adb exec-out screencap -p > shots/api${API}_fold8_${sz}_more.png
+  adb shell settings put system font_scale 1.3; sleep 3; adb exec-out screencap -p > shots/api${API}_fold8_${sz}_bigtext.png; adb shell settings put system font_scale 1.0
+done
+adb shell wm size reset; adb shell wm density reset; adb shell am start -n $M --ez force_cover false; sleep 3
+adb shell input keyevent 85; sleep 1
 # phones with two screens print a warning line before the picture: cut it off
 python3 -c "
 import glob
