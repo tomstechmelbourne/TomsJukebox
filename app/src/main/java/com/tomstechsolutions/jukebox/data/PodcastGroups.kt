@@ -21,8 +21,9 @@ object PodcastGroups {
             "1539568321", "129684370", "1151970163", "1065019039", "1709182712", "1649296291",
             // 0.9.8: Suy Niệm Kinh Mân Côi · Radio TGP Hà Nội · Truyền Thông Dòng Tên · Tỉnh Dòng Chúa Cứu Thế Việt Nam
             "1856817410", "1486076129", "1584487075", "1579160895")),
-        // 0.9.10 Thánh Ca & Giờ Kinh: Tình Ca – Kinh Nguyện Mỗi Ngày · Thánh ca Dòng Xitô · Hymns of the Christian Church · Daily TV Mass · WSFI Catholic Radio
-        PodGroup("hymns", "Hymns & Prayer", "Thánh Ca & Giờ Kinh", listOf("6834661764", "1516748346", "1896670849", "1503989676", "1861572093")),
+        // 0.9.10 Thánh Ca & Giờ Kinh: Thánh ca Dòng Xitô · Hymns of the Christian Church · Daily TV Mass · WSFI Catholic Radio
+        // (5/12/2026: bỏ "Tình Ca – Kinh Nguyện Mỗi Ngày", trang đã khoá, báo 401)
+        PodGroup("hymns", "Hymns & Prayer", "Thánh Ca & Giờ Kinh", listOf("1516748346", "1896670849", "1503989676", "1861572093")),
         // 7News Just In · 9News · ABC News Daily · ABC AM · ABC PM · ABC The World Today · SBS News In Depth · The Morning Edition (The Age) ·
         // The Splash (Herald Sun) · That's ACA (A Current Affair) · LiSTNR Melbourne Local News · 3AW Mornings · The Conversation Hour (ABC Melbourne)
         // (10 News: không còn podcast tin tức nào đang cập nhật)

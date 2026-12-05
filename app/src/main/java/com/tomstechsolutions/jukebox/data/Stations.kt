@@ -3,7 +3,7 @@ package com.tomstechsolutions.jukebox.data
 import com.tomstechsolutions.jukebox.t
 
 /**
- * Built-in stations (109). Each one is looked up live on Radio Browser (radio-browser.info) by name when played,
+ * Built-in stations (checked 5/12/2026). Each one is looked up live on Radio Browser (radio-browser.info) by name when played,
  * so a station that changes its stream address keeps working; one that can't be found is shown as "Tạm Ngưng".
  */
 object Stations {
@@ -41,7 +41,7 @@ object Stations {
         Station("3ZZZ 92.3", "3ZZZ", "AU", "VIC", "community"),
         Station("JOY 94.9", "JOY 94.9", "AU", "VIC", "community"),
         Station("ABC Ballarat", "ABC Ballarat", "AU", "VIC", "talk"),
-        Station("ABC Sydney 702", "ABC Radio Sydney", "AU", "NSW", "talk"),
+        Station("ABC Sydney 702", "702 ABC Sydney", "AU", "NSW", "talk"),
         Station("2GB 873", "2GB", "AU", "NSW", "talk"),
         Station("KIIS 1065", "KIIS 1065", "AU", "NSW", "hits"),
         Station("Nova 96.9", "Nova 96.9", "AU", "NSW", "hits"),
@@ -52,7 +52,7 @@ object Stations {
         Station("2SER 107.3", "2SER", "AU", "NSW", "community"),
         Station("Hope 103.2", "Hope 103.2", "AU", "NSW", "community"),
         Station("ABC Newcastle", "ABC Radio Newcastle", "AU", "NSW", "talk"),
-        Station("ABC Brisbane 612", "ABC Radio Brisbane", "AU", "QLD", "talk"),
+        Station("ABC Brisbane 612", "612 ABC Brisbane", "AU", "QLD", "talk"),
         Station("4BC 882", "4BC", "AU", "QLD", "talk"),
         Station("ABC Gold Coast", "ABC Radio Gold Coast", "AU", "QLD", "talk"),
         Station("Nova 106.9", "Nova 106.9", "AU", "QLD", "hits"),
@@ -106,7 +106,7 @@ object Stations {
         Station("Smooth FM Adelaide", "Smooth FM Adelaide", "AU", "SA", "classic"),
         Station("Smooth FM Perth", "Smooth FM Perth", "AU", "WA", "classic"),
         Station("7HO FM Hobart", "7HOFM", "AU", "TAS", "classic"),
-        Station("Ultra 106.5 Hobart", "Ultra 106.5", "AU", "TAS", "hits"),
+        Station("Ultra 106.5 Hobart", "ultra106five", "AU", "TAS", "hits"),
         Station("ABC Alice Springs", "ABC Radio Alice Springs", "AU", "NT", "talk"),
         Station("SBS PopDesi", "SBS PopDesi", "AU", "NAT", "pop"),
         Station("Hà Nội Community Radio", "Hà Nội Community", "VN", "HN", "community"),
@@ -115,15 +115,14 @@ object Stations {
         Station("Bolsa Radio", "Bolsa Radio VN", "OS", "OS", "viet"),
         Station("Saigon Houston AM900", "Saigon Houston AM900", "OS", "OS", "viet"),
         Station("Saigon Radio 106.3 FM", "Saigon Radio 106.3", "OS", "OS", "viet"),
-        Station("Viet Washington DC", "VIET WASHINGTON DC", "OS", "OS", "viet"),
+        Station("Viet Washington DC", "VIET WASHINGTON DC", "OS", "OS", "viet", "http://varadio.serverroom.net:7968/;", 96, "MP3"),
         Station("Viet Radio 1560", "VIET RADIO 1560", "OS", "OS", "viet"),
         Station("TNT Atlanta Radio", "TNT Atlanta Radio", "OS", "OS", "viet"),
         Station("Kali Saigon", "KALI SAIGON", "OS", "OS", "viet"),
         Station("Zing Bolero", "ZING BOLERO", "OS", "OS", "viet"),
         Station("M Radio Vietnam", "M Radio Vietnam", "OS", "OS", "pop"),
-        // 0.9.8 – Tiếng Việt Ở Úc (link phát lấy từ trang của đài, kiểm tra 29/11/2026)
-        Station("Cherry Radio – Tin Tức & Giải Trí (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tin-tuc.mp3", 0, "MP3"),
-        Station("Cherry Radio – Trữ Tình & Tiền Chiến (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tru-tinh.mp3", 0, "MP3"),
+        // 0.9.8 – Tiếng Việt Ở Úc. 5/12/2026: 2 link của Cherry Radio giờ cùng chạy về 1 luồng, nên gộp lại 1 đài
+        Station("Cherry Radio (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tin-tuc.mp3", 128, "MP3"),
         // 0.9.8 – VOH và đài miền Nam (VOH: link của trang voh.com.vn)
         Station("VOH FM 99.9", "VOH FM 99.9", "VN", "VOH", "talk", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk05OS45LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.zVLoKcCW3tFLySpEQHcYh11PHIxk2ZE1pj5P-GFIm1I-/htvc/VOH-FM99.9.adm.tms/playlist.m3u8", 0, "AAC"),
         Station("VOH FM 95.6", "VOH FM 95.6", "VN", "VOH", "pop", "https://1011337676.vnns.net/-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmkiOiIvaHR2Yy9WT0gtRk05NS42LmFkbS50bXMvIiwiZXhwIjoxOTI0OTI1MjI4fQ.isr2nlUkXOPGSxT-KT8FcZQFCcXn58RZrCyqoB3zDGg-/htvc/VOH-FM95.6.adm.tms/playlist.m3u8", 0, "AAC"),
