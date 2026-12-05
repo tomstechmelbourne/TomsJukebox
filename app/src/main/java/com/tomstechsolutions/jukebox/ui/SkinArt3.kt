@@ -184,7 +184,7 @@ object SkinArt3 {
                     dstSize = androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt()))
                 else vg(0xFF3A2312, 0xFF101A33)
                 drawRect(Color(0x73000000))
-                val beam = h * 0.16f; drawRect(Brush.verticalGradient(listOf(Color(0xFF6B4526), Color(0xFF3A2312))), Size(w, beam))
+                val beam = h * 0.16f; drawRect(Brush.verticalGradient(listOf(Color(0xFF6B4526), Color(0xFF3A2312)), 0f, beam), size = Size(w, beam))
                 val n = (w / (h * 0.11f)).toInt().coerceIn(6, 30)
                 for (k in 0 until n) { val f = (k + 0.5f) / n; val q = Offset(w * f, beam + sin(f * Math.PI.toFloat() * 2) * h * 0.03f + h * 0.02f); bulb(q, k, clock, lv, 2.4f) }
                 star5(Offset(w * 0.92f, h * 0.45f), h * 0.08f * (1f + bass * 0.3f), Color(0xFFFFF3B0), 0.3f) }

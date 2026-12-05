@@ -29,7 +29,7 @@ object VnHours {
         Prog(setOf(Calendar.THURSDAY), 18 * 60, 19 * 60, "3ZZZ – Tiếng Việt", "3ZZZ (Có Giờ Tiếng Việt)", "3ZZZ 92.3 Melbourne", "Australia/Melbourne"),
         Prog(setOf(Calendar.SUNDAY), 18 * 60, 19 * 60, "4EB – Tiếng Việt", "4EB 98.1 (Brisbane)", "4EB 98.1 Brisbane", "Australia/Brisbane"),
         Prog(setOf(Calendar.FRIDAY), 20 * 60, 21 * 60, "4EB Global – Tiếng Việt", "4EB 98.1 (Brisbane)", "4EB Global (digital)", "Australia/Brisbane", unsure = true),
-        Prog(setOf(Calendar.SUNDAY), 21 * 60, 22 * 60, "Radio 2ooo – Tiếng Việt", "Radio 2ooo 98.5 (Sydney)", "Radio 2ooo 98.5 Sydney", "Australia/Sydney"),
+        Prog(setOf(Calendar.SUNDAY), 21 * 60, 22 * 60, "2TripleO (Radio 2ooo) – Tiếng Việt", "2TripleO 98.5 (Radio 2ooo, Sydney)", "2TripleO 98.5 Sydney", "Australia/Sydney"),
     )
 
     /** Start and end (millis) of the programme on the station-local day that holds [dayMillis]'s date. */
