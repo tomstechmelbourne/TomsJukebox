@@ -6,6 +6,11 @@ mkdir -p shots
 adb wait-for-device
 for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 5; done
 sleep 40
+# control: the same resize with only the home screen showing (no Tom's Jukebox)
+adb shell input keyevent 3; sleep 3
+adb shell wm density 315; sleep 3; adb shell wm size 1386x1848; sleep 10
+adb exec-out screencap -p > shots/c_home_resized.png; echo "CONTROL alive: $(adb shell echo yes)"
+adb shell wm size reset; adb shell wm density reset; sleep 8
 adb install -r -g "$APK" | tail -1
 adb shell pm grant com.tomstechsolutions.jukebox android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb logcat -c
