@@ -192,19 +192,19 @@ fun LockBigCard(now: Long, onClose: () -> Unit) {
             Box(Modifier.fillMaxWidth(0.82f).widthIn(max = 420.dp).aspectRatio(1f).clip(RoundedCornerShape(26.dp)).clickable(interactionSource = null, indication = null) { }
                 .background(Brush.linearGradient(Core.palette.value.map { Color(it) }))) {
                 Core.art.value?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } ?: JukeLogo(110.dp, Modifier.align(Alignment.Center))
-                Box(Modifier.fillMaxWidth().height(96.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3000000)))))
-                Column(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.basicMarquee())
-                    val sub = if (Core.kind.value == "radio") Core.radioSong.value.ifBlank { subLine() } else subLine()
-                    if (sub.isNotBlank()) Text(sub, color = Color(0xFFE6E6E6), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    // "Lời" button: the line being sung, updated by the player service
-                    val clock by rememberClock()
-                    val ly = if (Prefs.lockLyrics.value && Core.kind.value == "track" && clock >= 0f) com.tomstechsolutions.jukebox.playback.LockMedia.lyricLine else null
-                    if (!ly.isNullOrBlank()) Text("♪ $ly", color = Color(0xFFFFE0A0), fontSize = 13.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                }
+            }
+            // title under the cover (a drawn cover already carries its own words)
+            Column(Modifier.widthIn(max = 460.dp).padding(top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.basicMarquee())
+                val sub = if (Core.kind.value == "radio") Core.radioSong.value.ifBlank { subLine() } else subLine()
+                if (sub.isNotBlank()) Text(sub, color = Color(0xFFE6E6E6), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // "Lời" button: the line being sung, updated by the player service
+                val clock by rememberClock()
+                val ly = if (Prefs.lockLyrics.value && Core.kind.value == "track" && clock >= 0f) com.tomstechsolutions.jukebox.playback.LockMedia.lyricLine else null
+                if (!ly.isNullOrBlank()) Text("♪ $ly", color = Color(0xFFFFE0A0), fontSize = 13.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
             Column(Modifier.widthIn(max = 460.dp).clickable(interactionSource = null, indication = null) { }) {
-                Row(Modifier.fillMaxWidth().padding(top = 18.dp, start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp, start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(outputName(ctx), color = Color(0xFFE0E0E0), fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 1)
                     IconBtn(Gl.cast, Color.White, 22.dp) { openOutputSwitcher(ctx) }
                 }

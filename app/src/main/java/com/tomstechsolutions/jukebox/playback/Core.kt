@@ -121,7 +121,8 @@ object Core {
         val md = c.mediaMetadata
         val q = cur?.let { toQ(it) }
         title.value = md.title?.toString()?.ifBlank { null } ?: q?.title ?: ""
-        artist.value = md.artist?.toString()?.ifBlank { null } ?: q?.artist ?: ""
+        // the lock screen card puts the line being sung in the artist field ("♪ …"); the app shows the real artist
+        artist.value = md.artist?.toString()?.ifBlank { null }?.takeUnless { it.startsWith("♪ ") && q?.kind == "track" } ?: q?.artist ?: ""
         album.value = md.albumTitle?.toString()?.ifBlank { null } ?: q?.album ?: ""
         uri.value = q?.uri ?: ""
         kind.value = q?.kind ?: ""

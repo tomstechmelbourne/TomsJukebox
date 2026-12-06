@@ -221,7 +221,12 @@ fun Pill(modifier: Modifier = Modifier, big: Boolean, onOpen: () -> Unit = {}, o
                 }
                 .then(if (!gestures) Modifier else Modifier
                 .pointerInput(big) {
-                    detectDragGestures(onDragEnd = {
+                    // the big preview in Settings only takes sideways swipes, so the page still scrolls under a finger
+                    if (big) detectHorizontalDragGestures(onDragEnd = {
+                        if (Prefs.swipePill.value) { if (dragX < -80) Core.next() else if (dragX > 80) Core.prev() }
+                        dragX = 0f
+                    }, onDragCancel = { dragX = 0f }) { ch, d -> ch.consume(); dragX += d }
+                    else detectDragGestures(onDragEnd = {
                         if (kotlin.math.abs(dragX) > kotlin.math.abs(dragY)) { if (Prefs.swipePill.value) { if (dragX < -80) Core.next() else if (dragX > 80) Core.prev() } }
                         else if (!big && dragY < -50) onOpen()          // vuốt lên mở Đang Phát
                         dragX = 0f; dragY = 0f

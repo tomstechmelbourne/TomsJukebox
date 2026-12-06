@@ -162,7 +162,7 @@ object Prefs {
     val podGrid = p("pod_grid", false)
     val radioSort = p("radio_sort", "default")          // default / name / quality
     val radioRecent = p("radio_recent", "")             // last stations, newest first
-    val podResume = p("pod_resume", "")                 // JSON lines of episodes started                 // 0.9.13: Hiệu Ứng Chấm Thời Gian (99 = Ngẫu Nhiên)               // 0.9.12: thẻ nhạc kiểu cũ (tự bật nếu thẻ mới lỗi)
+    val podResume = p("pod_resume", "")                 // JSON lines of episodes started
     val lockLyrics = p("lock_lyrics", true)                 // lyric line on the lock screen card
     val otherEdge = p("other_edge", false)                  // 0.9.11: edge lighting for other music apps
     val otherEdgeOff = p("other_edge_off", "")              // packages left out, one per line

@@ -128,7 +128,7 @@ adb shell am start -n $M --es open_tab 0 --ez force_cover true; sleep 3; adb exe
 adb shell am start -n $M --ez force_cover false; sleep 2
 # swipe a row to the right (= ♥) on Radio
 adb shell am start -n $M --es open_tab 1; sleep 3
-adb shell input swipe $((W/6)) $((H/2)) $((W*5/6)) $((H/2)) 350; sleep 1.5; adb exec-out screencap -p > shots/api${API}_swipe_row.png
+adb shell input swipe $((W/6)) $((H*56/100)) $((W*5/6)) $((H*56/100)) 350; sleep 1.5; adb exec-out screencap -p > shots/api${API}_swipe_row.png
 # hold the Radio tab and drag it one place to the right (API 30+: motion events)
 NY=$(( H - $(dp 64) )); X1=$(( W * 3 / 10 )); X2=$(( W * 5 / 10 ))
 if [ "$API" != "24" ] && [ "$API" != "29" ]; then

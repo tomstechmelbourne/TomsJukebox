@@ -330,6 +330,6 @@ fun FlatControls(modifier: Modifier = Modifier, big: Dp = 64.dp) {
 fun LabeledBtn(id: Int, label: String, active: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(modifier.clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         G(id, if (active) ORANGE else Color.White, 22.dp)
-        Text(label, color = if (active) ORANGE else Color(0xFFE6E6EE), fontSize = 10.sp, maxLines = 1, softWrap = false)
+        Text(label, color = if (active) ORANGE else Color(0xFFE6E6EE), fontSize = 10.sp, letterSpacing = (-0.3).sp, maxLines = 1, softWrap = false)
     }
 }
