@@ -1,0 +1,48 @@
+=== track: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=3] notification=1 alive=yes
+  t=30s session=[state=3] notification=1 alive=yes
+  t=60s session=[state=3] notification=1 alive=yes
+  t=90s session=[state=3] notification=1 alive=yes
+  t=120s session=[state=3] notification=1 alive=yes
+  t=150s session=[state=3] notification=1 alive=yes
+  t=180s session=[state=3] notification=1 alive=yes
+  PASS track: played 3 minutes, notification showing the whole time
+=== radio: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=3] notification=1 alive=yes
+  t=30s session=[state=3] notification=1 alive=yes
+  t=60s session=[state=3] notification=1 alive=yes
+  t=90s session=[state=3] notification=1 alive=yes
+  t=120s session=[state=3] notification=1 alive=yes
+  t=150s session=[state=3] notification=1 alive=yes
+  t=180s session=[state=3] notification=1 alive=yes
+  PASS radio: played 3 minutes, notification showing the whole time
+=== podcast: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=3] notification=1 alive=yes
+  t=30s session=[state=3] notification=1 alive=yes
+  t=60s session=[state=3] notification=1 alive=yes
+  t=90s session=[state=3] notification=1 alive=yes
+  t=120s session=[state=3] notification=1 alive=yes
+  t=150s session=[state=3] notification=1 alive=yes
+  t=180s session=[state=3] notification=1 alive=yes
+  PASS podcast: played 3 minutes, notification showing the whole time
+=== screen off / on while playing
+  screen off 25 s: [state=3]  after screen on: [state=3]
+  PASS keeps playing with the screen off and on
+=== pause, screen off / on: must stay paused
+  after pause: [state=2]  after screen off/on: [state=2]
+  PASS stays paused (no playing by itself)
+=== play log (Nhật Ký Phát Nhạc) lines
+--------- beginning of main
+--------- beginning of system
+12-06 04:47:30.196  3643  3643 I TJPlayLog: dịch vụ phát nhạc bắt đầu · thẻ mới
+12-06 04:52:19.921  3643  3643 I TJPlayLog: ▶ phát — bấm / app
+12-06 04:52:31.280  3643  3643 I TJPlayLog: thẻ nhạc OK
+12-06 04:52:51.743  3643  3643 I TJPlayLog: thẻ nhạc OK
+12-06 04:52:58.349  3643  3643 I TJPlayLog: ⏸ dừng — bấm / app
+12-06 04:54:57.780  3643  3643 I TJPlayLog: ▶ phát — bấm / app
+12-06 04:55:06.928  3643  3643 I TJPlayLog: thẻ nhạc OK
+12-06 04:58:16.765  3643  3643 I TJPlayLog: thẻ nhạc OK
+12-06 05:01:36.577  3643  3643 I TJPlayLog: thẻ nhạc OK
+12-06 05:04:45.868  3643  3643 I TJPlayLog: thẻ nhạc OK
+12-06 05:05:12.656  3643  3643 I TJPlayLog: ⏸ dừng — bấm / app
+PLAYTEST PASS
