@@ -176,7 +176,8 @@ fun LockBigCard(now: Long, onClose: () -> Unit) {
     val ctx = LocalContext.current
     Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null) { onClose() }) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(Core.palette.value[0]).copy(alpha = 0.55f), Color(0xFF15110F), Color(0xFF0A0909)))))
-        Core.art.value?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(60.dp) else Modifier), contentScale = ContentScale.Crop, alpha = 0.3f) }
+        // blurred cover behind the card (Android 12+; older phones cannot blur, so they keep the plain colour)
+        if (Build.VERSION.SDK_INT >= 31) Core.art.value?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().blur(60.dp), contentScale = ContentScale.Crop, alpha = 0.3f) }
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 24.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 Column {
