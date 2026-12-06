@@ -1,0 +1,472 @@
++ true
+++ date +%T
++ echo '== 06:07:41'
+== 06:07:41
++ free -m
++ sed -n 2p
+Mem:           15983        5892        3546          45        6934       10090
++ ps -o rss=,comm= -C qemu-system-x86_64
+5074872 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:07:44'
+== 06:07:44
++ free -m
++ sed -n 2p
+Mem:           15983        6291        3035          45        7046        9691
++ ps -o rss=,comm= -C qemu-system-x86_64
+5082504 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:07:47'
+== 06:07:47
++ sed -n 2p
++ free -m
+Mem:           15983        6299        3021          45        7052        9683
++ ps -o rss=,comm= -C qemu-system-x86_64
+5124280 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:07:50'
+== 06:07:50
++ free -m
++ sed -n 2p
+Mem:           15983        6267        3052          45        7053        9715
++ ps -o rss=,comm= -C qemu-system-x86_64
+5124280 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:07:53'
+== 06:07:53
++ free -m
++ sed -n 2p
+Mem:           15983        6250        3054          45        7068        9732
++ ps -o rss=,comm= -C qemu-system-x86_64
+5126328 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:07:56'
+== 06:07:56
++ free -m
++ sed -n 2p
+Mem:           15983        6319        2985          45        7068        9663
++ ps -o rss=,comm= -C qemu-system-x86_64
+5217976 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:07:59'
+== 06:07:59
++ free -m
++ sed -n 2p
+Mem:           15983        6308        2961          45        7104        9674
++ ps -o rss=,comm= -C qemu-system-x86_64
+5232696 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:02'
+== 06:08:02
++ free -m
++ sed -n 2p
+Mem:           15983        6299        2946          45        7127        9683
++ ps -o rss=,comm= -C qemu-system-x86_64
+5267316 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:05'
+== 06:08:05
++ free -m
++ sed -n 2p
+Mem:           15983        6299        2946          45        7127        9683
++ ps -o rss=,comm= -C qemu-system-x86_64
+5304632 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:08'
+== 06:08:08
++ free -m
++ sed -n 2p
+Mem:           15983        6269        2972          45        7132        9713
++ ps -o rss=,comm= -C qemu-system-x86_64
+5317620 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:11'
+== 06:08:11
++ free -m
++ sed -n 2p
+Mem:           15983        6232        3007          45        7134        9750
++ ps -o rss=,comm= -C qemu-system-x86_64
+5317744 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:14'
+== 06:08:14
++ free -m
++ sed -n 2p
+Mem:           15983        6215        3013          45        7145        9767
++ ps -o rss=,comm= -C qemu-system-x86_64
+5333676 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:17'
+== 06:08:17
++ free -m
++ sed -n 2p
+Mem:           15983        6340        1043         121        9065        9642
++ ps -o rss=,comm= -C qemu-system-x86_64
+5411544 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:20'
+== 06:08:20
++ free -m
++ sed -n 2p
+Mem:           15983        6416         364         243        9790        9566
++ ps -o rss=,comm= -C qemu-system-x86_64
+5536276 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:23'
+== 06:08:23
++ free -m
++ sed -n 2p
+Mem:           15983        6334         187         243       10049        9648
++ ps -o rss=,comm= -C qemu-system-x86_64
+5536276 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:26'
+== 06:08:26
++ free -m
++ sed -n 2p
+Mem:           15983        6327         278         243        9965        9655
++ ps -o rss=,comm= -C qemu-system-x86_64
+5533344 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:29'
+== 06:08:29
++ free -m
++ sed -n 2p
+Mem:           15983        6320         283         243        9967        9662
++ ps -o rss=,comm= -C qemu-system-x86_64
+5533056 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:32'
+== 06:08:32
++ free -m
++ sed -n 2p
+Mem:           15983        6319         248         243       10003        9663
++ ps -o rss=,comm= -C qemu-system-x86_64
+5533056 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:35'
+== 06:08:35
++ free -m
++ sed -n 2p
+Mem:           15983        6310         300         243        9960        9672
++ ps -o rss=,comm= -C qemu-system-x86_64
+5533056 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:38'
+== 06:08:38
++ free -m
++ sed -n 2p
+Mem:           15983        6316         250         243       10003        9666
++ ps -o rss=,comm= -C qemu-system-x86_64
+5533056 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:41'
+== 06:08:41
++ free -m
++ sed -n 2p
+Mem:           15983        6330         309         244        9931        9652
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534096 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:44'
+== 06:08:44
++ free -m
++ sed -n 2p
+Mem:           15983        6343         293         244        9934        9639
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:47'
+== 06:08:47
++ free -m
++ sed -n 2p
+Mem:           15983        6321         278         244        9972        9661
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:50'
+== 06:08:50
++ free -m
++ sed -n 2p
+Mem:           15983        6310         202         244       10058        9672
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:53'
+== 06:08:53
++ free -m
++ sed -n 2p
+Mem:           15983        6317         243         244       10011        9665
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:56'
+== 06:08:56
++ free -m
++ sed -n 2p
+Mem:           15983        6312         259         244       10001        9670
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:08:59'
+== 06:08:59
++ free -m
++ sed -n 2p
+Mem:           15983        6310         211         244       10051        9672
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:02'
+== 06:09:02
++ free -m
++ sed -n 2p
+Mem:           15983        6314         180         244       10077        9668
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:05'
+== 06:09:05
++ free -m
++ sed -n 2p
+Mem:           15983        6305         175         244       10091        9677
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:08'
+== 06:09:08
++ free -m
++ sed -n 2p
+Mem:           15983        6291         245         244       10031        9691
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:11'
+== 06:09:11
++ free -m
++ sed -n 2p
+Mem:           15983        6293         243         244       10032        9689
++ ps -o rss=,comm= -C qemu-system-x86_64
+5534312 qemu-system-x86
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:14'
+== 06:09:14
++ free -m
++ sed -n 2p
+Mem:           15983        1017       12408          46        2921       14965
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:17'
+== 06:09:17
++ free -m
++ sed -n 2p
+Mem:           15983         987       12438          46        2921       14995
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:20'
+== 06:09:20
++ free -m
++ sed -n 2p
+Mem:           15983         963       12462          46        2921       15019
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:23'
+== 06:09:23
++ free -m
++ sed -n 2p
+Mem:           15983         951       12475          46        2921       15031
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:26'
+== 06:09:26
++ free -m
++ sed -n 2p
+Mem:           15983         952       12472          46        2922       15030
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:29'
+== 06:09:29
++ free -m
++ sed -n 2p
+Mem:           15983         953       12472          46        2922       15029
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:32'
+== 06:09:32
++ free -m
++ sed -n 2p
+Mem:           15983         952       12472          46        2922       15030
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:35'
+== 06:09:35
++ free -m
++ sed -n 2p
+Mem:           15983         951       12473          46        2922       15031
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:39'
+== 06:09:39
++ free -m
++ sed -n 2p
+Mem:           15983         952       12473          46        2922       15031
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:42'
+== 06:09:42
++ free -m
++ sed -n 2p
+Mem:           15983         950       12474          46        2922       15032
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:45'
+== 06:09:45
++ free -m
++ sed -n 2p
+Mem:           15983         944       12478          46        2924       15038
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:48'
+== 06:09:48
++ free -m
++ sed -n 2p
+Mem:           15983         949       12472          46        2925       15033
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:51'
+== 06:09:51
++ free -m
++ sed -n 2p
+Mem:           15983         950       12469          46        2927       15032
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:54'
+== 06:09:54
++ free -m
++ sed -n 2p
+Mem:           15983         927       12493          46        2927       15055
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:09:57'
+== 06:09:57
++ free -m
++ sed -n 2p
+Mem:           15983         927       12491          46        2929       15055
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:10:00'
+== 06:10:00
++ free -m
++ sed -n 2p
+Mem:           15983         927       12490          46        2929       15055
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:10:03'
+== 06:10:03
++ free -m
++ sed -n 2p
+Mem:           15983         930       12488          46        2929       15052
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
++ true
+++ date +%T
++ echo '== 06:10:06'
+== 06:10:06
++ free -m
++ sed -n 2p
+Mem:           15983         930       12488          46        2929       15052
++ ps -o rss=,comm= -C qemu-system-x86_64
++ sleep 3
