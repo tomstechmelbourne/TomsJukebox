@@ -329,7 +329,7 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
             }
         }
         // the neon glow: a blurred copy of the logo behind it (Android 12+ can blur; older phones keep the cloud only)
-        val logoSize = 120.dp
+        val logoSize = 240.dp   // about the size of the icon in Android's own splash, so there is no jump
         Box(Modifier.fillMaxSize(), contentAlignment = BiasAlignment(0f, -0.08f)) {
             if (neon > 0.02f && android.os.Build.VERSION.SDK_INT >= 31) Canvas(Modifier.size(logoSize).graphicsLayer {
                 scaleX = scale; scaleY = scale; alpha = neon.coerceIn(0f, 1f)

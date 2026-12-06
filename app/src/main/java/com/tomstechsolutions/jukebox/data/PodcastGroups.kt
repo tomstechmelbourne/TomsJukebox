@@ -47,7 +47,7 @@ object PodcastGroups {
             // 0.9.8: Sách Nói Chất Lượng Cao (Voiz FM) · Đọc Truyện Đêm Khuya (Tạp chí Người Hà Nội)
             "1557045854", "1885468467")),
         // 0.9.14 – Sách Nói Trọn Bộ: whole famous books read in many parts (part 1 first, plays on by itself)
-        PodGroup("books", "Whole Audiobooks", "Sách Nói Trọn Bộ", listOf("1779310614"), books = true, terms = listOf(
+        PodGroup("books", "Whole Audiobooks", "Sách Nói Trọn Bộ", emptyList(), books = true, terms = listOf(
             "Hôm nay tôi đọc" to "hom nay toi doc", "Sherlock Holmes sách nói" to "sherlock", "Tuyển tập Sách nói Harry Potter" to "harry potter",
             "Mật Mã Da Vinci" to "da vinci", "Nhà giả kim Paulo Coelho" to "gia kim", "Hoàng Tử Bé bản đầy đủ" to "hoang tu be",
             "Không Gia Đình" to "khong gia dinh", "Giết Con Chim Nhại" to "chim nhai", "Sách Nói Tiểu Thuyết" to "tieu thuyet",
