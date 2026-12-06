@@ -114,11 +114,6 @@ adb shell "am start -n $M --es test_play_url 'http://127.0.0.1:8765/test.wav' --
 D=$(adb shell wm size | tr -d '\r' | awk -F'[ x]' '/Physical/{print $3" "$4}'); W=${D% *}; H=${D#* }
 DEN=$(adb shell wm density | tr -d '\r' | awk '/Physical/{print $3}'); [ -z "$DEN" ] && DEN=420
 dp() { echo $(( $1 * DEN / 160 )); }
-# Now Playing kiểu B + labelled bottom row; every knob effect
-for fx in 0 1 2 3 4 5 6 7 8 9 10 11; do adb shell am start -n $M --ei knob_fx $fx --ez open_now true; sleep 2.5; adb exec-out screencap -p > shots/api${API}_knob_$fx.png; done
-adb shell am start -n $M --ei knob_fx 0 --ez open_now true; sleep 2
-adb shell am start -n $M --ez force_cover true --ez open_now true; sleep 3; adb exec-out screencap -p > shots/api${API}_now13_cover.png
-adb shell am start -n $M --ez force_cover false; sleep 2; adb shell input keyevent 4; sleep 1
 # the Now Bar in the app on each tab, the new lists
 for tb in 0 1 2; do adb shell am start -n $M --es open_tab $tb; sleep 3; adb exec-out screencap -p > shots/api${API}_tab13_$tb.png
   adb shell input swipe $((W/2)) $((H*2/3)) $((W/2)) $((H/3)) 400; sleep 1.5; adb exec-out screencap -p > shots/api${API}_tab13_${tb}_scrolled.png; done
@@ -145,6 +140,11 @@ adb shell am start -n $M --ez open_lock true; sleep 4; adb exec-out screencap -p
 adb shell input keyevent 4; sleep 1
 # Settings: the knob picker and the list settings
 adb shell am start -n $M --es open_tab 4; sleep 3; for k in 1 2 3 4 5 6; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; sleep 1.2; adb exec-out screencap -p > shots/api${API}_more13_$k.png; done
+# Now Playing kiểu B + labelled bottom row; every knob effect
+for fx in 0 2 5 6 7 8 9 11; do adb shell am start -n $M --ei knob_fx $fx --ez open_now true; sleep 2.5; adb exec-out screencap -p > shots/api${API}_knob_$fx.png; done
+adb shell am start -n $M --ei knob_fx 0 --ez open_now true; sleep 2
+adb shell am start -n $M --ez force_cover true --ez open_now true; sleep 3; adb exec-out screencap -p > shots/api${API}_now13_cover.png
+adb shell am start -n $M --ez force_cover false; sleep 2; adb shell input keyevent 4; sleep 1
 adb shell input keyevent 85; sleep 1
 pkill -f 'http.server 8765' || true
 # phones with two screens print a warning line before the picture: cut it off

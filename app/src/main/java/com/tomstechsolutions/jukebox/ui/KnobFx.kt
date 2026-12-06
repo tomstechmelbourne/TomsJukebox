@@ -120,10 +120,12 @@ object KnobFx {
                 val hue = (clock * 120f) % 360f
                 val c = if (style == 7) Color.hsv(hue, 0.9f, 1f) else col
                 segs.forEach { (a, e) -> if (e - a < 2f) return@forEach
-                    val brush = if (style == 7) Brush.horizontalGradient((0..6).map { Color.hsv((it * 55f + clock * 120f) % 360f, 0.9f, 1f) }, a, e) else null
+                    // Laser Bảy Màu: seven solid colour pieces (no gradient shader made every frame)
                     for ((wd, al) in listOf(26f to 0.18f, 14f to 0.38f, 7f to 0.85f)) {
                         val sw = wd.dp.toPx() / 3f * (1 + b * 0.25f)
-                        if (brush != null) drawLine(brush, Offset(a, y), Offset(e, y), sw, StrokeCap.Round, alpha = al * hum)
+                        if (style == 7) { val n = 7; val step = (e - a) / n
+                            for (k in 0 until n) drawLine(Color.hsv((k * 51f + clock * 120f) % 360f, 0.9f, 1f).copy(alpha = al * hum),
+                                Offset(a + step * k, y), Offset(a + step * (k + 1), y), sw, if (k == 0 || k == n - 1) StrokeCap.Round else StrokeCap.Butt) }
                         else drawLine(c.copy(alpha = al * hum), Offset(a, y), Offset(e, y), sw, StrokeCap.Round)
                     }
                     drawLine(Color.White.copy(alpha = 0.95f), Offset(a, y), Offset(e, y), 1.6.dp.toPx(), StrokeCap.Round) }
