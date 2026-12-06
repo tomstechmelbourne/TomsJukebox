@@ -1,6 +1,7 @@
 #!/bin/bash
 # Fold only: find what stops the emulator after the Fold8 resize.
 set -x
+V=$1
 APK=$(ls app/build/outputs/apk/release/*.apk | head -1); M=com.tomstechsolutions.jukebox/.ui.MainActivity
 mkdir -p shots
 adb wait-for-device
@@ -23,6 +24,13 @@ w.writeframes(b''.join(struct.pack('<hh',int(8000*math.sin(i/9)),int(8000*math.s
 ( exec python3 -m http.server 8765 > /dev/null 2>&1 & ); adb reverse tcp:8765 tcp:8765
 adb shell am start -n $M; sleep 12
 adb shell "am start -n $M --es test_play_url 'http://127.0.0.1:8765/test.wav' --es test_kind track"; sleep 8
+case $V in
+  pill_simple) adb shell am start -n $M --ei knob_fx 4 --es player_style pill ;;
+  nowbar_simple) adb shell am start -n $M --ei knob_fx 4 --es player_style nowbar ;;
+  pill_glow) adb shell am start -n $M --ei knob_fx 0 --es player_style pill ;;
+  paused) adb shell input keyevent 85 ;;
+esac
+sleep 5
 adb exec-out screencap -p > shots/f0_start.png
 step() { echo "### STEP $1 $(date +%T)"; adb shell dumpsys meminfo com.tomstechsolutions.jukebox | grep -E "TOTAL|Graphics|GL" | head -4; adb exec-out screencap -p > shots/f_$1.png; }
 adb shell wm density 315; sleep 3; step density

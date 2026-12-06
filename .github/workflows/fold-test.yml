@@ -7,6 +7,10 @@ permissions:
 jobs:
   fold:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [ pill_simple, nowbar_simple, pill_glow, paused ]
     steps:
       - uses: actions/checkout@v4
       - name: Get APK
@@ -33,10 +37,10 @@ jobs:
           cores: 4
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/foldtest.sh
+          script: bash tools/foldtest.sh ${{ matrix.v }}
       - name: Save
         if: always()
         run: |
           mkdir -p s && cp -r shots/* s/ 2>/dev/null || true; dmesg 2>/dev/null | tail -30 > s/dmesg.txt || true
-          cd s && git init -q && git checkout -q -b shots-foldtest && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots" || exit 0
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" shots-foldtest
+          cd s && git init -q && git checkout -q -b shots-ft-${{ matrix.v }} && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots" || exit 0
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" shots-ft-${{ matrix.v }}
