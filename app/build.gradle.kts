@@ -18,8 +18,8 @@ android {
         applicationId = "com.tomstechsolutions.jukebox"
         minSdk = 24
         targetSdk = tjSdk
-        versionCode = 9120
-        versionName = "0.9.12-beta"
+        versionCode = 9130
+        versionName = "0.9.13-beta"
         vectorDrawables { useSupportLibrary = true }
     }
 
