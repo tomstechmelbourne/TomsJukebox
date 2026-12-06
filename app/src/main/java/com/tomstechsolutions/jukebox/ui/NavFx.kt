@@ -69,6 +69,7 @@ import com.tomstechsolutions.jukebox.playback.Core
 import com.tomstechsolutions.jukebox.t
 import kotlin.math.PI
 import kotlin.math.abs
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.BiasAlignment
 import kotlin.math.cos
 import kotlin.math.exp
@@ -301,7 +302,7 @@ fun AnimatedSplash(styleIn: Int, onDone: () -> Unit) {
     } else floatArrayOf(0.31f, 0.69f, 1f, 0.69f, 0.31f)
 
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - open }
-        .pointerInput(Unit) { androidx.compose.foundation.gestures.detectTapGestures { finish() } }) {
+        .pointerInput(Unit) { detectTapGestures { finish() } }) {
         // background + the soft cloud of light behind the logo + snow / petals
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Brush.verticalGradient(listOf(ICON_NAVY2, ICON_NAVY)))

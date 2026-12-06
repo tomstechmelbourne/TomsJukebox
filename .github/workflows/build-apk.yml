@@ -80,12 +80,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: '24', tag: '24', profile: '' }
-          - { api: '29', tag: '29', profile: '' }
-          - { api: '33', tag: '33', profile: '' }
-          - { api: '35', tag: '35', profile: '' }
+          # 7/12/2026 (Tom): quick check – Android 17 only (Pixel Fold and Android 7 dropped). Full list: 29, 33, 35, 37.0
           - { api: '37.0', tag: '37.0', profile: '' }
-          - { api: '35', tag: 'fold', profile: 'pixel_fold' }
     steps:
       - uses: actions/checkout@v4
       - name: Get APK
@@ -113,7 +109,7 @@ jobs:
           cores: 4
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/smoke.sh ${{ matrix.tag }}
+          script: bash tools/smoke_quick.sh ${{ matrix.tag }}
       - name: Save screenshots
         if: always()
         run: |

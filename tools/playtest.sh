@@ -48,7 +48,7 @@ run() {   # kind url
   adb shell "am start -n $M --es test_play_url '$url' --es test_kind $kind --es open_tab 0" >/dev/null
   sleep 6
   local bad=0
-  for k in 0 1 2 3 4 5 6; do
+  N=${PT_CHECKS:-7}; for k in $(seq 0 $((N-1))); do
     s=$(state); n=$(notif); a=$(alive)
     say "  t=$((k*30))s session=[$s] notification=$n alive=$a"
     case "$s" in *PLAYING*|*"(3)"*|"state=3") ;; *) bad=1 ;; esac
@@ -56,9 +56,9 @@ run() {   # kind url
     [ "$a" = yes ] || bad=1
     [ $k = 1 ] && { adb exec-out screencap -p > shots/api${API}_play_${kind}.png
                     adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > shots/api${API}_play_${kind}_notif.png; adb shell cmd statusbar collapse; }
-    [ $k -lt 6 ] && sleep 30
+    [ $k -lt $((N-1)) ] && sleep 30
   done
-  if [ $bad = 0 ]; then say "  PASS $kind: played 3 minutes, notification showing the whole time"; else say "  FAIL $kind"; ok=0; fi
+  if [ $bad = 0 ]; then say "  PASS $kind: played $(( (N-1)/2 )) minute(s), notification showing the whole time"; else say "  FAIL $kind"; ok=0; fi
 }
 
 run track "http://127.0.0.1:8765/test.wav"
