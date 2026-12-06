@@ -203,6 +203,16 @@ object Core {
     }
 
     /** 0.9.13: episodes started, newest first (for "Đang Nghe Dở" and "Nghe Tiếp"). */
+    /** Episodes put in the queue, so a part that starts by itself still shows in "Đang Nghe Dở". */
+    val queuedEps = HashMap<String, Episode>()
+    private var lastEp: String? = null
+    /** A part that ran to its end on its own counts as listened, so "Nghe Tiếp Phần …" moves on. */
+    fun onEpisodeStarts(url: String, auto: Boolean) {
+        if (auto) lastEp?.let { if (it != url) PodStore.setPlayed(it, true) }
+        lastEp = if (url in queuedEps) url else null
+        queuedEps[url]?.let { rememberEpisode(it) }
+    }
+
     fun rememberEpisode(e: Episode) {
         try {
             val o = org.json.JSONObject().put("t", e.title).put("u", e.url).put("d", e.date).put("s", e.durationS).put("p", e.podcast).put("i", e.image)
@@ -236,12 +246,16 @@ object Core {
     }
 
     /** Plays a podcast episode: the downloaded file if there is one, from where it stopped, at the channel's own speed. */
-    fun playEpisode(e: Episode, fromStart: Boolean = false) {
+    fun playEpisode(e: Episode, fromStart: Boolean = false, next: List<Episode> = emptyList()) {
         val c = controller ?: return
         rememberEpisode(e)
         station.value = null
         val start = if (fromStart) 0L else PodStore.pos(e.url).takeIf { it > 0 } ?: (PodStore.skip(e.podcast) * 1000L)
-        c.setMediaItem(episodeItem(e), start)
+        // 0.9.14 Sách Nói: the next parts go in the queue so the book plays on by itself
+        val more = next.filter { !PodStore.played(it.url) }.take(40)
+        (listOf(e) + more).forEach { queuedEps[it.url] = it }; lastEp = e.url
+        if (more.isEmpty()) c.setMediaItem(episodeItem(e), start)
+        else c.setMediaItems((listOf(e) + more).map { episodeItem(it) }, 0, start)
         c.setPlaybackSpeed(PodStore.speed(e.podcast))
         c.prepare(); c.play()
     }

@@ -72,7 +72,7 @@ fun MoreExtras(act: MainActivity, th: JTheme) {
             Chip(t("Fast", "Nhanh"), Prefs.splashFast.value, th) { Prefs.splashFast.value = true }
             Chip(t("Normal", "Vừa"), !Prefs.splashFast.value, th) { Prefs.splashFast.value = false }
         }
-        SwitchRow(t("Vibrate When The Icon Bounces", "Rung Nhẹ Khi Icon Nảy"), th, Prefs.splashHaptic.value) { Prefs.splashHaptic.value = it }
+        SwitchRow(t("Vibrate When The Icon Turns Sharp", "Rung Nhẹ Khi Icon Nét Lại"), th, Prefs.splashHaptic.value) { Prefs.splashHaptic.value = it }
         Text(t("Opening Sound", "Âm Thanh Mở App"), color = th.text, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
         Text(t("About one second, in time with the bars. Silent when the phone is on silent or vibrate, or when music is already playing.",
             "Khoảng 1 giây, khớp với lúc sóng âm nhảy. Tự im khi máy để im lặng / rung, hoặc khi đang có nhạc phát."), color = th.muted, fontSize = 12.sp)

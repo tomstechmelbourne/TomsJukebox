@@ -45,7 +45,7 @@ object Podcasts {
         p.copy(feed = r?.optString("feedUrl").orEmpty())
     }
 
-    suspend fun episodes(p0: Podcast): List<Episode> = withContext(Dispatchers.IO) {
+    suspend fun episodes(p0: Podcast, book: Boolean = false): List<Episode> = withContext(Dispatchers.IO) {
         val p = resolve(p0)
         val xml = Net.get(p.feed, 15000)
         val parser = Xml.newPullParser()
@@ -88,6 +88,9 @@ object Podcasts {
             ev = parser.next()
         }
         info[p.feed] = ChannelInfo(cDesc, cLink, cLang, out.size, out.maxOfOrNull { it.first } ?: 0L)
+        // 0.9.14 Sách Nói: a book is read from part 1 – oldest first, every part kept; parts with the same date keep the feed's
+        // order (most feeds list the newest first, so it is turned round)
+        if (book) return@withContext out.withIndex().sortedWith(compareBy({ it.value.first }, { -it.index })).map { it.value.second }
         // Feeds don't all list the newest episode first: sort by date, newest first, then keep 300.
         out.sortedByDescending { it.first }.take(300).map { it.second }
     }

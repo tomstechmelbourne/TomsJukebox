@@ -8,7 +8,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** A group of suggested channels, by their Apple Podcasts id (checked with tools/check_podcasts.py at build time). */
-data class PodGroup(val key: String, val en: String, val vi: String, val ids: List<String>, val news: Boolean = false) { val name get() = t(en, vi) }
+data class PodGroup(val key: String, val en: String, val vi: String, val ids: List<String>, val news: Boolean = false,
+                    /** 0.9.14: channels found by name (search term → words the title must contain, without accents) – a channel that is gone is just left out. */
+                    val terms: List<Pair<String, String>> = emptyList(), val books: Boolean = false) { val name get() = t(en, vi) }
 
 /** The suggested channel groups on the Podcast page. */
 object PodcastGroups {
@@ -44,6 +46,18 @@ object PodcastGroups {
             "1538340531", "6814196004", "1702660933", "1567914655", "1671433065", "1734826819", "1517025287",
             // 0.9.8: Sách Nói Chất Lượng Cao (Voiz FM) · Đọc Truyện Đêm Khuya (Tạp chí Người Hà Nội)
             "1557045854", "1885468467")),
+        // 0.9.14 – Sách Nói Trọn Bộ: whole famous books read in many parts (part 1 first, plays on by itself)
+        PodGroup("books", "Whole Audiobooks", "Sách Nói Trọn Bộ", listOf("1779310614"), books = true, terms = listOf(
+            "Hôm nay tôi đọc" to "hom nay toi doc", "Sherlock Holmes sách nói" to "sherlock", "Tuyển tập Sách nói Harry Potter" to "harry potter",
+            "Mật Mã Da Vinci" to "da vinci", "Nhà giả kim Paulo Coelho" to "gia kim", "Hoàng Tử Bé bản đầy đủ" to "hoang tu be",
+            "Không Gia Đình" to "khong gia dinh", "Giết Con Chim Nhại" to "chim nhai", "Sách Nói Tiểu Thuyết" to "tieu thuyet",
+            "Truyện Full Audio" to "truyen full", "Nghe Sách Mỗi Ngày" to "nghe sach", "Trạm Sách Audio" to "tram sach")),
+        // 0.9.14 – Đọc Truyện: short stories and readings (Đài Hà Nội, VOV …)
+        PodGroup("readstory", "Story Reading", "Đọc Truyện", listOf("1520504264"), terms = listOf(
+            "Đài Hà Nội Đọc truyện đêm khuya" to "doc truyen dem khuya", "VOV Đọc truyện đêm khuya" to "doc truyen dem khuya",
+            "Góc Sách Nói" to "goc sach noi", "Thích Nghe Truyện" to "thich nghe truyen", "Truyện Của Bà Ngoại" to "ba ngoai",
+            "Đọc truyện kinh điển đêm khuya" to "kinh dien", "Nằm nghe đọc truyện Hathaya" to "hathaya", "Read with me Hạnh" to "read with me",
+            "Truyện Dài Truyện Ngắn Lộc Lá" to "truyen dai")),
         // 0.9.8 – Tìm Hiểu Nước Úc (SBS) · Du Học "Không Filter" (SBS) · Podcast VietNamNet · VOV Tin Nhanh 24h · VOV Khoa Học Công Nghệ ·
         // Have A Sip · Vietnam Innovators (Tiếng Việt) · Sức Khỏe & Lối Sống · Luyện Nghe Tiếng Anh Hàng Ngày
         PodGroup("vnlife", "Life, Health & Tech (Vietnamese)", "Đời Sống, Sức Khỏe & Công Nghệ", listOf("1721476059", "1875832810", "1695535499", "1448603366", "1449746571",
@@ -73,6 +87,19 @@ object PodcastGroups {
         return ids.mapNotNull { got[it] }.filter { it.feed.isNotBlank() }
     }
 
+    private fun norm(x: String) = java.text.Normalizer.normalize(x.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace('đ', 'd')
+
+    /** 0.9.14: finds channels by name in the Vietnamese then Australian store; a title must contain the given words. */
+    private suspend fun byTerms(terms: List<Pair<String, String>>): List<Podcast> {
+        val out = ArrayList<Podcast>()
+        for ((term, must) in terms) {
+            val hit = listOf("vn", "au", "us").firstNotNullOfOrNull { c ->
+                try { Podcasts.searchIn(term, c, 8).firstOrNull { norm(it.title).contains(must) && it.feed.isNotBlank() } } catch (_: Exception) { null } }
+            if (hit != null && out.none { it.feed == hit.feed }) out += hit
+        }
+        return out
+    }
+
     /** Looks the groups up (one request per group), keeping the answer for a day so the page opens fast. */
     suspend fun load(ctx: Context, onGroup: (String, List<Podcast>) -> Unit) = withContext(Dispatchers.IO) {
         val sp = ctx.getSharedPreferences("pod_groups5", Context.MODE_PRIVATE)
@@ -80,7 +107,8 @@ object PodcastGroups {
         var all = true
         for (g in list) {
             val cached = if (fresh) sp.getString(g.key, null)?.let { fromJson(it) } else null
-            val l = if (!cached.isNullOrEmpty()) cached else lookup(g.ids, g.news).also { if (it.isNotEmpty()) sp.edit().putString(g.key, toJson(it)).apply() else all = false }
+            val l = if (!cached.isNullOrEmpty()) cached else (lookup(g.ids, g.news) + byTerms(g.terms)).distinctBy { it.feed }.also { if (it.isNotEmpty()) sp.edit().putString(g.key, toJson(it)).apply() else all = false }
+            if (g.books) Books.markAuto(l)
             val l2 = if (g.key == "vnnews") l + chanTroiMoi(sp) else l
             withContext(Dispatchers.Main) { onGroup(g.key, l2) }
         }

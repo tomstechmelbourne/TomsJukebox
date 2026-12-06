@@ -147,6 +147,7 @@ class MainActivity : ComponentActivity() {
             tab.intValue = 2; openNow.value = false
         }
         i.getStringExtra("open_tab")?.toIntOrNull()?.let { tab.intValue = it; openNow.value = false }
+        i.getIntExtra("open_book", -1).takeIf { it >= 0 }?.let { PodcastNav.openBook.value = it; tab.intValue = 2; openNow.value = false }   // emulator test
         if (i.getBooleanExtra("open_sleep", false)) showSleep.value = true
         // used by the emulator test to look at the new pages
         i.getIntExtra("apply_pack", -1).takeIf { it in Motifs.list.indices }?.let { Motifs.applyPack(it) }

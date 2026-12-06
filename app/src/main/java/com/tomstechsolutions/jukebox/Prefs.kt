@@ -62,7 +62,7 @@ object Prefs {
     val navFx = p("nav_fx", "glow")               // hiệu ứng thanh điều hướng, nhiều kiểu cách nhau dấu phẩy
     val navHaptic = p("nav_haptic", true)
     val fxSpeed = p("fx_speed", 1.0f)
-    val splashStyle = p("splash_style2", 5)   // 0.9.12: Ngẫu Nhiên by default;       // 0 Icon Nở Ra .. 4 Theo Màu Ảnh Bìa, 5 Ngẫu Nhiên, 6 Tai Nghe Đánh Thức (mặc định từ 0.9.8)
+    val splashStyle = p("splash_style3", 4)   // 0.9.14: 0–3 Nhoè Rồi Nét (A/B/C/D), 4 Ngẫu Nhiên (mặc định); các kiểu cũ đã bỏ
     val splashSound = p("splash_sound", 11)       // 0 tắt … 10, 11 = Ngẫu Nhiên (default from 0.9.12)
     val splashVol = p("splash_vol", 0.7f)
     val splashOn = p("splash_on", true)

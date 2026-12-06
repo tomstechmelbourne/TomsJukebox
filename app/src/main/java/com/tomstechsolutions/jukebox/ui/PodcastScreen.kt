@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,6 +68,7 @@ import kotlinx.coroutines.launch
 object PodcastNav {
     val openQuery = mutableStateOf("")
     val openPodcast = mutableStateOf<Podcast?>(null)       // from a pinned shortcut or a "new episode" alert
+    val openBook = mutableStateOf(-1)                        // emulator test: open the n-th channel of "Sách Nói Trọn Bộ" once it has loaded
 }
 
 private val topics = listOf(
@@ -145,15 +147,21 @@ fun PodcastScreen(th: JTheme) {
             r.firstOrNull { it.title.contains("SBS", true) && it.title.contains("Viet", true) }?.let { open = it }
         }
     }
+    LaunchedEffect(PodcastNav.openBook.value, groups["books"]) { val n = PodcastNav.openBook.value; val l = groups["books"]
+        if (n >= 0 && !l.isNullOrEmpty()) { open = l[n.coerceAtMost(l.size - 1)]; PodcastNav.openBook.value = -1 } }
     LaunchedEffect(PodcastNav.openPodcast.value) { PodcastNav.openPodcast.value?.let { open = it; PodcastNav.openPodcast.value = null } }
     LaunchedEffect(open) {
         val p0 = open ?: return@LaunchedEffect
         if (p0.feed.isBlank()) { val r = try { Podcasts.resolve(p0) } catch (_: Exception) { p0 }; if (r.feed.isNotBlank()) { open = r; return@LaunchedEffect } }
         busy = true; eps = emptyList(); msg = ""
         if (p0.feed in Prefs.podNew.value) Prefs.podNew.value = Prefs.podNew.value.split('\n').filter { it.isNotBlank() && it != p0.feed }.joinToString("\n")
-        eps = try { Podcasts.episodes(p0) } catch (_: Exception) { msg = t("Couldn't load this podcast.", "Không tải được podcast này."); emptyList() }
+        eps = try { Podcasts.episodes(p0, com.tomstechsolutions.jukebox.data.Books.isBook(p0.feed)) } catch (_: Exception) { msg = t("Couldn't load this podcast.", "Không tải được podcast này."); emptyList() }
         busy = false
     }
+    // 0.9.14: switching "Nghe Theo Thứ Tự" reloads the list in the new order
+    val bookTick = com.tomstechsolutions.jukebox.data.Books.tick.intValue
+    LaunchedEffect(bookTick) { val p0 = open; if (bookTick > 0 && p0 != null && p0.feed.isNotBlank()) {
+        eps = try { Podcasts.episodes(p0, com.tomstechsolutions.jukebox.data.Books.isBook(p0.feed)) } catch (_: Exception) { eps } } }
     BackHandler(open != null) { open = null }
     BackHandler(selecting) { selecting = false; selected = emptyMap() }
 
@@ -171,7 +179,8 @@ fun PodcastScreen(th: JTheme) {
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         val p = open
         if (p != null) { ChannelPage(p, eps, busy, msg, th, onBack = { open = null }, onMenu = { menuFor = p }, onEpLong = { epMenu = it },
-            onLatest = { eps.firstOrNull()?.let { Core.playEpisode(it) } }); return@Column }
+            onLatest = { if (com.tomstechsolutions.jukebox.data.Books.isBook(p.feed)) bookPlay(eps, bookResume(eps))
+                else eps.firstOrNull()?.let { Core.playEpisode(it) } }); return@Column }
 
         if (selecting) Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(th.accent.copy(alpha = 0.18f)).padding(6.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -254,6 +263,9 @@ fun PodcastScreen(th: JTheme) {
             (if (PodStore.notifyOn(mp)) "🔔  " + t("New Episode Alerts: On", "Báo Tập Mới: Đang Bật") else "🔕  " + t("Alert Me About New Episodes", "Báo Tập Mới")) to { scope.launch { val r = try { Podcasts.resolve(mp) } catch (_: Exception) { mp }; if (r.feed.isNotBlank()) PodStore.toggleNotify(ctx, r) } },
             (if (PodStore.autoDlOn(mp)) "⬇  " + t("Auto Download (Wi-Fi): On", "Tải Tự Động (Wi-Fi): Đang Bật") else "⬇  " + t("Auto Download New Episodes (Wi-Fi)", "Tải Tự Động Tập Mới (Wi-Fi)")) to {
                 scope.launch { val r = try { Podcasts.resolve(mp) } catch (_: Exception) { mp }; if (r.feed.isNotBlank()) PodStore.toggleAutoDl(ctx, r) } },
+            (if (com.tomstechsolutions.jukebox.data.Books.isBook(mp.feed)) "📖  " + t("Play In Order (Audiobook): On", "Nghe Theo Thứ Tự (Sách Nói): Đang Bật")
+                else "📖  " + t("Play In Order From Part 1 (Audiobook)", "Nghe Theo Thứ Tự Từ Phần 1 (Sách Nói)")) to {
+                scope.launch { val r = try { Podcasts.resolve(mp) } catch (_: Exception) { mp }; if (r.feed.isNotBlank()) com.tomstechsolutions.jukebox.data.Books.toggle(r) } },
             "➕  " + t("Add Latest To Queue", "Thêm Vào Danh Sách Chờ") to { latest(mp) { Core.queueEpisode(it) } },
             (if (PodSave.autoSaveOn(mp)) "⏰  " + t("Auto-Save New Episodes: On", "Tự Lưu Tập Mới Vào Bản Thâu: Đang Bật") else "⏰  " + t("Auto-Save Each New Episode To Recordings", "Tự Lưu Tập Mới Mỗi Ngày Vào Bản Thâu Âm")) to {
                 scope.launch { val r = try { Podcasts.resolve(mp) } catch (_: Exception) { mp }; if (r.feed.isNotBlank()) { val was = PodSave.autoSaveOn(r); PodSave.toggleAutoSave(ctx, r)
@@ -322,6 +334,8 @@ private fun ChannelPage(p: Podcast, eps: List<Episode>, busy: Boolean, msg: Stri
     @Suppress("UNUSED_VARIABLE") val k = Prefs.podcasts.state.value + Prefs.podPlayed.state.value
     val sub = Podcasts.subscribed().any { it.feed == p.feed }
     val collapsed = list.firstVisibleItemIndex > 0
+    @Suppress("UNUSED_VARIABLE") val bt = com.tomstechsolutions.jukebox.data.Books.tick.intValue
+    val book = com.tomstechsolutions.jukebox.data.Books.isBook(p.feed)
     Column {
         Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(Gl.back, th.text, pad = 12.dp) { onBack() }
@@ -338,11 +352,14 @@ private fun ChannelPage(p: Podcast, eps: List<Episode>, busy: Boolean, msg: Stri
                         Text(p.title, color = th.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (p.author.isNotBlank()) Text(p.author, color = th.muted, fontSize = 13.sp, maxLines = 1)
                         val total = Podcasts.info[p.feed]?.count ?: eps.size
-                        if (eps.isNotEmpty()) Text(t("$total episodes", "$total tập") + if (total > eps.size) t(" (newest ${eps.size} shown)", " (hiện ${eps.size} tập mới nhất)") else "", color = th.muted, fontSize = 12.sp)
+                        if (eps.isNotEmpty()) Text(if (book) t("📖 Audiobook · ${eps.size} parts, part 1 first", "📖 Sách nói · ${eps.size} phần, phần 1 nằm đầu")
+                            else t("$total episodes", "$total tập") + if (total > eps.size) t(" (newest ${eps.size} shown)", " (hiện ${eps.size} tập mới nhất)") else "", color = th.muted, fontSize = 12.sp)
                     }
                 }
                 FlowRow {
-                    Btn("▶ " + t("Play Latest", "Phát Mới Nhất"), th, primary = true) { onLatest() }
+                    if (book) { val r = bookResume(eps); Btn("▶ " + (if (r <= 0 && PodStore.pos(eps.getOrNull(0)?.url ?: "") <= 0) t("Start From Part 1", "Nghe Từ Phần 1")
+                        else t("Continue Part ${r + 1}", "Nghe Tiếp Phần ${r + 1}")), th, primary = true) { onLatest() } }
+                    else Btn("▶ " + t("Play Latest", "Phát Mới Nhất"), th, primary = true) { onLatest() }
                     Btn(if (sub) "★ " + t("Following", "Đang Theo Dõi") else "☆ " + t("Follow", "Theo Dõi"), th) { Podcasts.toggle(p) }
                 }
                 val newest = Podcasts.info[p.feed]?.newest ?: 0L
@@ -353,12 +370,12 @@ private fun ChannelPage(p: Podcast, eps: List<Episode>, busy: Boolean, msg: Stri
                 if (busy) Text(t("Loading episodes…", "Đang tải các tập…"), color = th.muted)
                 if (msg.isNotBlank()) Text(msg, color = th.muted, fontSize = 12.sp)
             }
-            items(eps) { e ->
+            itemsIndexed(eps) { idx, e ->
                 val played = PodStore.played(e.url); val local = PodStore.localFile(ctx, e) != null; val pos = PodStore.pos(e.url)
-                val info = listOfNotNull(e.date.ifBlank { null }, if (e.durationS > 0) fmtTime(e.durationS * 1000) else null,
+                val info = listOfNotNull(if (book) t("Part ${idx + 1}/${eps.size}", "Phần ${idx + 1}/${eps.size}") else null, e.date.ifBlank { null }, if (e.durationS > 0) fmtTime(e.durationS * 1000) else null,
                     if (pos > 0) "⏸ " + fmtTime(pos) else null, if (local) "⬇" else null, if (played) "✓" else null).joinToString(" · ")
                 Row2((if (played) "✓ " else "") + e.title, info, th, selected = Core.uri.value == e.url, leading = { Cover(e.image, 0, 48.dp, th) },
-                    trailing = { IconBtn(Gl.play, th.text, 22.dp) { Core.playEpisode(e) } }, onLong = { onEpLong(e) }) { Core.playEpisode(e) }
+                    trailing = { IconBtn(Gl.play, th.text, 22.dp) { if (book) bookPlay(eps, idx) else Core.playEpisode(e) } }, onLong = { onEpLong(e) }) { if (book) bookPlay(eps, idx) else Core.playEpisode(e) }
             }
             item { Spacer(Modifier.height(24.dp)) }
         }
@@ -394,3 +411,8 @@ private fun share(ctx: android.content.Context, p: Podcast) {
 
 @Composable
 private fun GroupTitle(s: String, th: JTheme) = Text(s, color = th.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
+
+/** 0.9.14 Sách Nói: plays part [idx] and puts the following parts in the queue so the book plays on by itself. */
+fun bookPlay(eps: List<Episode>, idx: Int) { val e = eps.getOrNull(idx) ?: return; Core.playEpisode(e, next = eps.drop(idx + 1)) }
+/** Where to carry on: the first part not finished (part 1 for a new book). */
+fun bookResume(eps: List<Episode>): Int = eps.indexOfFirst { !PodStore.played(it.url) }.let { if (it < 0) 0 else it }

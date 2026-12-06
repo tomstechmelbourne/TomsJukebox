@@ -84,6 +84,7 @@ class PlaybackService : MediaSessionService() {
                 Core.saveQueue(); updateWidgets()
                 LockMedia.reconnecting = false; LockMedia.paused = null; retries = 0
                 mediaItem?.mediaId?.let { id -> if (id.startsWith("content:") || id.startsWith("file:")) com.tomstechsolutions.jukebox.ui.PlayStats.add(id) }   // 0.9.13 Nghe Nhiều
+                mediaItem?.mediaId?.let { Core.onEpisodeStarts(it, reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) }   // 0.9.14: next part of a book → Đang Nghe Dở
                 Core.radioSong.value = ""   // 0.9.12: the last station's song name must not stay on the new station's card
                 main.postDelayed({ refreshButtons(); loadLyrics() }, 300)
             }
