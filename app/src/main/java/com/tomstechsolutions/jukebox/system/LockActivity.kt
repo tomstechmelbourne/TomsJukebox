@@ -75,12 +75,12 @@ class LockActivity : ComponentActivity() {
         setContent {
             var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
             var drag by remember { mutableFloatStateOf(0f) }
+            var expanded by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
             LaunchedEffect(Core.playing.value) { if (!Core.playing.value) { delay(15_000); if (!Core.playing.value) finish() } }
-            Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) {
-                detectVerticalDragGestures(onDragEnd = { if (drag < -200) unlock(); drag = 0f }) { _, dy -> drag += dy }
-            }.pointerInput(Unit) {
-                detectTapGestures(onDoubleTap = { Prefs.lockY.value = -1f; Prefs.lockX.value = 0.5f; Prefs.lockYLand.value = -1f; Prefs.lockXLand.value = 0.5f })
+            androidx.activity.compose.BackHandler(expanded) { expanded = false }
+            Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(expanded) {
+                detectVerticalDragGestures(onDragEnd = { if (expanded) { if (drag > 120) expanded = false } else if (drag < -200) unlock(); drag = 0f }) { _, dy -> drag += dy }
             }) {
                 val bg = Prefs.lockBg.value
                 if (bg == "face") com.tomstechsolutions.jukebox.ui.AodWeb(com.tomstechsolutions.jukebox.ui.AodFaces.current().let { if (it == "classic") "b:0" else it }, Modifier.fillMaxSize())
@@ -89,21 +89,28 @@ class LockActivity : ComponentActivity() {
                     Image(a.asImageBitmap(), null, Modifier.fillMaxSize().then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(50.dp) else Modifier),
                         contentScale = ContentScale.Crop, alpha = 0.35f)
                 }
-                Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(if (Prefs.lockStyle.value == "card") 18.dp else 60.dp))
-                    if (bg == "face") Spacer(Modifier.height(1.dp))
-                    else if (Prefs.lockStyle.value == "card" && LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE) {
-                        // giống ảnh Tom gửi: ổ khoá nhỏ, giờ và phút xếp chồng, ngày tháng bên dưới
-                        Text("🔒", fontSize = 16.sp)
-                        Text(SimpleDateFormat("HH", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Light, lineHeight = 80.sp)
-                        Text(SimpleDateFormat("mm", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Light, lineHeight = 80.sp)
-                    } else Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 88.sp, fontWeight = FontWeight.Light)
-                    if (bg != "face") Text(SimpleDateFormat(t("EEEE, d MMMM", "EEEE, 'ngày' d 'tháng' M"), if (t("en", "vi") == "vi") Locale("vi") else Locale.ENGLISH).format(Date(now)),
-                        color = Color(0xFFDDDDDD), fontSize = 18.sp)
-                    Spacer(Modifier.weight(1f))
-                    Text(t("Swipe up to unlock", "Vuốt lên để mở khoá"), color = Color(0xFF999999), fontSize = 13.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
+                // 0.9.13 (demo tab G, Samsung Music style): clock, then the small Now Bar fixed at the bottom; tap it for the big card
+                val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+                androidx.compose.animation.AnimatedVisibility(!expanded, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Spacer(Modifier.height(if (land) 8.dp else 60.dp))
+                        if (bg == "face") Spacer(Modifier.height(1.dp))
+                        else if (!land) {
+                            Text(SimpleDateFormat("HH", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Light, lineHeight = 80.sp)
+                            Text(SimpleDateFormat("mm", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Light, lineHeight = 80.sp)
+                        } else Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Light)
+                        if (bg != "face") Text(SimpleDateFormat(t("EEEE, d MMMM", "EEEE, 'ngày' d 'tháng' M"), if (t("en", "vi") == "vi") Locale("vi") else Locale.ENGLISH).format(Date(now)),
+                            color = Color(0xFFDDDDDD), fontSize = 18.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text(t("Swipe up to unlock", "Vuốt lên để mở khoá"), color = Color(0xFFBBBBBB), fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp))
+                        com.tomstechsolutions.jukebox.ui.LockNowBar(Modifier.padding(horizontal = 48.dp).graphicsLayer { alpha = Prefs.lockAlpha.value.coerceIn(0.2f, 1f) }) { expanded = true }
+                        Spacer(Modifier.height(if (land) 4.dp else 18.dp))
+                    }
                 }
-                LockPill()
+                androidx.compose.animation.AnimatedVisibility(expanded, enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(expandFrom = Alignment.Bottom),
+                    exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically(shrinkTowards = Alignment.Bottom)) {
+                    com.tomstechsolutions.jukebox.ui.LockBigCard(now) { expanded = false }
+                }
                 EdgeLight(Modifier.fillMaxSize(), com.tomstechsolutions.jukebox.ui.screenCorner())
             }
         }
@@ -116,65 +123,3 @@ class LockActivity : ComponentActivity() {
     }
 }
 
-/**
- * Viên thuốc kéo thả: nhấn giữ nửa giây rồi kéo. Tự hít vào Trên / Giữa / Dưới (tắt được),
- * tránh vùng đồng hồ, vùng vân tay và chữ "Vuốt lên"; nhớ vị trí riêng khi xoay ngang.
- */
-@Composable
-private fun LockPill() {
-    val hp = LocalHapticFeedback.current
-    val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val yPref = if (land) Prefs.lockYLand else Prefs.lockY
-    val xPref = if (land) Prefs.lockXLand else Prefs.lockX
-    var dragging by remember { mutableStateOf(false) }
-    var dy by remember { mutableFloatStateOf(0f) }
-    var dx by remember { mutableFloatStateOf(0f) }
-    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-        val dens = LocalDensity.current
-        val size = Prefs.lockSize.value
-        val card = Prefs.lockStyle.value == "card"
-        val pillW = minOf(maxWidth - 24.dp, 460.dp)
-        val pillH = if (card) (pillW - 20.dp) / 1.4f + 196.dp else when (size) { "small" -> 66.dp; "large" -> 150.dp; else -> 106.dp }
-        val top = if (land) 16.dp else if (Prefs.lockStyle.value == "card") 262.dp else 230.dp     // dưới đồng hồ
-        val bottomGap = if (land) 40.dp else 130.dp              // vân tay + chữ "Vuốt lên"
-        with(dens) {
-            val minY = top.toPx(); val maxY = (maxHeight - bottomGap - pillH).toPx().coerceAtLeast(minY)
-            val maxX = (maxWidth - pillW).toPx().coerceAtLeast(0f)
-            val f = yPref.value.let { if (it < 0f) 1f else it.coerceIn(0f, 1f) }
-            val baseY = minY + (maxY - minY) * f
-            val baseX = maxX * xPref.value.coerceIn(0f, 1f)
-            val y = (baseY + dy).coerceIn(minY, maxY); val x = (baseX + dx).coerceIn(0f, maxX)
-            if (dragging) {
-                for (g in listOf(0f, 0.5f, 1f)) {
-                    val gy = minY + (maxY - minY) * g + pillH.toPx() / 2
-                    Box(Modifier.offset { IntOffset(0, gy.toInt()) }.fillMaxWidth().height(1.dp).background(Color(0x55FFFFFF)))
-                }
-            }
-            Box(Modifier.offset { IntOffset(x.toInt(), y.toInt()) }.width(pillW).height(pillH)
-                .graphicsLayer { alpha = Prefs.lockAlpha.value.coerceIn(0.2f, 1f); scaleX = if (dragging) 1.04f else 1f; scaleY = if (dragging) 1.04f else 1f }
-                .pointerInput(Prefs.lockLocked.value, land) {
-                    if (Prefs.lockLocked.value) return@pointerInput
-                    detectDragGesturesAfterLongPress(
-                        onDragStart = { dragging = true; hp.performHapticFeedback(HapticFeedbackType.LongPress) },
-                        onDragEnd = {
-                            var nf = if (maxY > minY) ((y - minY) / (maxY - minY)) else 1f
-                            if (Prefs.lockSnap.value) nf = listOf(0f, 0.5f, 1f).minBy { kotlin.math.abs(it - nf) }
-                            yPref.value = if (nf >= 0.999f) -1f else nf
-                            xPref.value = if (maxX > 0f) x / maxX else 0.5f
-                            dx = 0f; dy = 0f; dragging = false
-                            hp.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        },
-                        onDragCancel = { dx = 0f; dy = 0f; dragging = false },
-                    ) { ch, d -> ch.consume(); dx += d.x; dy += d.y }
-                }) {
-                if (card) com.tomstechsolutions.jukebox.ui.LockCard()
-                else when (size) {
-                    "large" -> Pill(Modifier, big = true, gestures = false)
-                    else -> Pill(Modifier, big = false, sizeKey = size, gestures = false)
-                }
-                Text(if (Prefs.lockLocked.value) "🔒" else "🔓", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd).offset { IntOffset(0, -30) }
-                    .pointerInput(Unit) { detectTapGestures { Prefs.lockLocked.value = !Prefs.lockLocked.value } }.padding(6.dp))
-            }
-        }
-    }
-}

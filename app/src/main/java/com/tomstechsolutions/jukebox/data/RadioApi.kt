@@ -23,6 +23,7 @@ object RadioApi {
             val o = arr.getJSONObject(i)
             val url = o.optString("url_resolved").ifBlank { o.optString("url") }
             if (url.isBlank()) continue
+            o.optString("favicon").takeIf { it.startsWith("http") }?.let { com.tomstechsolutions.jukebox.ui.StationLogos.put(o.optString("name").trim(), it) }   // 0.9.13 real logos
             out += Station(o.optString("name").trim(), o.optString("name").trim(), country, group,
                 o.optString("tags").split(',').firstOrNull()?.trim().orEmpty(), url, o.optInt("bitrate"), o.optString("codec"),
                 o.optInt("lastcheckok", 1) == 0)
@@ -41,6 +42,7 @@ object RadioApi {
                 .maxByOrNull { it.bitrate.coerceAtMost(320) / 64 * 1000 - found.indexOf(it) }
             if (pick == null) { s.paused = true; return@withContext false }
             s.url = pick.url; s.bitrate = pick.bitrate; s.codec = pick.codec; s.paused = false
+            com.tomstechsolutions.jukebox.ui.StationLogos.get(pick.name).takeIf { it.isNotBlank() }?.let { com.tomstechsolutions.jukebox.ui.StationLogos.put(s.name, it) }
             true
         } catch (_: Exception) { false }
     }

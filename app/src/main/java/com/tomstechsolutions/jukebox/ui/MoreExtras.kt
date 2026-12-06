@@ -32,9 +32,9 @@ fun MoreExtras(act: MainActivity, th: JTheme) {
     SectionTitle(t("Player Style", "Kiểu Thanh Phát Nhạc"), th)
     Card(th) {
         Text(t("In the app", "Trong app"), color = th.text, fontSize = 14.sp)
-        FlowRow { listOf("card" to t("Default (Tom's Tech)", "Mặc Định (Tom's Tech)"), "pill" to t("Pill", "Viên Thuốc")).forEach { (k, n) -> Chip(n, Prefs.playerStyle.value == k, th) { Prefs.playerStyle.value = k } } }
-        Text(t("Lock screen", "Màn hình khoá"), color = th.text, fontSize = 14.sp)
-        FlowRow { listOf("card" to t("Default (Tom's Tech)", "Mặc Định (Tom's Tech)"), "pill" to t("Pill", "Viên Thuốc")).forEach { (k, n) -> Chip(n, Prefs.lockStyle.value == k, th) { Prefs.lockStyle.value = k } } }
+        FlowRow { listOf("nowbar" to t("Now Bar (compact)", "Now Bar (Gọn)"), "card" to t("Big Card", "Thẻ Lớn"), "pill" to t("Pill", "Viên Thuốc")).forEach { (k, n) -> Chip(n, Prefs.playerStyle.value == k, th) { Prefs.playerStyle.value = k } } }
+        Text(t("Now Bar: round cover, one scrolling line, ⏮ ⏸ ⏭. Tap it for Now Playing, swipe it left / right to change the look.",
+            "Now Bar: ảnh bìa tròn, một dòng chữ chạy, ⏮ ⏸ ⏭. Bấm vô để mở Đang Phát, vuốt ngang để đổi giao diện."), color = th.muted, fontSize = 12.sp)
         Text(t("Default (Tom's Tech): the cover fills the card, music waves sit on the time bar, buttons in frosted circles. Swipe up on it to open Now Playing.",
             "Mặc Định (Tom's Tech): ảnh bìa làm nền thẻ, sóng nhạc nằm trên thanh thời gian, nút trong vòng kính mờ. Vuốt lên thẻ để mở Đang Phát."), color = th.muted, fontSize = 12.sp)
         Text(t("Card background:", "Nền thẻ:"), color = th.text, fontSize = 14.sp)
@@ -85,19 +85,11 @@ fun MoreExtras(act: MainActivity, th: JTheme) {
         }
     }
 
-    SectionTitle(t("Lock Screen Pill", "Viên Thuốc Màn Hình Khoá"), th)
+    SectionTitle(t("Lock Screen Bar", "Thanh Phát Màn Hình Khoá"), th)
     Card(th) {
-        Text(t("On the Tom's Jukebox lock screen: hold the pill for half a second, then drag it anywhere.", "Trên màn hình khoá Tom's Jukebox: nhấn giữ viên thuốc nửa giây rồi kéo đi đâu cũng được."), color = th.muted, fontSize = 12.sp)
-        FlowRow {
-            listOf(0f to t("Top", "Trên"), 0.5f to t("Middle", "Giữa"), -1f to t("Bottom", "Dưới")).forEach { (v, n) ->
-                Chip(n, Prefs.lockY.value == v, th) { Prefs.lockY.value = v; Prefs.lockX.value = 0.5f; Prefs.lockYLand.value = v; Prefs.lockXLand.value = 0.5f }
-            }
-        }
-        SwitchRow(t("Snap To Top / Middle / Bottom", "Tự Hít Vào Trên / Giữa / Dưới"), th, Prefs.lockSnap.value) { Prefs.lockSnap.value = it }
-        SwitchRow(t("Lock Position 🔒", "Khoá Vị Trí 🔒"), th, Prefs.lockLocked.value) { Prefs.lockLocked.value = it }
-        FlowRow { listOf("small" to t("Compact", "Gọn"), "medium" to t("Medium", "Vừa"), "large" to t("Large", "To")).forEach { (k, n) -> Chip(n, Prefs.lockSize.value == k, th) { Prefs.lockSize.value = k } } }
+        Text(t("On the Tom's Jukebox lock screen the small bar sits at the bottom like Samsung Music. Tap it for the big card, swipe it left / right to change the look.",
+            "Trên màn hình khoá Tom's Jukebox, thanh nhỏ nằm sát dưới giống Samsung Music. Bấm vô để mở thẻ lớn, vuốt ngang để đổi giao diện."), color = th.muted, fontSize = 12.sp)
         SliderRow(t("Transparency", "Độ Trong Suốt"), th, 1f - Prefs.lockAlpha.value, 0f..0.8f, label = "${((1f - Prefs.lockAlpha.value) * 100).toInt()}%") { Prefs.lockAlpha.value = 1f - it }
-        Text(t("Double-tap an empty spot on the lock screen to put the pill back at the bottom.", "Nhấp 2 lần vào chỗ trống trên màn hình khoá để đưa viên thuốc về dưới cùng."), color = th.muted, fontSize = 12.sp)
     }
 
     SectionTitle("Podcast", th)

@@ -76,7 +76,12 @@ fun SearchBox(value: String, hint: String, th: JTheme, onChange: (String) -> Uni
 fun LibraryScreen(act: MainActivity, th: JTheme) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var view by rememberSaveable { mutableIntStateOf(Prefs.libChip.value.coerceIn(0, 7)) }
+    // 0.9.13: the first chip in Tom's order opens when the app starts (Đang Phát by default)
+    val order = orderOf(Prefs.libOrder.value, listOf(6, 0, 1, 2, 3, 4, 5, 7))
+    var view by rememberSaveable { mutableIntStateOf(order.first()) }
+    val collapse = remember { Collapse() }
+    var filterOpen by remember { mutableStateOf(false) }
+    var qual by rememberSaveable { mutableStateOf("all") }
     val chipsShown = remember { mutableStateOf(true) }
     val nested = remember { object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
         override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
@@ -84,8 +89,6 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
             return androidx.compose.ui.geometry.Offset.Zero
         }
     } }
-    val chipState = androidx.compose.foundation.lazy.rememberLazyListState()
-    androidx.compose.runtime.LaunchedEffect(Unit) { chipState.scrollToItem((view - 1).coerceAtLeast(0)) }
     var query by rememberSaveable { mutableStateOf("") }
     var group by rememberSaveable { mutableStateOf<String?>(null) }
     val addFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -108,35 +111,50 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
-        Text(t("Library", "Thư Viện"), color = th.text, fontSize = 28.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold)
+        AnimatedVisibility(!collapse.hidden) {
+            Text(t("Library", "Thư Viện"), color = th.text, fontSize = 22.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold)
+        }
         if (!act.audioAllowed.value) {
             Card(th) {
                 Text(t("Tom's Jukebox needs permission to see the music on this phone.", "Tom's Jukebox cần quyền để xem nhạc trên điện thoại."), color = th.text)
                 Btn(t("Allow Music Access", "Cho Phép Truy Cập Nhạc"), th, Gl.check, primary = true) { act.askAudio() }
             }
         }
-        SearchBox(query, t("Search songs, artists, albums", "Tìm bài hát, ca sĩ, album"), th) { query = it }
-        val tabs = listOf(t("Songs", "Bài Hát"), "Album", t("Artists", "Nghệ Sĩ"), t("Folders", "Thư Mục"), t("Playlists", "Danh Sách"),
-            t("Favourites", "Yêu Thích"), t("Now Playing", "Đang Phát"), "● " + t("Recordings", "Bản Thâu Âm"))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { SearchBox(query, t("Search songs, artists, albums", "Tìm bài hát, ca sĩ, album"), th) { query = it } }
+            if (view == 1 || view == 2 || view == 0) Box(Modifier.padding(start = 6.dp)) { ViewToggle(Prefs.libGrid.value, th) { Prefs.libGrid.value = it } }
+            Box {
+                var more by remember { mutableStateOf(false) }
+                IconBtn(Gl.more, th.text, 22.dp) { more = true }
+                DropdownMenu(more, { more = false }) {
+                    DropdownMenuItem({ Text(t("+ Add Songs…", "+ Thêm Bài Hát…")) }, { more = false; addFiles.launch(arrayOf("audio/*")) })
+                    DropdownMenuItem({ Text(t("+ Add Folder…", "+ Thêm Thư Mục…")) }, { more = false; addFolder.launch(null) })
+                    DropdownMenuItem({ Text(if (Library.scanning.value) t("Scanning…", "Đang Quét…") else t("⟳ Rescan", "⟳ Quét Lại")) }, { more = false; scope.launch { Library.scan(ctx) } })
+                }
+            }
+        }
+        val names = mapOf(0 to t("Songs", "Bài Hát"), 1 to "Album", 2 to t("Artists", "Nghệ Sĩ"), 3 to t("Folders", "Thư Mục"), 4 to t("Playlists", "Danh Sách"),
+            5 to t("Favourites", "Yêu Thích"), 6 to t("Now Playing", "Đang Phát"), 7 to "● " + t("Recordings", "Bản Thâu Âm"))
+        val filters = (if (qual != "all") 1 else 0)
         AnimatedVisibility(chipsShown.value || !Prefs.chipsAutoHide.value) { Column {
-        // một hàng ngang duy nhất, vuốt ngang để xem thêm
-        Box(Modifier.padding(bottom = 6.dp)) {
-            androidx.compose.foundation.lazy.LazyRow(state = chipState) {
-                itemsIndexed(tabs) { i, s -> SmallChip(s, view == i, th) { view = i; group = null; Prefs.libChip.value = i } }
-                item { Spacer(Modifier.width(24.dp)) }
+        // 0.9.13: one row – "Lọc" first, then the chips; hold a chip and drag it to move it
+        Box(Modifier.padding(bottom = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FilterButton(filters, th) { filterOpen = true }
+                ReorderRow(order, { it }, { f, to -> Prefs.libOrder.value = moved(order, f, to).joinToString(",") }) { i, _ ->
+                    SmallChip(names[i] ?: "", view == i, th) { view = i; group = null; Prefs.libChip.value = i }
+                }
             }
             Box(Modifier.align(Alignment.CenterEnd).width(28.dp).height(32.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, th.top))))
         }
-        Row(Modifier.horizontalScroll(rememberScrollState())) {
-            Btn(t("+ Add Songs…", "+ Thêm Bài Hát…"), th) { addFiles.launch(arrayOf("audio/*")) }
-            Btn(t("+ Add Folder…", "+ Thêm Thư Mục…"), th) { addFolder.launch(null) }
-            Btn(if (Library.scanning.value) t("Scanning…", "Đang Quét…") else t("⟳ Rescan", "⟳ Quét Lại"), th) { scope.launch { Library.scan(ctx) } }
-        }
         } }
+        if (filterOpen) LibFilterDialog(th, qual, { qual = it; if (it == "hires") scope.launch { com.tomstechsolutions.jukebox.data.HiRes.scanLibrary(ctx) } }) { filterOpen = false }
+        if (query.isBlank() && !collapse.hidden) ListenAgainRow(act, th)
         val all = Library.tracks.value
-        val q = query.trim().lowercase()
-        fun match(t: Track) = q.isEmpty() || t.title.lowercase().contains(q) || t.artist.lowercase().contains(q) || t.album.lowercase().contains(q)
-        Box(Modifier.weight(1f).nestedScroll(nested)) {
+        val q = query.trim()
+        fun match(t: Track) = matches(q, t.title, t.artist, t.album)
+        if (filters > 0) FilterNote(t("Filtered: ", "Đang lọc: ") + (if (qual == "hires") "Hi-Res" else "Lossless"), th) { qual = "all" }
+        Box(Modifier.weight(1f).nestedScroll(nested).nestedScroll(collapseConnection(collapse))) {
             when {
                 view == 7 -> RecordingsScreen(act, th) { view = 0 }
                 view == 6 -> QueueView(th.copy(), Modifier.fillMaxSize())
@@ -161,21 +179,16 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
                 }
                 view == 0 -> Column {
                     if (query.isBlank()) DayMusicCard(th)
-                    var qual by rememberSaveable { mutableStateOf("all") }
                     val HR = com.tomstechsolutions.jukebox.data.HiRes
-                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SmallChip(t("All Quality", "Mọi Chất Lượng"), qual == "all", th) { qual = "all" }
-                        SmallChip("Lossless", qual == "lossless", th) { qual = "lossless" }
-                        SmallChip("Hi-Res", qual == "hires", th) { qual = "hires"; scope.launch { HR.scanLibrary(ctx) } }
-                        if (qual == "hires" && HR.scanned.value > 0) Text(t("checked ", "đã đọc ") + HR.scanned.value, color = th.muted, fontSize = 11.sp)
-                    }
                     val tick = HR.scanned.value
-                    TrackList(all.filter(::match).filter { tr -> when (qual) {
+                    val songs = all.filter(::match).filter { tr -> when (qual) {
                         "lossless" -> HR.kind(ctx, tr).let { it == "H" || it == "L" || it == "L?" }
                         "hires" -> tick >= 0 && HR.kind(ctx, tr) == "H"
-                        else -> true } }, th)
+                        else -> true } }
+                    if (query.isNotBlank()) AlsoIn(act, query, th)
+                    if (Prefs.libGrid.value) SongGrid(sortTracks(songs, Prefs.libSort.value), th) else TrackList(songs, th, sortable = true)
                 }
-                view == 5 -> { val fav = Prefs.favSet(); TrackList(all.filter { it.uri in fav && match(it) }, th) }
+                view == 5 -> { val fav = Prefs.favSet(); TrackList(all.filter { it.uri in fav && match(it) }, th, sortable = true) }
                 view == 4 -> {
                     val pls = Playlists.all()
                     LazyColumn {
@@ -186,12 +199,12 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
                 else -> {
                     val groups = when (view) { 1 -> Library.albums(); 2 -> Library.artists(); else -> Library.folders() }
                         .filter { (name, l) -> q.isEmpty() || name.lowercase().contains(q) || l.any(::match) }
-                    if (view == 1) LazyVerticalGrid(GridCells.Adaptive(150.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (view == 1 || (view == 2 && Prefs.libGrid.value)) LazyVerticalGrid(GridCells.Adaptive(if (Prefs.libGrid.value) 104.dp else 150.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(groups, key = { it.first }) { (name, l) ->
                             Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable { group = name }.padding(4.dp)) {
-                                Box(Modifier.fillMaxWidth().aspectRatio(1f)) { CoverFill(l.first(), th) }
+                                Box(Modifier.fillMaxWidth().aspectRatio(1f)) { if (view == 2) ArtistTile(name) else CoverFill(l.first(), th) }
                                 Text(name, color = th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(l.first().artist, color = th.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (view == 2) "${l.size} " + t("songs", "bài") else l.first().artist, color = th.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     } else LazyColumn {
@@ -210,8 +223,18 @@ private fun CoverFill(tr: Track, th: JTheme) {
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) { Cover(tr.uri, tr.albumId, maxWidth, th, 14.dp) }
 }
 
+/** Sort by Tên / Mới Thêm / Nghe Nhiều / Thời Lượng (0.9.13). */
+fun sortTracks(list: List<Track>, by: String): List<Track> = when (by) {
+    "added" -> list.sortedByDescending { it.dateAdded }
+    "plays" -> list.sortedByDescending { PlayStats.count(it.uri) }
+    "length" -> list.sortedByDescending { it.durationMs }
+    "none" -> list
+    else -> list.sortedBy { norm(it.title) }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun TrackList(list: List<Track>, th: JTheme) {
+fun TrackList(list: List<Track>, th: JTheme, sortable: Boolean = false) {
     if (list.isEmpty()) {
         Text(if (Library.scanning.value) t("Looking for music…", "Đang tìm nhạc…") else t("No songs here yet.", "Chưa có bài nào."), color = th.muted, modifier = Modifier.padding(16.dp))
         return
@@ -220,48 +243,90 @@ fun TrackList(list: List<Track>, th: JTheme) {
     val fav = Prefs.favSet()
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     val selecting = selected.isNotEmpty()
+    val shown = if (sortable) sortTracks(list, Prefs.libSort.value) else list
+    val scope = rememberCoroutineScope()
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val twoCols = maxWidth >= 600.dp                        // Fold opened: two columns
+    val handles = NowPane.visible.value && !selecting       // Now Playing beside the list: drag ⠿ onto it
     Column {
         if (selecting) Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
             Text(t("Selected: ", "Đã chọn: ") + selected.size, color = th.accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 10.dp))
-            Btn(t("Select All", "Chọn Hết"), th) { selected = list.map { it.uri }.toSet() }
+            Btn(t("Select All", "Chọn Hết"), th) { selected = shown.map { it.uri }.toSet() }
             Btn(t("Batch Edit", "Sửa Hàng Loạt"), th) { X97.batch.value = selected.toList() }
             Btn(t("Copy To USB", "Chép Ra USB"), th) { X97.usb.value = selected.toList(); X97.usbOpen.value = true }
             Btn(t("Hide", "Bỏ Khỏi Thư Viện"), th) { act?.hideSongs(selected.toList()); selected = emptySet() }
             Btn(t("Delete", "Xoá") + " (${selected.size})", th, Gl.trash, primary = true) { act?.deleteSongs(selected.toList()); selected = emptySet() }
             Btn(t("Cancel", "Huỷ"), th) { selected = emptySet() }
-        } else Row {
-            Btn(t("Play All", "Phát Tất Cả"), th, Gl.play, primary = true) { Core.playTracks(list) }
-            Btn(t("Shuffle", "Trộn Bài"), th, Gl.shuffle) { Core.playTracks(list, (list.indices).random(), shuffled = true) }
-            Text("${list.size} " + t("songs", "bài"), color = th.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
+        } else Row(verticalAlignment = Alignment.CenterVertically) {
+            SmallChip("▶ " + t("Play All", "Phát Tất Cả"), false, th) { Core.playTracks(shown) }
+            SmallChip("⇄ " + t("Shuffle", "Trộn Bài"), false, th) { Core.playTracks(shown, (shown.indices).random(), shuffled = true) }
+            Text("${shown.size} " + t("songs", "bài"), color = th.muted, fontSize = 12.sp)
         }
-        LazyColumn(verticalArrangement = Rows) {
-            itemsIndexed(list, key = { _, it -> it.uri }) { i, tr ->
-                var menu by remember { mutableStateOf(false) }
-                val isSel = tr.uri in selected
-                fun toggleSel() { selected = if (isSel) selected - tr.uri else selected + tr.uri }
-                Row2(tr.title, listOf(tr.artist, tr.album).filter { it.isNotBlank() }.joinToString(" · "), th, selected = isSel || (!selecting && tr.uri == Core.uri.value),
-                    leading = { if (selecting) G(if (isSel) Gl.check else Gl.plus, if (isSel) th.accent else th.muted, 40.dp) else Cover(tr.uri, tr.albumId, 48.dp, th) },
-                    trailing = {
-                        if (tr.durationMs > 0) Text(fmtTime(tr.durationMs), color = th.muted, fontSize = 12.sp)
-                        if (tr.uri in fav) G(Gl.starFull, ORANGE, 16.dp, Modifier.padding(start = 6.dp))
-                        if (!selecting) Box {
-                            IconBtn(Gl.more, th.muted, 20.dp, pad = 8.dp) { menu = true }
-                            DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem({ Text(t("Play Next", "Phát Tiếp Theo")) }, { Core.addToQueue(listOf(tr), next = true); menu = false })
-                                DropdownMenuItem({ Text(t("Add To Queue", "Thêm Vào Hàng Chờ")) }, { Core.addToQueue(listOf(tr)); menu = false })
-                                DropdownMenuItem({ Text(if (tr.uri in fav) t("Remove From Favourites", "Bỏ Khỏi Yêu Thích") else t("Add To Favourites", "Thêm Vào Yêu Thích")) }, { Prefs.toggleFav(tr.uri); menu = false })
-                                Playlists.all().keys.forEach { pl -> DropdownMenuItem({ Text(t("Add to: ", "Thêm vào: ") + pl) }, { Playlists.add(pl, listOf(tr.uri)); menu = false }) }
-                                DropdownMenuItem({ Text(t("New Playlist With This Song", "Danh Sách Mới Với Bài Này")) }, {
-                                    var n = 1; while (Playlists.all().containsKey(t("Playlist ", "Danh Sách ") + n)) n++
-                                    Playlists.add(t("Playlist ", "Danh Sách ") + n, listOf(tr.uri)); menu = false
-                                })
-                                DropdownMenuItem({ Text(t("Select Several…", "Chọn Nhiều Bài…")) }, { menu = false; selected = setOf(tr.uri) })
-                                DropdownMenuItem({ Text(t("Hide From Library", "Bỏ Khỏi Thư Viện")) }, { menu = false; act?.hideSongs(listOf(tr.uri)) })
-                                DropdownMenuItem({ Text(t("Delete From Phone", "Xoá Khỏi Máy"), color = androidx.compose.ui.graphics.Color(0xFFE53935)) }, { menu = false; act?.deleteSongs(listOf(tr.uri)) })
+        val listState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        Box(Modifier.weight(1f)) {
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(if (twoCols) 2 else 1), state = listState,
+                horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(end = if (sortable && Prefs.libSort.value == "name" && shown.size > 30) 22.dp else 0.dp)) {
+                androidx.compose.foundation.lazy.grid.itemsIndexed(shown, key = { _, it -> it.uri }) { i, tr ->
+                    var menu by remember { mutableStateOf(false) }
+                    val isSel = tr.uri in selected
+                    fun toggleSel() { selected = if (isSel) selected - tr.uri else selected + tr.uri }
+                    SwipeRow(t("Play Next", "Phát Kế Tiếp"), onRight = if (selecting) null else ({ Prefs.toggleFav(tr.uri) }),
+                        onLeft = if (selecting) null else ({ Core.addToQueue(listOf(tr), next = true); Toasts.show(t("Plays next: ", "Phát kế tiếp: ") + tr.title) })) {
+                    Box {
+                    Row2(tr.title, listOf(tr.artist, tr.album).filter { it.isNotBlank() }.distinct().joinToString(" · "), th, selected = isSel || (!selecting && tr.uri == Core.uri.value),
+                        leading = { if (selecting) G(if (isSel) Gl.check else Gl.plus, if (isSel) th.accent else th.muted, 40.dp) else Cover(tr.uri, tr.albumId, RowSize.cover(), th) },
+                        trailing = {
+                            Column(horizontalAlignment = Alignment.End) {
+                                val q = qLabel(tr)
+                                if (q.isNotBlank()) Text(q, color = if (q.contains("FLAC") || q.contains("Hi") || q.contains("ALAC")) GOLD_LABEL else th.muted, fontSize = 10.sp,
+                                    modifier = Modifier.border(1.dp, if (q.contains("FLAC") || q.contains("Hi") || q.contains("ALAC")) GOLD_LABEL else th.muted.copy(alpha = 0.5f), RoundedCornerShape(5.dp)).padding(horizontal = 4.dp))
+                                if (tr.durationMs > 0) Text(fmtTime(tr.durationMs), color = th.muted, fontSize = 12.sp)
                             }
-                        }
-                    }, onLong = { toggleSel() }) { if (selecting) toggleSel() else Core.playTracks(list, i) }
+                            if (tr.uri in fav) Text("♥", color = Color(0xFFFF4D6D), fontSize = 14.sp, modifier = Modifier.padding(start = 6.dp))
+                            if (handles) DragHandle(tr, th)
+                        }, onLong = { if (selecting) toggleSel() else menu = true }) { if (selecting) toggleSel() else Core.playTracks(shown, i) }
+                    // nhấn giữ: menu nhanh
+                    DropdownMenu(menu, { menu = false }) {
+                        DropdownMenuItem({ Text(t("Play Next", "Phát Kế Tiếp")) }, { Core.addToQueue(listOf(tr), next = true); menu = false })
+                        DropdownMenuItem({ Text(t("Add To Queue", "Thêm Vào Hàng Chờ")) }, { Core.addToQueue(listOf(tr)); menu = false })
+                        DropdownMenuItem({ Text(if (tr.uri in fav) t("Remove From Favourites", "Bỏ Khỏi Yêu Thích") else "♥ " + t("Add To Favourites", "Thêm Vào Yêu Thích")) }, { Prefs.toggleFav(tr.uri); menu = false })
+                        Playlists.all().keys.forEach { pl -> DropdownMenuItem({ Text(t("Add to: ", "Thêm vào: ") + pl) }, { Playlists.add(pl, listOf(tr.uri)); menu = false }) }
+                        DropdownMenuItem({ Text(t("New Playlist With This Song", "Danh Sách Mới Với Bài Này")) }, {
+                            var n = 1; while (Playlists.all().containsKey(t("Playlist ", "Danh Sách ") + n)) n++
+                            Playlists.add(t("Playlist ", "Danh Sách ") + n, listOf(tr.uri)); menu = false
+                        })
+                        DropdownMenuItem({ Text(t("Share With QR", "Chia Sẻ QR")) }, { menu = false; QrShare.showing.value = tr.title to QrShare.playlistOf(listOf(tr.uri)) })
+                        DropdownMenuItem({ Text(t("Song Info", "Thông Tin Bài")) }, { menu = false; X97.batch.value = listOf(tr.uri) })
+                        DropdownMenuItem({ Text(t("Select Several…", "Chọn Nhiều Bài…")) }, { menu = false; selected = setOf(tr.uri) })
+                        DropdownMenuItem({ Text(t("Hide From Library", "Bỏ Khỏi Thư Viện")) }, { menu = false; act?.hideSongs(listOf(tr.uri)) })
+                        DropdownMenuItem({ Text(t("Delete From Phone", "Xoá Khỏi Máy"), color = androidx.compose.ui.graphics.Color(0xFFE53935)) }, { menu = false; act?.deleteSongs(listOf(tr.uri)) })
+                    }
+                    }
+                    }
+                }
+            }
+            if (sortable && Prefs.libSort.value == "name" && shown.size > 30) AzBar(th, Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(vertical = 6.dp)) { l ->
+                val idx = shown.indexOfFirst { azKey(it.title) == l || (l == "#" && azKey(it.title) == "#") }.let { if (it < 0) shown.indexOfFirst { azKey(it.title) > l } else it }
+                if (idx >= 0) scope.launch { listState.scrollToItem(if (twoCols) idx / 2 * 2 else idx) }
             }
         }
+    }
+    }
+}
+
+private val GOLD_LABEL = Color(0xFFE3C06A)
+
+/** Short format label for a list row, from the file type only (no file reading on the list). */
+fun qLabel(tr: Track): String {
+    val m = tr.mime.lowercase(); val ext = tr.uri.substringAfterLast('.', "").lowercase()
+    return when {
+        "flac" in m || ext == "flac" -> "FLAC"
+        "alac" in m -> "ALAC"
+        "wav" in m || ext == "wav" -> "WAV"
+        "dsd" in m || ext == "dsf" || ext == "dff" -> "DSD"
+        "mpeg" in m || ext == "mp3" -> "MP3"
+        "mp4" in m || "aac" in m || ext == "m4a" -> "AAC"
+        "ogg" in m || "opus" in m -> "OGG"
+        else -> ""
     }
 }

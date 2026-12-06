@@ -164,6 +164,11 @@ object QrShare {
         (Playlists.all()[name] ?: emptyList()).mapNotNull { Library.byUri(it) }.take(80).forEach { songs.put(JSONObject().put("t", it.title).put("a", it.artist)) }
         return pack(JSONObject().put("k", "pl").put("n", name).put("s", songs))
     }
+    /** 0.9.13: one song (or a few) as a QR playlist, from the long-press menu. */
+    fun playlistOf(uris: List<String>): String {
+        val songs = JSONArray(); uris.mapNotNull { Library.byUri(it) }.forEach { songs.put(JSONObject().put("t", it.title).put("a", it.artist)) }
+        return pack(JSONObject().put("k", "pl").put("n", uris.firstOrNull()?.let { Library.byUri(it)?.title } ?: "QR").put("s", songs))
+    }
     fun stations(): String {
         val a = JSONArray(); Stations.custom().forEach { a.put(JSONObject().put("n", it.name).put("u", it.url)) }
         return pack(JSONObject().put("k", "st").put("s", a))

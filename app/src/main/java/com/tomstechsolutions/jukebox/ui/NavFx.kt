@@ -207,12 +207,17 @@ object SplashFx {
         val kind = if (kindIn == SOUND_RANDOM) randomSound() else kindIn
         try {
             val am = ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
-            if (!preview && (am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL || Core.playing.value || am.isMusicActive)) return
+            // 0.9.13: follow the phone – silent / vibrate / Do Not Disturb = no sound; loudness follows the notification volume
+            val nm = ctx.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            val dnd = android.os.Build.VERSION.SDK_INT >= 23 && nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL &&
+                nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+            if (!preview && (am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL || dnd || Core.playing.value || am.isMusicActive ||
+                    am.getStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION) == 0)) return
             val res = when (kind) { 2 -> com.tomstechsolutions.jukebox.R.raw.splash_vinyl; 3 -> com.tomstechsolutions.jukebox.R.raw.splash_drum; 4 -> com.tomstechsolutions.jukebox.R.raw.splash_bells; 5 -> com.tomstechsolutions.jukebox.R.raw.splash_lion
                 6 -> com.tomstechsolutions.jukebox.R.raw.splash_cassette; 7 -> com.tomstechsolutions.jukebox.R.raw.splash_tune; 8 -> com.tomstechsolutions.jukebox.R.raw.splash_dantranh
                 9 -> com.tomstechsolutions.jukebox.R.raw.splash_guitar; 10 -> com.tomstechsolutions.jukebox.R.raw.splash_amp; else -> com.tomstechsolutions.jukebox.R.raw.splash_warm }
             player?.release()
-            val attrs = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            val attrs = android.media.AudioAttributes.Builder().setUsage(if (preview) android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION else android.media.AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
             player = android.media.MediaPlayer.create(ctx, res, attrs, am.generateAudioSessionId())?.apply {
                 val v = Prefs.splashVol.value.coerceIn(0f, 1f); setVolume(v, v)

@@ -59,6 +59,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.unit.sp
 import com.tomstechsolutions.jukebox.Prefs
 import com.tomstechsolutions.jukebox.R
@@ -101,6 +103,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         val split = foldSplit(maxWidth)
         val hsplit = foldSplitH(maxWidth, maxHeight)
         // 0.9.12: is Now Playing already on screen beside the lists? (then no second mini player anywhere)
+        if (!(wide || hsplit != null)) DragQueue.target = null
         NowPane.visible.value = !(Prefs.foldTabletop.value && Fold.tabletop()) && (wide && (split != null || hsplit == null) || hsplit != null)
         if (Prefs.foldTabletop.value && Fold.tabletop()) {
             // Flex Mode: half-folded on a table
@@ -110,7 +113,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
             // 0.9.12 Z Fold unfolded and held upright (3:4): the fold runs across, so Now Playing on top, the lists below it
             val (topH, gapH) = hsplit
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxWidth().height(topH).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+                Box(Modifier.fillMaxWidth().height(topH).onGloballyPositioned { DragQueue.target = it.boundsInRoot() }.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
                     NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }, landscapeLayout = true)
                 }
                 Spacer(Modifier.height(gapH))
@@ -124,7 +127,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
             // Z Fold unfolded: Now Playing ends at the fold, the lists start after it
             val inL = with(LocalDensity.current) { WindowInsets.safeDrawing.getLeft(this, androidx.compose.ui.unit.LayoutDirection.Ltr).toDp() }
             Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                Box(Modifier.width((split.first - inL).coerceAtLeast(200.dp)).fillMaxHeight()) { NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }) }
+                Box(Modifier.width((split.first - inL).coerceAtLeast(200.dp)).fillMaxHeight().onGloballyPositioned { DragQueue.target = it.boundsInRoot() }) { NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }) }
                 Spacer(Modifier.width(split.second))
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     Header(act, th)
@@ -135,7 +138,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         } else if (wide) {
             // landscape / DeX / unfolded: Now Playing on the left, lists on the right
             Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                Box(Modifier.weight(0.5f).fillMaxHeight()) { NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }) }
+                Box(Modifier.weight(0.5f).fillMaxHeight().onGloballyPositioned { DragQueue.target = it.boundsInRoot() }) { NowPlayingScreen(act, th, embedded = true, onClose = {}, onDriving = { driving = true }) }
                 Column(Modifier.weight(0.5f).fillMaxHeight()) {
                     Header(act, th)
                     Box(Modifier.weight(1f)) { Tabs(act, th) }
@@ -147,14 +150,16 @@ private fun AppBody(act: MainActivity, th: JTheme) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Header(act, th, compact = true)
                 Box(Modifier.weight(1f)) { Tabs(act, th) }
-                Pill(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), big = false, onOpen = { act.openNow.value = true }, onLong = { act.showSleep.value = true })
+                if (Prefs.playerStyle.value == "nowbar") NowBar(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), onLong = { act.showSleep.value = true }) { act.openNow.value = true }
+                else Pill(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), big = false, onOpen = { act.openNow.value = true }, onLong = { act.showSleep.value = true })
                 BottomNav(act, th)
             }
         } else {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Header(act, th)
                 Box(Modifier.weight(1f)) { Tabs(act, th) }
-                if (Prefs.playerStyle.value == "card") CardPlayer(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), compact = true, onOpen = { act.openNow.value = true }, onLong = { act.showSleep.value = true })
+                if (Prefs.playerStyle.value == "nowbar") NowBar(Modifier.padding(horizontal = 14.dp, vertical = 5.dp), onLong = { act.showSleep.value = true }) { act.openNow.value = true }
+                else if (Prefs.playerStyle.value == "card") CardPlayer(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), compact = true, onOpen = { act.openNow.value = true }, onLong = { act.showSleep.value = true })
                 else Pill(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), big = false, onOpen = { act.openNow.value = true }, onLong = { act.showSleep.value = true })
                 BottomNav(act, th)
             }
@@ -180,6 +185,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         if (act.soundPath.value) SoundPathDialog(th) { act.soundPath.value = false }
         QrDialog(th)
         if (act.facePickerTest.value) AodFacePicker(th) { act.facePickerTest.value = false }
+        DragOverlay()
         if (act.losslessCheck.value.isNotBlank()) LosslessCheckScreen(th, act.losslessCheck.value) { act.losslessCheck.value = "" }
         X97Host(act, th)
         if (act.fullViz.value) FullViz { act.fullViz.value = false }

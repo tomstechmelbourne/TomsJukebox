@@ -3,6 +3,20 @@ package com.tomstechsolutions.jukebox.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -46,7 +60,7 @@ import kotlinx.coroutines.launch
 fun RadioScreen(act: MainActivity, th: JTheme) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var filter by rememberSaveable { mutableStateOf("NEAR") }
+    var filter by rememberSaveable { mutableStateOf("HOME") }   // 0.9.13: grouped page first
     RadioNav.filter.value?.let { filter = it; RadioNav.filter.value = null }
     var query by rememberSaveable { mutableStateOf("") }
     var online by remember { mutableStateOf<List<Station>>(emptyList()) }
@@ -69,55 +83,52 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
     }
 
     if (act.openRecordings.value) { RecordingsScreen(act, th) { act.openRecordings.value = false }; return }
+    val collapse = remember { Collapse() }
+    var filterOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
-        Text("Radio", color = th.text, fontSize = 28.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold)
-        // SBS Tiếng Việt card
-        Card(th) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                G(Gl.radio, th.accent, 30.dp)
-                androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("SBS Tiếng Việt", color = th.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text(t("Daily programme (about 2 hours) on SBS Radio 1", "Chương trình mỗi ngày (khoảng 2 tiếng) trên SBS Radio 1"), color = th.muted, fontSize = 12.sp)
-                }
+        // 0.9.13: slim header – the title and the SBS strip slide away while the list scrolls
+        androidx.compose.animation.AnimatedVisibility(!collapse.hidden) { Column {
+            Text("Radio", color = th.text, fontSize = 22.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold)
+            val sbsLive = com.tomstechsolutions.jukebox.playback.VnHours.onAirNow(Stations.sbsViet.name) || com.tomstechsolutions.jukebox.playback.VnHours.onAirNow("SBS Radio 1")
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(th.accent.copy(alpha = if (sbsLive) 0.18f else 0.08f))
+                .padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("SBS Tiếng Việt · " + if (sbsLive) t("on air now", "đang phát tiếng Việt") else t("7–9 pm daily", "7–9 giờ tối mỗi ngày"),
+                    color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(t("Catch Up", "Nghe Lại"), color = th.muted, fontSize = 13.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { PodcastNav.openQuery.value = "SBS Vietnamese"; act.tab.intValue = 2 }.padding(horizontal = 8.dp, vertical = 6.dp))
+                Text("▶ " + t("Listen", "Nghe"), color = th.onAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(th.accent)
+                    .clickable { Core.radioList = Stations.all; Core.playStation(Stations.sbsViet) }.padding(horizontal = 12.dp, vertical = 6.dp))
             }
-            Row(Modifier.padding(top = 8.dp)) {
-                Btn(t("Listen Live", "Nghe Trực Tiếp"), th, Gl.play, primary = true) { Core.radioList = Stations.all; Core.playStation(Stations.sbsViet) }
-                Btn(t("Catch Up", "Nghe Lại"), th, Gl.podcast) { PodcastNav.openQuery.value = "SBS Vietnamese"; act.tab.intValue = 2 }
-            }
+        } }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { SearchBox(query, t("Search any station worldwide", "Tìm đài bất kỳ trên thế giới"), th) { query = it } }
+            Box(Modifier.padding(start = 6.dp)) { ViewToggle(Prefs.radioGrid.value, th) { Prefs.radioGrid.value = it } }
         }
-        SearchBox(query, t("Search any station worldwide", "Tìm đài bất kỳ trên thế giới"), th) { query = it }
-        if (query.length >= 3) Btn(t("Search", "Tìm") + " \"$query\"", th, Gl.search, primary = true) {
+        if (query.length >= 3) Btn(t("Search online", "Tìm trên mạng") + " \"$query\"", th, Gl.search, primary = true) {
             busy = true; filter = "ONLINE"
             scope.launch { online = try { RadioApi.search(query) } catch (_: Exception) { note = t("Can't reach the station list right now.", "Hiện không kết nối được danh sách đài."); emptyList() }; busy = false }
         }
-        val chips = listOf("FAV" to "★ " + t("Favourites", "Yêu Thích"), "VNHOURS" to "🕖 " + t("Vietnamese Hours", "Giờ Tiếng Việt"), "NEAR" to t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", "AUVN" to t("Vietnamese In Australia", "Tiếng Việt Ở Úc"), "NAT" to t("Australia-Wide", "Toàn Úc")) +
+        val chips = listOf("HOME" to t("For You", "Tổng Hợp"), "FAV" to "★ " + t("Favourites", "Yêu Thích"), "VNHOURS" to "🕖 " + t("Vietnamese Hours", "Giờ Tiếng Việt"), "NEAR" to t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", "AUVN" to t("Vietnamese In Australia", "Tiếng Việt Ở Úc"), "NAT" to t("Australia-Wide", "Toàn Úc")) +
             Stations.auStates.map { it to it } +
             listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Tiếng Việt Hải Ngoại"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "HIFI" to t("Hi-Fi", "Kênh Nhạc · Hi-Fi"), "HYMN" to t("Hymns & Prayer", "Thánh Ca & Giờ Kinh"), "GENRE" to t("Genres", "Thể Loại")) +
             (if (Stations.custom().isNotEmpty()) listOf("MINE" to t("Added By Me", "Đài Tự Thêm")) else emptyList())
-        Row(Modifier.horizontalScroll(rememberScrollState())) { chips.forEach { (k, s) -> Chip(s, filter == k, th) { filter = k; online = emptyList() } } }
-        Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
-            Chip("● " + t("Recordings", "Bản Thâu Âm"), false, th) { act.openRecordings.value = true }
-            Chip("＋ " + t("Add A Station", "Tự Thêm Đài"), false, th) { addOpen = true }
-            Chip("≥128 kbps", Prefs.radioHq.value, th) { Prefs.radioHq.value = !Prefs.radioHq.value }
-            Chip(t("Follow My Location", "Theo Vị Trí"), Prefs.radioAutoState.value, th) {
-                Prefs.radioAutoState.value = !Prefs.radioAutoState.value
-                if (Prefs.radioAutoState.value) act.ask(Manifest.permission.ACCESS_COARSE_LOCATION)
+        val nFilters = (if (Prefs.radioHq.value) 1 else 0) + (if (Prefs.radioSort.value != "default") 1 else 0)
+        Box(Modifier.padding(bottom = 4.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                FilterButton(nFilters, th) { filterOpen = true }
+                chips.forEach { (k, n) -> SmallChip(n, filter == k, th) { filter = k; online = emptyList() } }
+                Spacer(Modifier.width(24.dp))
             }
-            if (filter in Stations.auStates || filter == "NEAR") Chip(t("More Online", "Thêm Đài Online"), false, th) {
-                busy = true
-                val st = if (filter == "NEAR") Prefs.radioState.value else filter
-                scope.launch { online = try { RadioApi.byState(st) } catch (_: Exception) { emptyList() }; busy = false; filter = "ONLINE" }
-            }
-            if (filter == "VIET") Chip(t("Find More", "Tìm Thêm"), false, th) {
-                busy = true
-                scope.launch { online = try { RadioApi.vietnamese() } catch (_: Exception) { emptyList() }; busy = false; filter = "ONLINE" }
-            }
+            Box(Modifier.align(Alignment.CenterEnd).width(28.dp).height(32.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, th.top))))
         }
+        if (filterOpen) RadioFilterDialog(act, th, filter, onOnline = { st ->
+            busy = true; scope.launch { online = try { if (st == "VIET") RadioApi.vietnamese() else RadioApi.byState(st) } catch (_: Exception) { emptyList() }; busy = false; filter = "ONLINE" } },
+            onAdd = { addOpen = true }) { filterOpen = false }
         if (busy) Text(t("Loading…", "Đang tải…"), color = th.muted)
         if (note.isNotBlank()) Text(note, color = th.muted, fontSize = 12.sp)
-        val list: List<Station> = when (filter) {
+        if (filter == "VNHOURS") { VnHoursList(th, Modifier.weight(1f)); return@Column }
+        val base: List<Station> = when (filter) {
             "ONLINE" -> online
+            "HOME" -> Stations.all
             "FAV" -> Prefs.radioFavs.value.split('\n').filter { it.isNotBlank() }.mapNotNull { n -> Stations.all.firstOrNull { it.name == n } }
             "NEAR" -> Stations.all.filter { it.group == Prefs.radioState.value || it.group == "NAT" || it.group == "AUVN" }
             "VN" -> Stations.all.filter { it.country == "VN" }
@@ -125,37 +136,120 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             "GENRE" -> Stations.all.sortedBy { it.genre }
             else -> Stations.all.filter { it.group == filter }
         }
-        if (filter == "VNHOURS") { VnHoursList(th, Modifier.weight(1f)); return@Column }
-        LazyColumn(verticalArrangement = Rows, modifier = Modifier.weight(1f)) {
-            items(list) { s ->
-                val playing = Core.kind.value == "radio" && Core.station.value?.name == s.name
-                val sub = buildString {
-                    append(if (s.country == "AU" && s.group != "NAT") s.group else Stations.groupName(s.group).ifBlank { s.group })
-                    if (s.genre.isNotBlank()) append(" · ").append(Stations.genreName(s.genre))
-                    if (s.bitrate > 0) append(" · ${s.bitrate} kbps")
-                    if (s.paused) append(" · ").append(t("Paused", "Tạm Ngưng"))
+        val list0 = base.filter { (filter == "ONLINE" || matches(query, it.name, it.search, Stations.groupName(it.group))) && (!Prefs.radioHq.value || it.bitrate == 0 || it.bitrate >= 128) }
+        val list = when (Prefs.radioSort.value) { "name" -> list0.sortedBy { norm(it.name) }; "quality" -> list0.sortedByDescending { it.bitrate }; else -> list0 }
+        val conds = listOfNotNull(chips.firstOrNull { it.first == filter && filter != "HOME" }?.second, if (Prefs.radioHq.value) "≥128 kbps" else null,
+            if (Prefs.radioAutoState.value && filter == "NEAR") t("Follow My Location", "Theo Vị Trí") else null)
+        if (filter != "HOME" && filter != "ONLINE" && list.size < 5 && conds.isNotEmpty())
+            FilterNote(t("Filtering by ${conds.size}: ", "Đang lọc ${conds.size} điều kiện: ") + conds.joinToString(" · "), th) { Prefs.radioHq.value = false; Prefs.radioSort.value = "default"; filter = "HOME"; query = "" }
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).nestedScroll(collapseConnection(collapse))) {
+            val cols = if (Prefs.radioGrid.value) GridCells.Adaptive(92.dp) else GridCells.Fixed(if (maxWidth >= 600.dp) 2 else 1)
+            LazyVerticalGrid(cols, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(if (Prefs.radioGrid.value) 10.dp else 0.dp)) {
+                fun section(title: String, l: List<Station>, more: String? = null) {
+                    if (l.isEmpty()) return
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "h_$title") {
+                        Row(Modifier.padding(top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(title, color = th.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            if (more != null) Text(t("See all ›", "Xem hết ›"), color = th.muted, fontSize = 12.sp, modifier = Modifier.clickable { filter = more }.padding(4.dp))
+                        }
+                    }
+                    items(l, key = { "$title|" + it.name }) { st -> StationItem(act, st, list = l, th = th) }
                 }
-                Row2(s.name, sub, th, selected = playing,
-                    leading = { G(Gl.radio, if (s.paused) th.muted else th.accent, 36.dp) },
-                    trailing = {
-                        if (playing) Box(Modifier.padding(end = 6.dp).clip(RoundedCornerShape(18.dp))
-                            .background(if (Core.recording.value) Color(0xFFE53935) else Color(0x33FF5252))
-                            .clickable { if (Core.recording.value) Core.stopRecording() else Core.startRecording() }
-                            .padding(horizontal = 14.dp, vertical = 10.dp)) {
-                            Text(if (Core.recording.value) "■ " + t("Stop", "Dừng") else "● " + t("Record", "Thâu"), color = if (Core.recording.value) Color.White else Color(0xFFFF6B6B),
-                                fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        }
-                        val fav = s.name in Prefs.radioFavs.value.split('\n')
-                        IconBtn(if (fav) Gl.starFull else Gl.star, if (fav) th.accent else th.muted, 20.dp, pad = 6.dp) {
-                            val l = Prefs.radioFavs.value.split('\n').filter { it.isNotBlank() }
-                            Prefs.radioFavs.value = (if (fav) l - s.name else l + s.name).joinToString("\n")
-                            com.tomstechsolutions.jukebox.system.Widgets.refresh(com.tomstechsolutions.jukebox.App.ctx)
-                        }
-                        IconBtn(if (playing && Core.playing.value) Gl.pause else Gl.play, th.text, 24.dp) { if (playing) Core.toggle() else { Core.radioList = list; Core.playStation(s) } }
-                    }) { if (playing) act.openNow.value = true else { Core.radioList = list; Core.playStation(s) } }
+                if (filter == "HOME" && query.isBlank()) {
+                    val viet = Stations.all.filter { com.tomstechsolutions.jukebox.playback.VnHours.onAirNow(it.name) || (it.genre == "viet" && it.group == "AUVN") }.take(6)
+                    section(t("Vietnamese Now", "Tiếng Việt Bây Giờ"), viet, "AUVN")
+                    section(t("Favourites", "Yêu Thích"), Prefs.radioFavs.value.split('\n').filter { it.isNotBlank() }.mapNotNull { n -> Stations.all.firstOrNull { it.name == n } }, "FAV")
+                    section(t("Recently Played", "Nghe Gần Đây"), Prefs.radioRecent.value.split('\n').filter { it.isNotBlank() }.mapNotNull { n -> Stations.all.firstOrNull { it.name == n } })
+                    section(t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", Stations.all.filter { it.group == Prefs.radioState.value }, "NEAR")
+                    section(t("Australia-Wide", "Toàn Úc"), Stations.all.filter { it.group == "NAT" }.take(8), "NAT")
+                } else {
+                    items(list, key = { it.name + it.url }) { st -> StationItem(act, st, list = list, th = th) }
+                    if (list.size < 5 && filter != "ONLINE") {
+                        val like = Stations.all.filter { s0 -> s0 !in list && (list.any { it.genre == s0.genre } || s0.genre == "viet") }.take(5)
+                        section(t("Similar Stations", "Đài Gần Giống"), like)
+                    }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(20.dp)) }
             }
         }
     }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+/** One station: logo (real or drawn, red dot while it plays), name + quality, the song on air, ☆ and ▶. Swipe right = ★. */
+@Composable
+private fun StationItem(act: MainActivity, s: Station, list: List<Station>, th: JTheme) {
+    val playing = Core.kind.value == "radio" && Core.station.value?.name == s.name
+    val fav = s.name in Prefs.radioFavs.value.split('\n')
+    fun toggleFav() {
+        val l = Prefs.radioFavs.value.split('\n').filter { it.isNotBlank() }
+        Prefs.radioFavs.value = (if (fav) l - s.name else l + s.name).joinToString("\n")
+        com.tomstechsolutions.jukebox.system.Widgets.refresh(com.tomstechsolutions.jukebox.App.ctx)
+    }
+    fun play() { if (playing) act.openNow.value = true else { Core.radioList = list; Core.playStation(s) } }
+    if (Prefs.radioGrid.value) {
+        Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable { play() }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) { StationLogo(s.name, maxWidth, live = playing) }
+            Text(s.name, color = if (playing) th.accent else th.text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        return
+    }
+    var menu by remember { mutableStateOf(false) }
+    val quality = listOf(s.codec.uppercase().ifBlank { "" }, if (s.bitrate > 0) "${s.bitrate}" else "").filter { it.isNotBlank() }.joinToString(" ")
+    val where = if (s.country == "AU" && s.group != "NAT") s.group else Stations.groupName(s.group).ifBlank { s.group }
+    val second = if (playing && Core.radioSong.value.isNotBlank()) "♪ " + Core.radioSong.value + " · " + where
+        else listOf(where, Stations.genreName(s.genre), if (s.paused) t("Paused", "Tạm Ngưng") else "").filter { it.isNotBlank() }.joinToString(" · ")
+    SwipeRow("", onRight = { toggleFav() }, onLeft = null) {
+    Box {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (playing) th.accent.copy(alpha = 0.18f) else Color.Transparent)
+            .combinedClickable(onClick = { play() }, onLongClick = { menu = true }).padding(horizontal = 6.dp, vertical = RowSize.pad()), verticalAlignment = Alignment.CenterVertically) {
+            StationLogo(s.name, RowSize.cover() - 6.dp, live = playing)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.name, color = if (playing) th.accent else th.text, fontSize = RowSize.title(), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    if (quality.isNotBlank()) Text(quality, color = if (s.bitrate >= 256 || s.codec.contains("FLAC", true)) Color(0xFFE3C06A) else th.muted, fontSize = 9.sp,
+                        modifier = Modifier.padding(start = 6.dp).border(1.dp, th.muted.copy(alpha = 0.5f), RoundedCornerShape(5.dp)).padding(horizontal = 4.dp))
+                }
+                Text(second, color = if (playing) th.text else th.muted, fontSize = RowSize.sub(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (playing) Text(if (Core.recording.value) "■" else "●", color = Color(0xFFFF6B6B), fontSize = 18.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                .clickable { if (Core.recording.value) Core.stopRecording() else Core.startRecording() }.padding(horizontal = 8.dp, vertical = 4.dp))
+            IconBtn(if (fav) Gl.starFull else Gl.star, if (fav) th.accent else th.muted, 20.dp, pad = 6.dp) { toggleFav() }
+            IconBtn(if (playing && Core.playing.value) Gl.pause else Gl.play, th.text, 24.dp, pad = 6.dp) { if (playing) Core.toggle() else { Core.radioList = list; Core.playStation(s) } }
+        }
+        androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
+            androidx.compose.material3.DropdownMenuItem({ Text("▶ " + t("Play", "Phát")) }, { menu = false; Core.radioList = list; Core.playStation(s) })
+            androidx.compose.material3.DropdownMenuItem({ Text(if (fav) t("Remove From Favourites", "Bỏ Yêu Thích") else "★ " + t("Add To Favourites", "Thêm Vào Yêu Thích")) }, { menu = false; toggleFav() })
+            androidx.compose.material3.DropdownMenuItem({ Text(t("Station Info", "Thông Tin Đài") + (if (quality.isNotBlank()) " · $quality" else "")) }, { menu = false; Messages.add(s.name + " · " + where + (if (quality.isNotBlank()) " · $quality kbps" else "") + (if (s.url.isNotBlank()) "\n" + s.url else "")) })
+        }
+    }
+    }
+}
+
+/** Radio › Lọc: quality, location, sort, recordings, add a station, more stations online. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun RadioFilterDialog(act: MainActivity, th: JTheme, filter: String, onOnline: (String) -> Unit, onAdd: () -> Unit, onClose: () -> Unit) {
+    androidx.compose.material3.AlertDialog(onDismissRequest = onClose, containerColor = dialogSurface(th),
+        title = { Text(t("Filter & Sort", "Lọc & Sắp Xếp"), color = th.text, fontWeight = FontWeight.Bold) },
+        text = { Column {
+            SwitchRow("≥128 kbps", th, Prefs.radioHq.value, t("Only good-quality streams.", "Chỉ đài phát chất lượng tốt.")) { Prefs.radioHq.value = it }
+            SwitchRow(t("Follow My Location", "Theo Vị Trí"), th, Prefs.radioAutoState.value, t("\"Near Me\" follows the state you are in.", "\"Gần Tôi\" đổi theo bang Tom đang ở.")) {
+                Prefs.radioAutoState.value = it; if (it) act.ask(Manifest.permission.ACCESS_COARSE_LOCATION) }
+            Text(t("Sort", "Sắp Xếp"), color = th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+            androidx.compose.foundation.layout.FlowRow { listOf("default" to t("Default", "Mặc Định"), "name" to t("Name", "Tên"), "quality" to t("Best Quality", "Chất Lượng Cao"))
+                .forEach { (k, n) -> Chip(n, Prefs.radioSort.value == k, th) { Prefs.radioSort.value = k } } }
+            Text(t("Row size", "Cỡ dòng"), color = th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+            androidx.compose.foundation.layout.FlowRow { listOf("compact" to t("Compact", "Gọn"), "medium" to t("Medium", "Vừa"), "wide" to t("Roomy", "Rộng")).forEach { (k, n) -> Chip(n, Prefs.rowSize.value == k, th) { Prefs.rowSize.value = k } } }
+            androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 6.dp)) {
+                Chip("● " + t("Recordings", "Bản Thâu Âm"), false, th) { onClose(); act.openRecordings.value = true }
+                Chip("＋ " + t("Add A Station", "Tự Thêm Đài"), false, th) { onClose(); onAdd() }
+                if (filter in Stations.auStates || filter == "NEAR") Chip(t("More Online", "Thêm Đài Online"), false, th) { onClose(); onOnline(if (filter == "NEAR") Prefs.radioState.value else filter) }
+                if (filter == "VIET") Chip(t("Find More", "Tìm Thêm"), false, th) { onClose(); onOnline("VIET") }
+            }
+        } },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text(t("Done", "Xong"), color = th.accent) } })
 }
 
 /** "Tự Thêm Đài": paste any stream link (mp3 / aac / m3u8 / pls) with a name. */

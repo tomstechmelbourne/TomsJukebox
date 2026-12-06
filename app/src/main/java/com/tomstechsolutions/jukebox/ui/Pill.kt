@@ -94,6 +94,7 @@ fun Disc(size: Dp, clock: Float) {
 
 @Composable
 fun TimeBar(modifier: Modifier, thick: Dp, knob: Dp) {
+    val clock by rememberClock()
     val cols = BarColours.colours(Prefs.barColour.value, Core.palette.value)
     val dur = Core.duration.longValue
     val pos = Core.position.longValue
@@ -115,8 +116,8 @@ fun TimeBar(modifier: Modifier, thick: Dp, knob: Dp) {
         drawRoundRect(Color(0xB0000000), Offset(left - 1, y - th / 2 - 1), Size(w + 2, th + 2), CornerRadius(th))
         val fill = if (cols.size > 1) Brush.horizontalGradient(cols, left, left + w) else Brush.horizontalGradient(listOf(cols[0], cols[0]))
         if (frac > 0) drawRoundRect(fill, Offset(left, y - th / 2), Size(w * frac, th), CornerRadius(th / 2))
-        drawCircle(Color(0x55000000), kr + 1.5f, Offset(left + w * frac, y + 1))
-        drawCircle(Color.White, kr, Offset(left + w * frac, y))
+        val glow = Color(Core.palette.value[0]).let { if (it.lum() < 0.12f) cols[0] else it }
+        with(KnobFx) { drawKnob(KnobFx.style(), left + w * frac, y, left, left + w, kr, glow, clock, dragFrac != null, th) }   // 0.9.13
     }
 }
 

@@ -136,9 +136,7 @@ fun WaveSeekBar(modifier: Modifier = Modifier, height: Dp = 44.dp) {
         }
         drawRoundRect(Color(0x66FFFFFF), Offset(x, y - th / 2), Size((left + w - x).coerceAtLeast(0f), th), CornerRadius(th / 2))
         drawRoundRect(Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.6f), Color.White), left, x), Offset(left, y - th / 2), Size(x - left, th), CornerRadius(th / 2))
-        drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.7f), Color.Transparent), Offset(x, y), kr * 2.6f), kr * 2.6f, Offset(x, y))
-        drawCircle(Color.White, kr, Offset(x, y))
-        drawCircle(glow, kr * 0.72f, Offset(x, y))
+        with(KnobFx) { drawKnob(KnobFx.style(), x, y, left, left + w, kr, glow, clock, dragFrac != null, th) }   // 0.9.13: 12 knob effects
     }
 }
 
@@ -150,7 +148,7 @@ private fun GlassBtn(kind: Int, size: Dp, onClick: () -> Unit, seekDir: Int = 0)
     }
 }
 
-/** Hàng nút: Xáo Trộn (hoặc Lặp Lại) · ⏮ ▶ ⏭ trong vòng kính mờ · ⊕ (Yêu Thích) hoặc ● Thâu khi nghe radio / podcast. */
+/** Hàng nút: Xáo Trộn (hoặc Lặp Lại) · ⏮ ▶ ⏭ trong vòng kính mờ · ♡ (Yêu Thích) hoặc ● Thâu khi nghe radio / podcast. */
 @Composable
 private fun CardButtons(leftRepeat: Boolean, big: Dp) {
     val radio = Core.kind.value == "radio"; val rec = radio || Core.kind.value == "podcast"
@@ -162,8 +160,8 @@ private fun CardButtons(leftRepeat: Boolean, big: Dp) {
         GlassBtn(if (Core.playing.value) ButtonArt.PAUSE else ButtonArt.PLAY, big, { Core.toggle() })
         GlassBtn(ButtonArt.NEXT, big * 0.85f, { if (radio) Core.nextStation() else Core.next() }, if (radio) 0 else 1)
         if (rec) CtlBtn(if (Core.recording.value) ButtonArt.REC_STOP else ButtonArt.REC, 26.dp, buttonColour(Color.White)) { if (Core.recording.value) Core.stopRecording() else Core.startRecording() }
-        else Box(Modifier.size(34.dp).clip(CircleShape).border(2.dp, if (fav) ORANGE else Color.White, CircleShape).clickable { if (Core.uri.value.isNotBlank()) Prefs.toggleFav(Core.uri.value) }, contentAlignment = Alignment.Center) {
-            Text(if (fav) "✓" else "+", color = if (fav) ORANGE else Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        else Box(Modifier.size(40.dp).clip(CircleShape).clickable { if (Core.uri.value.isNotBlank()) Prefs.toggleFav(Core.uri.value) }, contentAlignment = Alignment.Center) {
+            Text(if (fav) "♥" else "♡", color = if (fav) Color(0xFFFF4D6D) else Color.White, fontSize = 26.sp)   // 0.9.13: heart (was ⊕)
         }
     }
 }
@@ -299,4 +297,39 @@ object WaveColours {
         else -> listOf(Color(0xFFFF3B5C), Color(0xFFE040FB), Color(0xFF7C4DFF), Color(0xFF448AFF))
     }
     val shapes = listOf("Soft Hills" to "Đồi Mềm", "Silk Ribbons" to "Dải Lụa", "Glowing Mirror" to "Đối Xứng Phát Sáng", "Rounded Bars" to "Cột Bo Tròn")
+}
+
+/**
+ * 0.9.13 – Đang Phát kiểu B (Tom chose it on demo tab F): no card, no "This phone" row, no repeated title, no separate wave strip.
+ * Just the time bar (waves ride on it, the knob has the chosen effect), the times, and ⇄ ⏮ ⏸ ⏭ ♡ (● Thâu for radio / podcast).
+ */
+@Composable
+fun FlatControls(modifier: Modifier = Modifier, big: Dp = 64.dp) {
+    val radio = Core.kind.value == "radio"; val rec = radio || Core.kind.value == "podcast"
+    val fav = Core.uri.value.isNotBlank() && Core.uri.value in Prefs.favSet()
+    Column(modifier.fillMaxWidth()) {
+        WaveSeekBar(height = 40.dp)
+        TimesRow()
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            IconBtn(Gl.shuffle, if (Core.shuffle.value) ORANGE else Color.White, 24.dp, active = Core.shuffle.value) { Core.toggleShuffle() }
+            GlassBtn(ButtonArt.PREV, big * 0.78f, { Core.prev() }, -1)
+            Box(Modifier.size(big).clip(CircleShape).background(Color.White).clickable { Core.toggle() }, contentAlignment = Alignment.Center) {
+                CtlBtn(if (Core.playing.value) ButtonArt.PAUSE else ButtonArt.PLAY, big * 0.46f, Color(0xFF1B1B22)) { Core.toggle() }
+            }
+            GlassBtn(ButtonArt.NEXT, big * 0.78f, { if (radio) Core.nextStation() else Core.next() }, if (radio) 0 else 1)
+            if (rec) CtlBtn(if (Core.recording.value) ButtonArt.REC_STOP else ButtonArt.REC, 26.dp, Color(0xFFFF4D4D)) { if (Core.recording.value) Core.stopRecording() else Core.startRecording() }
+            else Box(Modifier.size(44.dp).clip(CircleShape).clickable { if (Core.uri.value.isNotBlank()) Prefs.toggleFav(Core.uri.value) }, contentAlignment = Alignment.Center) {
+                Text(if (fav) "♥" else "♡", color = if (fav) Color(0xFFFF4D6D) else Color.White, fontSize = 28.sp)
+            }
+        }
+    }
+}
+
+/** An icon with its name under it (the Now Playing bottom row, 0.9.13). */
+@Composable
+fun LabeledBtn(id: Int, label: String, active: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        G(id, if (active) ORANGE else Color.White, 22.dp)
+        Text(label, color = if (active) ORANGE else Color(0xFFE6E6EE), fontSize = 10.sp, maxLines = 1, softWrap = false)
+    }
 }

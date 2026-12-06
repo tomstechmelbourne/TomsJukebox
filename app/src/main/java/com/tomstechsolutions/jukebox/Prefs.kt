@@ -57,7 +57,7 @@ object Prefs {
     val miniSize = p("mini_size", "medium")       // viên thuốc dưới: small / medium / large
     val cardBg = p("card_bg", "cover")      // thẻ Mặc Định: cover (Ảnh Bìa) / skin (Theo Skin) / mix (Ảnh Bìa + Skin)
     val cardViz = p("card_viz", true)        // hiệu ứng sóng nhạc đang chọn chạy mờ sau thẻ
-    val playerStyle = p("player_style", "card")   // trong app: card (Mặc Định (Tom's Tech)) / pill (Viên Thuốc)
+    val playerStyle = p("player_style", "nowbar")   // 0.9.13: Now Bar by default   // trong app: card (Mặc Định (Tom's Tech)) / pill (Viên Thuốc)
     val lockStyle = p("lock_style", "card")       // màn hình khoá: card (Mặc Định (Tom's Tech)) / pill
     val navFx = p("nav_fx", "glow")               // hiệu ứng thanh điều hướng, nhiều kiểu cách nhau dấu phẩy
     val navHaptic = p("nav_haptic", true)
@@ -148,7 +148,21 @@ object Prefs {
     val lockBg = p("lock_bg", "art")                        // art / face / nativity
     val lockHideText = p("lock_hide_text", false)
     val lockClassic = p("lock_classic", false)
-    val migrated0912 = p("migrated_0912", false)               // 0.9.12: thẻ nhạc kiểu cũ (tự bật nếu thẻ mới lỗi)
+    val migrated0912 = p("migrated_0912", false)
+    val migrated0913 = p("migrated_0913", false)
+    val knobFx = p("knob_fx", 0)
+    // 0.9.13: lists
+    val rowSize = p("row_size", "medium")              // compact / medium / wide
+    val rowSwipe = p("row_swipe", true)
+    val libOrder = p("lib_order", "6,0,1,2,3,4,5,7")    // Đang Phát first
+    val navOrder = p("nav_order", "0,1,2,3")            // Thêm always last
+    val libSort = p("lib_sort", "name")                 // name / added / plays / length
+    val libGrid = p("lib_grid", false)
+    val radioGrid = p("radio_grid", false)
+    val podGrid = p("pod_grid", false)
+    val radioSort = p("radio_sort", "default")          // default / name / quality
+    val radioRecent = p("radio_recent", "")             // last stations, newest first
+    val podResume = p("pod_resume", "")                 // JSON lines of episodes started                 // 0.9.13: Hiệu Ứng Chấm Thời Gian (99 = Ngẫu Nhiên)               // 0.9.12: thẻ nhạc kiểu cũ (tự bật nếu thẻ mới lỗi)
     val lockLyrics = p("lock_lyrics", true)                 // lyric line on the lock screen card
     val otherEdge = p("other_edge", false)                  // 0.9.11: edge lighting for other music apps
     val otherEdgeOff = p("other_edge_off", "")              // packages left out, one per line

@@ -104,6 +104,8 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
             "Chọn một lần là đổi hết: skin, thanh phát nhạc và nút bấm (cả màn hình khoá, widget, chế độ Lái Xe), màu, thanh thời gian, ánh sáng chạy viền, sóng nhạc và tiếng mở app."), color = th.muted, fontSize = 12.sp)
         StyleRow("look", th) { c -> act.picker.value = c }
         if (!NowPane.visible.value) Pill(Modifier.padding(vertical = 8.dp), big = true)   // Now Playing is already beside the list
+        Text(t("Time Bar Knob", "Chấm Thời Gian"), color = th.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+        KnobPicker(th)
         Card(th) {
             SwitchRow(t("Christmas And Tết Looks By The Calendar", "Tự Đổi Giao Diện Giáng Sinh Và Tết"), th, Prefs.lookSeasonAuto.value,
                 t("1–26 December: Christmas look. 23rd of the last lunar month to the 10th of Tết: Tết look. Afterwards your own look comes back.",

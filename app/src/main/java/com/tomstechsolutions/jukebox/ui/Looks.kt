@@ -145,7 +145,7 @@ object Looks {
         Prefs.edgeAuto.value = false; Prefs.edgeRandom.value = false; Prefs.edgeFavRotate.value = false
         Prefs.edgeShape.value = "default"; Prefs.edgeMotion.value = "default"; Prefs.edgeFlower.value = lk.flower
         Prefs.btnScale.value = 1f; Prefs.skinAuto.value = false
-        Prefs.playerStyle.value = lk.player
+        if (Prefs.playerStyle.value != "nowbar") Prefs.playerStyle.value = lk.player   // 0.9.13: keep the Now Bar the user chose
         // the card player shows the look's own skin (Mặc Định keeps the album cover behind the card)
         Prefs.cardBg.value = if (lk.id == "lk:default") "cover" else "skin"; Prefs.pillAlpha.value = 1f
         if (Prefs.splashSound.value != 0 && Prefs.splashSound.value != SplashFx.SOUND_RANDOM) Prefs.splashSound.value = lk.sound
@@ -240,5 +240,12 @@ object Migrate0912 {
             if (Prefs.recStyle.value != 1) Prefs.recStyle.value = 1
             if (Prefs.recColour.value != "red") Prefs.recColour.value = "red"
         } catch (e: Exception) { android.util.Log.w("TJ", "migrate 0.9.12", e) }
+    }
+}
+
+/** 0.9.13: Now Bar in the app for everyone once (Tom's choice); they can switch back in Thêm. */
+object Migrate0913 {
+    fun run() {
+        try { if (!Prefs.migrated0913.value) { Prefs.playerStyle.value = "nowbar"; Prefs.migrated0913.value = true } } catch (_: Exception) { }
     }
 }

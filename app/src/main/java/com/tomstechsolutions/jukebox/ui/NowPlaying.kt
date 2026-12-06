@@ -58,6 +58,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import com.tomstechsolutions.jukebox.Prefs
@@ -131,24 +133,24 @@ fun NowPlayingScreen(act: MainActivity, th: JTheme, embedded: Boolean, onClose: 
                     if (!short && Prefs.showFormat.value && HiResBadgeAvailable()) QualityBadge(Modifier.padding(top = 3.dp)) { act.soundPath.value = true }
                     else if (Core.format.value.isNotBlank() && !short) Text(Core.format.value, color = Color(0xFFB8A99C), fontSize = 12.sp)
                 }
+                // 0.9.13: songs use the ♡ in the button row; stations keep their ☆ here
                 val fav = Core.uri.value.isNotBlank() && Core.uri.value in Prefs.favSet()
-                IconBtn(if (fav) Gl.starFull else Gl.star, if (fav) ORANGE else Color.White) { if (Core.uri.value.isNotBlank()) Prefs.toggleFav(Core.uri.value) }
+                if (Core.kind.value == "radio" || Prefs.skin.value == "ipod") IconBtn(if (fav) Gl.starFull else Gl.star, if (fav) ORANGE else Color.White) { if (Core.uri.value.isNotBlank()) Prefs.toggleFav(Core.uri.value) }
             }
             if (Core.error.value.isNotBlank()) Text(Core.error.value, color = Color(0xFFFFB4A9), fontSize = 12.sp)
-            if (!short && Prefs.vizOn.value && Prefs.vizStrip.value) Visualizer(Modifier.fillMaxWidth().height(46.dp).padding(vertical = 4.dp))
+            // 0.9.13 kiểu B: time bar + buttons straight on the background (the big cover gets the room)
             if (Prefs.skin.value == "ipod") IpodWheel()
-            else if (Prefs.playerStyle.value == "card") CardPlayer(Modifier.padding(vertical = 6.dp), compact = false, onLong = { act.showSleep.value = true })
-            else Pill(Modifier.padding(vertical = 6.dp), big = true, onLong = { act.showSleep.value = true })
+            else FlatControls(Modifier.padding(vertical = 4.dp), big = if (short) 54.dp else 64.dp)
             if (!short) PodTools()
-            // extra buttons row: Danh Sách – Lời Bài Hát – Xáo Trộn – Lặp Lại – Hẹn Giờ – Chỉnh Âm – Kết Nối Thiết Bị
-            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                IconBtn(Gl.queue, Color.White, 22.dp, active = view == 2) { view = if (view == 2) 0 else 2 }
-                IconBtn(Gl.lyrics, Color.White, 22.dp, active = view == 1) { view = if (view == 1) 0 else 1 }
-                IconBtn(Gl.shuffle, Color.White, 22.dp, active = Core.shuffle.value) { Core.toggleShuffle() }
-                IconBtn(if (Core.repeat.value == Player.REPEAT_MODE_ONE) Gl.repeatOne else Gl.repeat, Color.White, 22.dp, active = Core.repeat.value != Player.REPEAT_MODE_OFF) { Core.cycleRepeat() }
-                IconBtn(Gl.timer, Color.White, 22.dp, active = Core.sleepMode.value != "NONE") { act.showSleep.value = true }
-                IconBtn(Gl.eq, Color.White, 22.dp) { act.tab.intValue = 3; onClose() }
-                IconBtn(Gl.cast, Color.White, 22.dp) { openOutputSwitcher(ctx) }
+            // bottom row with names (0.9.13): Hàng Chờ · Lời Bài · Lặp Lại · Hẹn Giờ · Chỉnh Âm · Chọn Loa (Trộn Bài is next to ⏮)
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                val m = Modifier.weight(1f)
+                LabeledBtn(Gl.queue, t("Queue", "Hàng Chờ"), view == 2, m) { view = if (view == 2) 0 else 2 }
+                LabeledBtn(Gl.lyrics, t("Lyrics", "Lời Bài"), view == 1, m) { view = if (view == 1) 0 else 1 }
+                LabeledBtn(if (Core.repeat.value == Player.REPEAT_MODE_ONE) Gl.repeatOne else Gl.repeat, t("Repeat", "Lặp Lại"), Core.repeat.value != Player.REPEAT_MODE_OFF, m) { Core.cycleRepeat() }
+                LabeledBtn(Gl.timer, t("Sleep", "Hẹn Giờ"), Core.sleepMode.value != "NONE", m) { act.showSleep.value = true }
+                LabeledBtn(Gl.eq, t("Sound", "Chỉnh Âm"), false, m) { act.tab.intValue = 3; onClose() }
+                LabeledBtn(Gl.cast, t("Speaker", "Chọn Loa"), false, m) { openOutputSwitcher(ctx) }
             }
         }
         }
@@ -232,8 +234,11 @@ fun QueueView(th: JTheme, modifier: Modifier) {
         }
         val state = rememberLazyListState()
         LaunchedEffect(Unit) { if (Core.index.value > 2) state.scrollToItem(Core.index.value - 2) }
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { DragQueue.rows.clear() } }
         LazyColumn(state = state, modifier = Modifier.weight(1f)) {
             itemsIndexed(q) { i, it ->
+                // 0.9.13: rows report where they are, so a song dragged from the list can be dropped right here
+                Box(Modifier.onGloballyPositioned { c -> DragQueue.rows[i] = c.boundsInRoot() }.then(if (DragQueue.hover.value == i) Modifier.background(ORANGE.copy(alpha = 0.25f)) else Modifier)) {
                 Row2(it.title, it.artist, th.copy(text = Color.White, muted = Color(0xFFBBBBBB)), selected = i == Core.index.value,
                     leading = { Text("${i + 1}", color = Color(0xFF999999), fontSize = 12.sp, modifier = Modifier.width(26.dp)) },
                     trailing = {
@@ -241,6 +246,7 @@ fun QueueView(th: JTheme, modifier: Modifier) {
                         IconBtn(Gl.down, Color(0xFFCCCCCC), 18.dp, pad = 6.dp) { Core.move(i, i + 1) }
                         IconBtn(Gl.close, Color(0xFFCCCCCC), 18.dp, pad = 6.dp) { Core.removeAt(i) }
                     }) { Core.playAt(i) }
+                }
             }
         }
     }

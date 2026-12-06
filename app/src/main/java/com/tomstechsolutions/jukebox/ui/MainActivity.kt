@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Core.connect(applicationContext)
         Migrate0912.run(this)
+        Migrate0913.run()
         try { Looks.checkSeason() } catch (_: Exception) { }
         Fold.start(this)
         AppShortcuts.update(this)

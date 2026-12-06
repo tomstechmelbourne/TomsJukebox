@@ -187,6 +187,13 @@ object Core {
         c.prepare(); c.play()
     }
 
+    /** 0.9.13: put a song at a given place in the queue (dragged there on an unfolded Fold). */
+    fun insertAt(t: Track, index: Int) {
+        val c = controller ?: return
+        if (c.mediaItemCount == 0) { c.setMediaItems(listOf(item(trackQ(t)))); c.prepare(); return }
+        c.addMediaItem(index.coerceIn(0, c.mediaItemCount), item(trackQ(t)))
+    }
+
     fun addToQueue(list: List<Track>, next: Boolean = false) {
         val c = controller ?: return
         val items = list.map { item(trackQ(it)) }
@@ -194,8 +201,20 @@ object Core {
         if (next) c.addMediaItems(c.currentMediaItemIndex + 1, items) else c.addMediaItems(items)
     }
 
+    /** 0.9.13: episodes started, newest first (for "Đang Nghe Dở" and "Nghe Tiếp"). */
+    fun rememberEpisode(e: Episode) {
+        try {
+            val o = org.json.JSONObject().put("t", e.title).put("u", e.url).put("d", e.date).put("s", e.durationS).put("p", e.podcast).put("i", e.image)
+            val keep = Prefs.podResume.value.split('\n').filter { it.isNotBlank() && !it.contains("\"u\":" + org.json.JSONObject.quote(e.url)) }
+            Prefs.podResume.value = (listOf(o.toString()) + keep).take(12).joinToString("\n")
+        } catch (_: Exception) { }
+    }
+    fun resumeEpisodes(): List<Episode> = Prefs.podResume.value.split('\n').filter { it.isNotBlank() }.mapNotNull { l ->
+        try { val o = org.json.JSONObject(l); Episode(o.getString("t"), o.getString("u"), o.optString("d"), o.optLong("s"), o.optString("p"), o.optString("i"), "") } catch (_: Exception) { null } }
+
     fun playStation(s: Station) {
         station.value = s
+        try { Prefs.radioRecent.value = (listOf(s.name) + Prefs.radioRecent.value.split('\n').filter { it.isNotBlank() && it != s.name }).take(8).joinToString("\n") } catch (_: Exception) { }
         error.value = ""
         scope.launch {
             if (s.url.isBlank()) {
@@ -218,6 +237,7 @@ object Core {
     /** Plays a podcast episode: the downloaded file if there is one, from where it stopped, at the channel's own speed. */
     fun playEpisode(e: Episode, fromStart: Boolean = false) {
         val c = controller ?: return
+        rememberEpisode(e)
         station.value = null
         val start = if (fromStart) 0L else PodStore.pos(e.url).takeIf { it > 0 } ?: (PodStore.skip(e.podcast) * 1000L)
         c.setMediaItem(episodeItem(e), start)
