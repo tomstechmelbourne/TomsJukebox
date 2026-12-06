@@ -1,5 +1,9 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -266,7 +270,7 @@ fun TrackList(list: List<Track>, th: JTheme, sortable: Boolean = false) {
         Box(Modifier.weight(1f)) {
             androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(if (twoCols) 2 else 1), state = listState,
                 horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(end = if (sortable && Prefs.libSort.value == "name" && shown.size > 30) 22.dp else 0.dp)) {
-                androidx.compose.foundation.lazy.grid.itemsIndexed(shown, key = { _, it -> it.uri }) { i, tr ->
+                itemsIndexed(shown, key = { _, it -> it.uri }) { i, tr ->
                     var menu by remember { mutableStateOf(false) }
                     val isSel = tr.uri in selected
                     fun toggleSel() { selected = if (isSel) selected - tr.uri else selected + tr.uri }

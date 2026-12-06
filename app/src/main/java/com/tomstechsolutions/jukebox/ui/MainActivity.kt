@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
         Core.connect(applicationContext)
         Migrate0912.run(this)
         Migrate0913.run()
+        if (savedInstanceState == null) tab.intValue = orderOf(Prefs.navOrder.value, listOf(0, 1, 2, 3)).first()   // 0.9.13: first tab in Tom's order
         try { Looks.checkSeason() } catch (_: Exception) { }
         Fold.start(this)
         AppShortcuts.update(this)

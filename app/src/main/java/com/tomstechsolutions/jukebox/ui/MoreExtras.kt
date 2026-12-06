@@ -85,6 +85,17 @@ fun MoreExtras(act: MainActivity, th: JTheme) {
         }
     }
 
+    SectionTitle(t("Lists", "Danh Sách"), th)
+    Card(th) {
+        Text(t("Row size", "Cỡ dòng"), color = th.text, fontSize = 14.sp)
+        FlowRow { listOf("compact" to t("Compact", "Gọn"), "medium" to t("Medium", "Vừa"), "wide" to t("Roomy", "Rộng")).forEach { (k, n) -> Chip(n, Prefs.rowSize.value == k, th) { Prefs.rowSize.value = k } } }
+        SwitchRow(t("Swipe On A Row", "Vuốt Trên Dòng"), th, Prefs.rowSwipe.value,
+            t("Swipe right = ♥ Favourite, swipe left = Play Next (songs) / Played (podcasts).", "Vuốt phải = ♥ Yêu Thích, vuốt trái = Phát Kế Tiếp (bài hát) / Đã Nghe (podcast).")) { Prefs.rowSwipe.value = it }
+        Text(t("Hold a Library chip or a bottom tab, then drag it to move it. The first one opens when the app starts.",
+            "Nhấn giữ một ô trong Thư Viện hoặc một tab ở dưới rồi kéo để đổi chỗ. Ô / tab đầu tiên là chỗ mở ra khi vô app."), color = th.muted, fontSize = 12.sp)
+        Btn(t("Reset Chips & Tabs", "Trở Về Như Cũ"), th) { Prefs.libOrder.value = "6,0,1,2,3,4,5,7"; Prefs.navOrder.value = "0,1,2,3" }
+    }
+
     SectionTitle(t("Lock Screen Bar", "Thanh Phát Màn Hình Khoá"), th)
     Card(th) {
         Text(t("On the Tom's Jukebox lock screen the small bar sits at the bottom like Samsung Music. Tap it for the big card, swipe it left / right to change the look.",

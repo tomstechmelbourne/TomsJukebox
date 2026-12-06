@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -241,7 +242,7 @@ fun DragHandle(tr: com.tomstechsolutions.jukebox.data.Track, th: JTheme) {
     Text("⠿", color = th.muted, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 6.dp)
         .onGloballyPositioned { c -> origin = c.localToRoot(androidx.compose.ui.geometry.Offset.Zero) }
         .pointerInput(tr.uri) {
-            androidx.compose.foundation.gestures.detectDragGestures(onDragStart = { o -> DragQueue.track.value = tr; DragQueue.update(origin + o) },
+            detectDragGestures(onDragStart = { o -> DragQueue.track.value = tr; DragQueue.update(origin + o) },
                 onDragEnd = { DragQueue.drop() }, onDragCancel = { DragQueue.track.value = null }) { ch, _ -> ch.consume(); DragQueue.update(origin + ch.position) }
         })
 }

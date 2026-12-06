@@ -1,5 +1,12 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -88,7 +95,12 @@ fun BottomNav(act: MainActivity, th: JTheme) {
     val items = listOf(Gl.list to t("Library", "Thư Viện"), Gl.radio to "Radio", Gl.podcast to "Podcast", Gl.eq to t("Sound", "Chỉnh Âm"), Gl.more to t("More", "Thêm"))
     val clock by rememberClock()
     val sel = act.tab.intValue
-    val pos by animateFloatAsState(sel.toFloat(), if (NavFx.on("slide") || NavFx.on("dot")) spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow) else tween(0), label = "navpos")
+    // 0.9.13: Tom can hold a tab and drag it to a new place; Thêm always stays last
+    val order = orderOf(Prefs.navOrder.value, listOf(0, 1, 2, 3)) + 4
+    var dragTab by remember { mutableStateOf(-1) }
+    var dragX by remember { mutableFloatStateOf(0f) }
+    var barW by remember { mutableFloatStateOf(1f) }
+    val pos by animateFloatAsState(order.indexOf(sel).coerceAtLeast(0).toFloat(), if (NavFx.on("slide") || NavFx.on("dot")) spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow) else tween(0), label = "navpos")
     val glowCol = Color(Core.palette.value[0]).let { if (it.lum() < 0.15f) th.accent else it }
     val hpf = LocalHapticFeedback.current
     Box(Modifier.fillMaxWidth().background(th.nav)) {
@@ -115,8 +127,8 @@ fun BottomNav(act: MainActivity, th: JTheme) {
                 drawCircle(glowCol, 3.dp.toPx(), Offset(cx, size.height - 6.dp.toPx()))
             }
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-            items.forEachIndexed { i, (ic, label) ->
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).onGloballyPositioned { barW = it.size.width.toFloat().coerceAtLeast(1f) }) {
+            order.forEach { i -> val (ic, label) = items[i]
                 val on = sel == i
                 val scale = remember { Animatable(1f) }
                 val spin = remember { Animatable(0f) }
@@ -131,7 +143,19 @@ fun BottomNav(act: MainActivity, th: JTheme) {
                 LaunchedEffect(on) {
                     if (on && NavFx.on("icon")) { spin.snapTo(0f); spin.animateTo(1f, tween(NavFx.ms(700))) }
                 }
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(remember { MutableInteractionSource() }, null) {
+                Column(Modifier.weight(1f)
+                    .graphicsLayer { if (dragTab == i) { translationX = dragX; scaleX = 1.1f; scaleY = 1.1f } }
+                    .pointerInput(i, order) {
+                        if (i == 4) return@pointerInput
+                        detectDragGesturesAfterLongPress(onDragStart = { dragTab = i; dragX = 0f; hpf.performHapticFeedback(HapticFeedbackType.LongPress) },
+                            onDragEnd = { dragTab = -1; dragX = 0f }, onDragCancel = { dragTab = -1; dragX = 0f }) { ch, d ->
+                            ch.consume(); dragX += d.x
+                            val slot = barW / order.size; val cur = order.indexOf(i)
+                            if (dragX > slot / 2 && cur < order.size - 2) { Prefs.navOrder.value = moved(order.dropLast(1), cur, cur + 1).joinToString(","); dragX -= slot; hpf.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+                            else if (dragX < -slot / 2 && cur > 0) { Prefs.navOrder.value = moved(order.dropLast(1), cur, cur - 1).joinToString(","); dragX += slot; hpf.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+                        }
+                    }
+                    .clip(RoundedCornerShape(16.dp)).clickable(remember { MutableInteractionSource() }, null) {
                     if (Prefs.navHaptic.value && Prefs.haptics.value) hpf.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     act.tab.intValue = i
                 }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
