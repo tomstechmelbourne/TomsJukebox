@@ -1,8 +1,8 @@
 #!/bin/bash
 # Fold only: find what stops the emulator after the Fold8 resize.
-set -x
 V=$1
-APK=$(ls app/build/outputs/apk/release/*.apk | head -1); M=com.tomstechsolutions.jukebox/.ui.MainActivity
+set -x
+APK=$(ls app/build/outputs/apk/release/*.apk | head -1); [ "$V" = old0912 ] && APK=tools/old0912.apk; M=com.tomstechsolutions.jukebox/.ui.MainActivity
 mkdir -p shots
 adb wait-for-device
 for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 5; done

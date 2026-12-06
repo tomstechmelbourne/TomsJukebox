@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [ pill_simple, nowbar_simple, pill_glow, paused ]
+        v: [ old0912, playing ]
     steps:
       - uses: actions/checkout@v4
       - name: Get APK
