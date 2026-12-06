@@ -75,7 +75,7 @@ class LockActivity : ComponentActivity() {
         setContent {
             var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
             var drag by remember { mutableFloatStateOf(0f) }
-            var expanded by remember { mutableStateOf(false) }
+            var expanded by remember { mutableStateOf(intent?.getBooleanExtra("expanded", false) == true) }
             LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
             LaunchedEffect(Core.playing.value) { if (!Core.playing.value) { delay(15_000); if (!Core.playing.value) finish() } }
             androidx.activity.compose.BackHandler(expanded) { expanded = false }

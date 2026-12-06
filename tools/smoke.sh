@@ -109,6 +109,42 @@ for sz in 1386x1848 1848x1386 1152x1820; do
   adb shell settings put system font_scale 1.3; sleep 3; adb exec-out screencap -p > shots/api${API}_fold8_${sz}_bigtext.png; adb shell settings put system font_scale 1.0
 done
 adb shell wm size reset; adb shell wm density reset; adb shell am start -n $M --ez force_cover false; sleep 3
+# ---------- 0.9.13 ----------
+adb shell "am start -n $M --es test_play_url 'http://127.0.0.1:8765/test.wav' --es test_kind track"; sleep 5
+D=$(adb shell wm size | tr -d '\r' | awk -F'[ x]' '/Physical/{print $3" "$4}'); W=${D% *}; H=${D#* }
+DEN=$(adb shell wm density | tr -d '\r' | awk '/Physical/{print $3}'); [ -z "$DEN" ] && DEN=420
+dp() { echo $(( $1 * DEN / 160 )); }
+# Now Playing kiểu B + labelled bottom row; every knob effect
+for fx in 0 1 2 3 4 5 6 7 8 9 10 11; do adb shell am start -n $M --ei knob_fx $fx --ez open_now true; sleep 2.5; adb exec-out screencap -p > shots/api${API}_knob_$fx.png; done
+adb shell am start -n $M --ei knob_fx 0 --ez open_now true; sleep 2
+adb shell am start -n $M --ez force_cover true --ez open_now true; sleep 3; adb exec-out screencap -p > shots/api${API}_now13_cover.png
+adb shell am start -n $M --ez force_cover false; sleep 2; adb shell input keyevent 4; sleep 1
+# the Now Bar in the app on each tab, the new lists
+for tb in 0 1 2; do adb shell am start -n $M --es open_tab $tb; sleep 3; adb exec-out screencap -p > shots/api${API}_tab13_$tb.png
+  adb shell input swipe $((W/2)) $((H*2/3)) $((W/2)) $((H/3)) 400; sleep 1.5; adb exec-out screencap -p > shots/api${API}_tab13_${tb}_scrolled.png; done
+adb shell am start -n $M --es open_tab 0 --es row_size compact; sleep 2; adb exec-out screencap -p > shots/api${API}_tab13_0_compact.png
+adb shell am start -n $M --es row_size medium; sleep 1
+adb shell am start -n $M --es open_tab 0 --ez force_cover true; sleep 3; adb exec-out screencap -p > shots/api${API}_tab13_0_cover.png
+adb shell am start -n $M --ez force_cover false; sleep 2
+# swipe a row to the right (= ♥) on Radio
+adb shell am start -n $M --es open_tab 1; sleep 3
+adb shell input swipe $((W/6)) $((H/2)) $((W*5/6)) $((H/2)) 350; sleep 1.5; adb exec-out screencap -p > shots/api${API}_swipe_row.png
+# hold the Radio tab and drag it one place to the right (API 30+: motion events)
+NY=$(( H - $(dp 64) )); X1=$(( W * 3 / 10 )); X2=$(( W * 5 / 10 ))
+if [ "$API" != "24" ] && [ "$API" != "29" ]; then
+  adb shell input motionevent DOWN $X1 $NY; sleep 1.0
+  for k in 1 2 3 4 5 6; do adb shell input motionevent MOVE $(( X1 + (X2 - X1) * k / 6 )) $NY; sleep 0.08; done
+  adb shell input motionevent UP $X2 $NY; sleep 1.5
+  adb exec-out screencap -p > shots/api${API}_nav_dragged.png
+  adb shell am start -n $M --es open_tab 4; sleep 2
+fi
+# the lock screen: small bar, then the big card
+adb shell am start -n $M --ez open_lock false; sleep 4; adb exec-out screencap -p > shots/api${API}_lock13_bar.png
+adb shell input keyevent 4; sleep 1
+adb shell am start -n $M --ez open_lock true; sleep 4; adb exec-out screencap -p > shots/api${API}_lock13_big.png
+adb shell input keyevent 4; sleep 1
+# Settings: the knob picker and the list settings
+adb shell am start -n $M --es open_tab 4; sleep 3; for k in 1 2 3 4 5 6; do adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; sleep 1.2; adb exec-out screencap -p > shots/api${API}_more13_$k.png; done
 adb shell input keyevent 85; sleep 1
 pkill -f 'http.server 8765' || true
 # phones with two screens print a warning line before the picture: cut it off

@@ -170,6 +170,11 @@ class MainActivity : ComponentActivity() {
                 }
             } }
         if (i.hasExtra("face_picker")) facePickerTest.value = i.getBooleanExtra("face_picker", false)
+        // 0.9.13 emulator test: open the Tom's Jukebox lock screen (small bar or big card), set the knob effect, row size
+        if (i.hasExtra("open_lock")) startActivity(android.content.Intent(this, com.tomstechsolutions.jukebox.system.LockActivity::class.java).putExtra("expanded", i.getBooleanExtra("open_lock", false)))
+        if (i.hasExtra("knob_fx")) Prefs.knobFx.value = i.getIntExtra("knob_fx", 0)
+        i.getStringExtra("row_size")?.let { Prefs.rowSize.value = it }
+        i.getStringExtra("player_style")?.let { Prefs.playerStyle.value = it }
         if (i.getBooleanExtra("test_toggle", false)) Core.whenReady(this) { Core.toggle() }
         i.getStringExtra("radio_filter")?.let { RadioNav.filter.value = it; tab.intValue = 1 }
         i.getIntExtra("cover_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.coverEdgeEffect.value = it; Prefs.coverEdgeWhen.value = "always" }
