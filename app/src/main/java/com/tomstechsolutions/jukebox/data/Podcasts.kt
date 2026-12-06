@@ -47,7 +47,7 @@ object Podcasts {
 
     suspend fun episodes(p0: Podcast, book: Boolean = false): List<Episode> = withContext(Dispatchers.IO) {
         val p = resolve(p0)
-        val xml = Net.get(p.feed, 15000)
+        val xml = Net.get(p.feed, if (book) 45000 else 15000)   // 0.9.14: a whole book can be a very long feed
         val parser = Xml.newPullParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
         parser.setInput(xml.reader())
@@ -90,7 +90,12 @@ object Podcasts {
         info[p.feed] = ChannelInfo(cDesc, cLink, cLang, out.size, out.maxOfOrNull { it.first } ?: 0L)
         // 0.9.14 Sách Nói: a book is read from part 1 – oldest first, every part kept; parts with the same date keep the feed's
         // order (most feeds list the newest first, so it is turned round)
-        if (book) return@withContext out.withIndex().sortedWith(compareBy({ it.value.first }, { -it.index })).map { it.value.second }
+        if (book) {
+            // same day: by the first number in the title ("1. Hòn Đá…" before "7. Bảo Bối…"), then the feed's order turned round
+            fun num(t: String) = Regex("\\d+").find(t)?.value?.toLongOrNull() ?: Long.MAX_VALUE
+            val day = 24 * 3600_000L
+            return@withContext out.withIndex().sortedWith(compareBy({ it.value.first / day }, { num(it.value.second.title) }, { -it.index })).map { it.value.second }
+        }
         // Feeds don't all list the newest episode first: sort by date, newest first, then keep 300.
         out.sortedByDescending { it.first }.take(300).map { it.second }
     }

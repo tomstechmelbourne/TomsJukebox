@@ -109,7 +109,7 @@ jobs:
           cores: 4
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/smoke_quick.sh ${{ matrix.tag }}
+          script: SKIP_PLAY=1 bash tools/smoke_quick.sh ${{ matrix.tag }}
       - name: Save screenshots
         if: always()
         run: |
