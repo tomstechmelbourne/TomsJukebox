@@ -1,0 +1,47 @@
+=== track: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=30s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=60s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=90s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=120s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=150s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=180s session=[state=PLAYING(3)] notification=1 alive=yes
+  PASS track: played 3 minutes, notification showing the whole time
+=== radio: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=30s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=60s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=90s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=120s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=150s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=180s session=[state=PLAYING(3)] notification=1 alive=yes
+  PASS radio: played 3 minutes, notification showing the whole time
+=== podcast: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=30s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=60s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=90s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=120s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=150s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=180s session=[state=PLAYING(3)] notification=1 alive=yes
+  PASS podcast: played 3 minutes, notification showing the whole time
+=== screen off / on while playing
+  screen off 25 s: [state=PLAYING(3)]  after screen on: [state=PLAYING(3)]
+  PASS keeps playing with the screen off and on
+=== pause, screen off / on: must stay paused
+  after pause: [state=PAUSED(2)]  after screen off/on: [state=PAUSED(2)]
+  PASS stays paused (no playing by itself)
+=== play log (Nhật Ký Phát Nhạc) lines
+--------- beginning of main
+12-06 04:47:58.257  4403  4403 I TJPlayLog: dịch vụ phát nhạc bắt đầu · thẻ mới
+12-06 04:53:01.100  4403  4403 I TJPlayLog: ▶ phát — bấm / app
+12-06 04:53:12.550  4403  4403 I TJPlayLog: thẻ nhạc OK
+12-06 04:53:33.049  4403  4403 I TJPlayLog: thẻ nhạc OK
+12-06 04:53:39.549  4403  4403 I TJPlayLog: ⏸ dừng — bấm / app
+12-06 04:55:38.695  4403  4403 I TJPlayLog: ▶ phát — bấm / app
+12-06 04:55:47.910  4403  4403 I TJPlayLog: thẻ nhạc OK
+12-06 04:58:57.634  4403  4403 I TJPlayLog: thẻ nhạc OK
+12-06 05:02:07.689  4403  4403 I TJPlayLog: thẻ nhạc OK
+12-06 05:05:17.272  4403  4403 I TJPlayLog: thẻ nhạc OK
+12-06 05:05:43.516  4403  4403 I TJPlayLog: ⏸ dừng — bấm / app
+PLAYTEST PASS
