@@ -56,6 +56,7 @@ fun DrawScope.waves(time: Float, lv: FloatArray, cols: List<Color>, maxRatio: Fl
 
 fun DrawScope.drawViz(style: Int, time: Float, lv: FloatArray, cols: List<Color>) {
     val w = size.width; val h = size.height; val n = lv.size
+    if (style >= VizStyles.d3Start) { drawViz3D(style - VizStyles.d3Start, time, lv, cols); return }
     when (style) {
         0 -> waves(time, lv, cols, 0.9f, Prefs.waveStrength.value, soft = true)
         1, 2, 6 -> {

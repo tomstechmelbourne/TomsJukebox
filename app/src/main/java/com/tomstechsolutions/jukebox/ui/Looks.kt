@@ -36,6 +36,9 @@ object Looks {
         "t_banhtet" to listOf(0xFF2F6B2A, 0xFF173A14, 0xFFC9B27A, 0L), "t_fruits" to listOf(0xFF6E1414, 0xFF3A0808, 0xFFE8C24A, 0L), "t_lixi" to listOf(0xFFA80D26, 0xFF5E0814, 0xFFFFD25A, 0L),
         "t_lion" to listOf(0xFF3A0E12, 0xFF160406, 0xFFFF8A1E, 0L), "t_fireworks" to listOf(0xFF14102E, 0xFF05061A, 0xFFFF4D6D, 0L), "t_cholon" to listOf(0xFF3A0A0A, 0xFF170404, 0xFFE3262F, 0L),
         "t_aodai" to listOf(0xFFFFF6DD, 0xFFF7E3A8, 0xFFC8102E, 1L),
+        // 0.9.15 – look 3D
+        "glass3d" to listOf(0xFF1C1838, 0xFF14122A, 0xFFB49CFF, 0L), "soft3d" to listOf(0xFFE6EAF0, 0xFFDDE2E9, 0xFFFB8C00, 1L),
+        "chrome3d" to listOf(0xFF1F252C, 0xFF0B0E12, 0xFFC9D1D9, 0L), "amp3d" to listOf(0xFF4A2C18, 0xFF2A180C, 0xFFF5C542, 0L),
     )
 
     val list: List<Look> by lazy {
@@ -67,6 +70,11 @@ object Looks {
             L("vu", "Valve Amp VU Meters", "Ampli Đèn Kim VU", classic + "new", "hifi", 17, "graphite", viz = 15, bar = "#F5C542"),
             L("woodradio", "Old Wooden Radio", "Radio Gỗ Xưa", classic + "new", "radio", 18, "coffee", edge = 46),
             L("winamp", "Winamp Classic", "Winamp Cổ Điển", classic + "new", "winamp", 16, "dark", edge = 44, viz = 6, bar = "#7CFF6B"),
+            // 0.9.15 – 4 look 3D Tom chose (tab K)
+            L("glass3d", "3D Glass One UI", "Kính 3D One UI", d3, "glass3d", 7, "lk:glass3d", edge = 28, bar = "#B49CFF"),
+            L("soft3d", "Soft Raised", "Khối Nổi Mềm", d3, "soft3d", 15, "lk:soft3d", edge = 33, bar = "#FB8C00"),
+            L("chrome3d", "Chrome Mirror", "Gương Chrome", d3, "chrome3d", 8, "lk:chrome3d", edge = 50, bar = "#C9D1D9"),
+            L("amp3d", "3D Amplifier", "Ampli 3D", d3, "amp3d", 17, "lk:amp3d", edge = 46, viz = 15, bar = "#F5C542"),
             L("sonmai", "Vietnamese Lacquer", "Sơn Mài", setOf("vn", "east", "new"), "lacquer", 19, "lk:sonmai", bar = "#F5C542"),
             // the other skins
             L("xp", "XP Classic", "XP Cổ Điển", classic, "xp", 2, "soft"), L("woodamp", "Wooden Amplifier", "Ampli Gỗ", classic, "wood", 18, "coffee"),

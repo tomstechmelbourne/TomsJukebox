@@ -11,7 +11,8 @@ src = open(os.path.join(ROOT, 'tools/demo/index.html'), encoding='utf-8').read()
 
 fonts = re.search(r'<style id="vnfonts">.*?</style>', src, re.S).group(0)
 scripts = re.findall(r'<script>(.*?)</script>', src, re.S)
-js = '\n'.join(scripts)
+SEP = '\n</script>\n<script>\n'   # 0.9.15: one <script> per demo block, so a block that needs the demo page's buttons can't stop the others
+js = SEP.join(scripts)
 # don't start the demo's own loop
 i = js.rstrip().rfind('requestAnimationFrame(frame);')
 js = js[:i] + js[i:].replace('requestAnimationFrame(frame);', '', 1)
@@ -65,6 +66,7 @@ function draw(t) {
   else if (k === 'b2') drawF2(g, pw, ph, i, t, FST);
   else if (k === 'b3') drawF3(g, pw, ph, i, t, FST);
   else if (k === 'd') drawD(g, pw, ph, i, t);
+  else if (k === 'k') kFace(g, pw, ph, i, t);   // 0.9.15: 3D faces + Trái Đất (tab K)
   AG.drawImage(OFF, Math.round((W - pw) / 2), 0);
 }
 function aodLoop() {

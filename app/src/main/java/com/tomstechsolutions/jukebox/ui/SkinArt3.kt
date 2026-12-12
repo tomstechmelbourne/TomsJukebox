@@ -24,13 +24,14 @@ import kotlin.random.Random
  * Winamp) and the 20 Giáng Sinh / Tết miền Nam scenes. They animate with the clock and the music.
  */
 object SkinArt3 {
-    val MODERN = listOf("oneui", "nowbar", "frostcover", "island", "puffy", "glowline", "winamp")
+    val MODERN = listOf("oneui", "nowbar", "frostcover", "island", "puffy", "glowline", "winamp", "glass3d", "soft3d", "chrome3d", "amp3d")
     val XMAS = listOf("x_nativity", "x_holynight", "x_bethlehem", "x_tree", "x_snow", "x_candy", "x_bells", "x_fireplace", "x_sleigh", "x_church", "x_aussie")
     val TET = listOf("t_mai", "t_flowerboat", "t_nguyenhue", "t_banhtet", "t_fruits", "t_lixi", "t_lion", "t_fireworks", "t_cholon", "t_aodai")
     val KEYS = MODERN + XMAS + TET
     private val NAMES = mapOf(
         "oneui" to ("Samsung One UI" to "Samsung One UI"), "nowbar" to ("Now Bar" to "Now Bar"), "frostcover" to ("Frosted Cover Glass" to "Kính Mờ Theo Ảnh Bìa"),
-        "island" to ("Dynamic Island" to "Đảo Động"), "puffy" to ("Puffy" to "Gối Phồng"), "glowline" to ("Glowing Rim" to "Viền Phát Sáng"), "winamp" to ("Winamp Classic" to "Winamp Cổ Điển"),
+        "island" to ("Dynamic Island" to "Đảo Động"), "puffy" to ("Puffy" to "Gối Phồng"), "glowline" to ("Glowing Rim" to "Viền Phát Sáng"), "glass3d" to ("3D Glass One UI" to "Kính 3D One UI"), "soft3d" to ("Soft Raised" to "Khối Nổi Mềm"), "chrome3d" to ("Chrome Mirror" to "Gương Chrome"), "amp3d" to ("3D Amplifier" to "Ampli 3D"),
+        "winamp" to ("Winamp Classic" to "Winamp Cổ Điển"),
         "x_nativity" to ("Bethlehem Night (Manger Pictures)" to "Đêm Thánh Bê-lem"), "x_holynight" to ("Silent Night" to "Đêm Thánh Vô Cùng"), "x_bethlehem" to ("Bethlehem Manger" to "Hang Đá Bê-lem"), "x_tree" to ("Lit Christmas Tree" to "Cây Thông Đèn Màu"),
         "x_snow" to ("White Snow" to "Tuyết Trắng"), "x_candy" to ("Classic Red & Green" to "Đỏ Xanh Cổ Điển"), "x_bells" to ("Ringing Bells" to "Chuông Ngân"),
         "x_fireplace" to ("Warm Fireplace" to "Lò Sưởi Ấm"), "x_sleigh" to ("Flying Sleigh" to "Xe Tuần Lộc Bay"), "x_church" to ("Christmas Eve Church" to "Nhà Thờ Đêm Noel"),
@@ -42,7 +43,7 @@ object SkinArt3 {
     )
     fun name(k: String) = NAMES[k]?.let { t(it.first, it.second) } ?: k
     /** The edge light that goes with each skin ("Theo Skin"). */
-    val EDGE = mapOf("oneui" to 28, "nowbar" to 30, "frostcover" to 55, "island" to 30, "puffy" to 33, "glowline" to 7, "winamp" to 44,
+    val EDGE = mapOf("oneui" to 28, "nowbar" to 30, "frostcover" to 55, "island" to 30, "puffy" to 33, "glowline" to 7, "winamp" to 44, "glass3d" to 28, "soft3d" to 33, "chrome3d" to 50, "amp3d" to 46,
         "x_nativity" to 95, "x_holynight" to 61, "x_bethlehem" to 3, "x_tree" to 26, "x_snow" to 57, "x_candy" to 26, "x_bells" to 4, "x_fireplace" to 10, "x_sleigh" to 14,
         "x_church" to 46, "x_aussie" to 26, "t_mai" to 58, "t_flowerboat" to 58, "t_nguyenhue" to 54, "t_banhtet" to 3, "t_fruits" to 27, "t_lixi" to 27,
         "t_lion" to 19, "t_fireworks" to 65, "t_cholon" to 54, "t_aodai" to 58)
@@ -58,6 +59,10 @@ object SkinArt3 {
             "puffy" -> s(0xFF3B2F66, 0xFF6E6396, 0xFF5B4E86, 0x55FFFFFF, 30)
             "glowline" -> s(0xFFFFFFFF, 0xFFB8C7FF, 0xFFFFFFFF, 0xFF7DF9FF, 22)
             "winamp" -> s(0xFF7CFF6B, 0xFF4FAF45, 0xFF7CFF6B, 0xFF5A5E66, 4)
+            "glass3d" -> s(0xFFFFFFFF, 0xFFE4E0FF, 0xFFFFFFFF, 0x66FFFFFF, 26)
+            "soft3d" -> s(0xFF33404D, 0xFF66727F, 0xFFFB8C00, 0x00FFFFFF, 28)
+            "chrome3d" -> s(0xFFF4F6F8, 0xFFB8C0C8, 0xFFE9EDF1, 0xFFC9D1D9, 20)
+            "amp3d" -> s(0xFF222222, 0xFF4A4A4A, 0xFF2A2A2A, 0xFF8A6A3A, 12)
             "x_holynight" -> s(0xFFFFFFFF, 0xFFCFE0FF, 0xFFFFF3B0, 0xFFFFF3B0, 24)
             "x_bethlehem" -> s(0xFFFFF3D6, 0xFFE8CFA0, 0xFFFFC860, 0xFFFFC860, 24)
             "x_nativity" -> s(0xFFFFF3D6, 0xFFE3C98F, 0xFFFFE3A0, 0xFFD9A94E, 24)
@@ -167,6 +172,33 @@ object SkinArt3 {
             "glowline" -> { vg(0xFF0B0E1E, 0xFF070812)
                 val a = 0.35f + bass * 0.6f
                 drawRoundRect(Brush.sweepGradient(listOf(Color(0xFF7DF9FF), Color(0xFFB388FF), Color(0xFFFF3DCB), Color(0xFF7DF9FF)), Offset(w / 2, h / 2)), Offset(3f, 3f), Size(w - 6f, h - 6f), CornerRadius(h * 0.3f), alpha = a, style = Stroke(5f)) }
+            // 0.9.15 – 4 look 3D (tab K)
+            "glass3d" -> { val cs = pal.ifEmpty { listOf(Color(0xFFFF7A59), Color(0xFF7A5CFF), Color(0xFF2EC5FF)) }
+                vg(0xFF14122A, 0xFF1C1838)
+                cs.take(3).forEachIndexed { i, c -> drawCircle(Brush.radialGradient(listOf(c.copy(alpha = 0.55f), Color.Transparent), Offset(w * (0.15f + i * 0.35f + 0.05f * sin(clock * 0.3f + i)), h * (0.3f + i * 0.2f)), h * 1.1f), h * 1.1f, Offset(w * (0.15f + i * 0.35f), h * (0.3f + i * 0.2f))) }
+                drawRoundRect(Color.White.copy(alpha = 0.14f), Offset(3f, 3f), Size(w - 6f, h - 6f), CornerRadius(h * 0.3f))
+                drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.1f))), Offset(3f, 3f), Size(w - 6f, h - 6f), CornerRadius(h * 0.3f), style = Stroke(1.6f))
+                drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), 0f, h * 0.45f)) }
+            "soft3d" -> { vg(0xFFE6EAF0, 0xFFDDE2E9)
+                drawRoundRect(Color(0x40FFFFFF), Offset(4f, 4f), Size(w - 8f, h * 0.5f), CornerRadius(h * 0.3f))
+                drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.9f), Color.Transparent), 0f, h * 0.35f), Offset(2f, 2f), Size(w - 4f, h - 4f), CornerRadius(h * 0.3f), style = Stroke(3f))
+                drawRoundRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x33A0A8B4)), h * 0.6f, h), Offset(2f, 2f), Size(w - 4f, h - 4f), CornerRadius(h * 0.3f), style = Stroke(4f)) }
+            "chrome3d" -> { vg(0xFF1A1F25, 0xFF0F1317)
+                val sh = (clock * 0.08f) % 1f
+                drawRoundRect(Brush.linearGradient(listOf(Color(0xFF5D646C), Color(0xFFF4F6F8), Color(0xFF8D949B), Color.White, Color(0xFF6F767D), Color(0xFFD9DDE1), Color(0xFF50565C)),
+                    Offset(w * (sh - 0.5f), 0f), Offset(w * (sh + 0.5f), h)), Offset(2f, 2f), Size(w - 4f, h - 4f), CornerRadius(h * 0.25f), style = Stroke(5f))
+                drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent), 0f, h * 0.4f)) }
+            "amp3d" -> { drawRect(Brush.horizontalGradient(listOf(Color(0xFF3B2414), Color(0xFF6B4226), Color(0xFF5A361D), Color(0xFF6B4226), Color(0xFF3B2414))))
+                val px = w * 0.03f; val pw = w * 0.94f; val py = h * 0.12f; val ph = h * 0.76f
+                drawRoundRect(Color(0xFFBFC2C6), Offset(px, py), Size(pw, ph), CornerRadius(h * 0.12f))
+                var x = px; while (x < px + pw) { drawLine(Color(0x22000000), Offset(x, py), Offset(x, py + ph)); x += 3f }
+                drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.Transparent), py, py + ph * 0.4f), Offset(px, py), Size(pw, ph), CornerRadius(h * 0.12f))
+                // two little VU meters on the right
+                for (ch in 0..1) { val mx = px + pw * (0.70f + ch * 0.14f); val mw = pw * 0.12f; val my = py + ph * 0.18f; val mh = ph * 0.64f
+                    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFFFF3CF), Color(0xFFF0C66D)), my, my + mh), Offset(mx, my), Size(mw, mh), CornerRadius(4f))
+                    val v = (if (ch == 0) (lv.getOrElse(2) { 0f } + lv.getOrElse(6) { 0f }) else (lv.getOrElse(3) { 0f } + lv.getOrElse(9) { 0f })) / 2f
+                    val a = (-0.8f + v.coerceIn(0f, 1.05f) * 1.6f); val cx = mx + mw / 2; val cy = my + mh * 1.1f
+                    drawLine(Color(0xFF111111), Offset(cx, cy), Offset(cx + sin(a) * mh * 0.95f, cy - cos(a) * mh * 0.95f), 2f) } } }
             "winamp" -> { vg(0xFF3A3D44, 0xFF23252A)
                 drawRect(Color(0xFF000000), Offset(w * 0.04f, h * 0.12f), Size(w * 0.92f, h * 0.76f)); var y = h * 0.14f
                 while (y < h * 0.86f) { drawLine(Color(0x1A7CFF6B), Offset(w * 0.04f, y), Offset(w * 0.96f, y)); y += 3f }

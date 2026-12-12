@@ -145,6 +145,8 @@ object VizStyles {
     ) + vizNamesMore()
     fun name(i: Int) = names.getOrNull(i)?.let { t(it.first, it.second) } ?: ""
     fun speed() = Prefs.vizSpeed.value.coerceIn(0.25f, 3f)
+    /** 0.9.15: first of the 3 3D visualisations (the last three names). */
+    val d3Start get() = names.size - 3
     /** Kiểu đã bỏ theo yêu cầu (giữ chỗ để số thứ tự các kiểu khác không đổi). */
     val removed = setOf(58)
     /** Auto change every 20 s: among ★ favourites if there are any, else all 70. */
@@ -171,4 +173,6 @@ fun vizNamesMore() = listOf(
     // 76–79: dải lụa · 80–83: bắc cực quang
     "Flying Silk" to "Lụa Bay Nhiều Lớp", "Twisting Pastel Silk" to "Lụa Xoắn Pastel", "Shimmering Sunset Silk" to "Lụa Óng Ánh Hoàng Hôn", "Ocean Silk" to "Lụa Đại Dương",
     "Green Northern Lights" to "Bắc Cực Quang Xanh Lá", "Pink & Violet Aurora" to "Cực Quang Tím Hồng", "Rippling Aurora Curtain" to "Màn Cực Quang Gợn Sóng", "Aurora Over Snowy Mountains" to "Cực Quang Trên Núi Tuyết",
+    // 0.9.15: 3 sóng nhạc 3D (tab K) – luôn là 3 kiểu cuối
+    "Sound City (3D)" to "Thành Phố Âm Thanh (3D)", "Wave Terrain (3D)" to "Sóng Địa Hình (3D)", "Beat Sphere (3D)" to "Quả Cầu Nhịp (3D)",
 )

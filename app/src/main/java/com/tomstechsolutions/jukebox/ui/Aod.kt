@@ -87,6 +87,10 @@ object AodFaces {
         ).forEachIndexed { i, (e, v) -> add(Face("b3:$i", e, v, "tet")) }
         add(Face("d:2", "Bethlehem Night", "Đêm Thánh Bê-lem", "xmas"))
         add(Face("d:3", "Bethlehem Night – Battery Saver", "Đêm Thánh Bê-lem – Tiết Kiệm Pin", "xmas"))
+        // 0.9.15 – tab K: 3D clocks and the Earth
+        listOf("3D Raised Numbers" to "Số Nổi 3D", "Real 3D Moon" to "Trăng 3D Thật", "Turning Earth · Real Day & Night" to "Trái Đất Xoay · Ngày Đêm Thật",
+            "Seen From Australia · Two Places" to "Nhìn Từ Úc · Hai Nơi", "Neon Dot Globe" to "Địa Cầu Chấm Neon", "Earth With The Music" to "Trái Đất Theo Nhạc",
+        ).forEachIndexed { i, (e, v) -> add(Face("k:$i", e, v, if (i < 2) "3d" else "earth")) }
     }
     fun name(key: String) = list.firstOrNull { it.key == key }?.let { t(it.en, it.vi) } ?: key
     val goats = listOf("side" to t("Side View", "Dê Nhìn Ngang"), "cute" to t("Cartoon Kid", "Dê Con Hoạt Hình"), "gold" to t("Golden Mascot", "Dê Vàng Linh Vật"), "paper" to t("Red Paper Cut", "Dê Cắt Giấy Đỏ"))
@@ -195,7 +199,7 @@ fun AodFacePicker(th: JTheme, onDismiss: () -> Unit) {
                     Text(t("Goat (Year Of The Goat faces)", "Kiểu dê (các mặt năm Đinh Mùi)"), color = th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
                     androidx.compose.foundation.layout.FlowRow { AodFaces.goats.forEach { (k, n) -> Chip(n, Prefs.goatStyle.value == k, th) { Prefs.goatStyle.value = k } } }
                 }
-                val groups = listOf("basic" to t("Clocks", "Đồng Hồ"), "xmas" to t("Christmas", "Giáng Sinh"), "tet" to t("Tết", "Tết"), "sky" to t("Real Sky", "Trời Thật"))
+                val groups = listOf("basic" to t("Clocks", "Đồng Hồ"), "xmas" to t("Christmas", "Giáng Sinh"), "tet" to t("Tết", "Tết"), "sky" to t("Real Sky", "Trời Thật"), "3d" to "3D", "earth" to t("The Earth", "Trái Đất"))
                 groups.forEach { (g, gn) ->
                     item { Text(gn, color = th.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)) }
                     items(AodFaces.list.filter { it.group == g }) { f ->
