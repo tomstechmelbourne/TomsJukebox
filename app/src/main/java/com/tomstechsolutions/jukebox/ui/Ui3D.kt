@@ -95,7 +95,7 @@ object Ui3D {
 
 /** Tilt of the phone in degrees (x = forward/back, y = left/right), smoothed; zero in Battery Saver. Only listens while shown. */
 @Composable
-fun rememberTilt(enabled: Boolean = true): State2 {
+fun rememberTilt3D(enabled: Boolean = true): State2 {
     val ctx = LocalContext.current
     val st = remember { State2() }
     DisposableEffect(enabled) {
@@ -141,7 +141,7 @@ fun Cover3D(side: androidx.compose.ui.unit.Dp, art: Bitmap?, hasSong: Boolean): 
     if (style == "flat") return false
     val ctx = LocalContext.current
     val saver = remember { Ui3D.saver(ctx) }
-    val tilt = rememberTilt(style == "tilt")
+    val tilt = rememberTilt3D(style == "tilt")
     val img: ImageBitmap? = remember(art) { art?.asImageBitmap() }
     when (style) {
         "tilt" -> Box(Modifier.size(side).graphicsLayer {
@@ -156,10 +156,10 @@ fun Cover3D(side: androidx.compose.ui.unit.Dp, art: Bitmap?, hasSong: Boolean): 
                     Offset(size.width * (0.2f + tilt.y / 60f), 0f), Offset(size.width * (0.8f + tilt.y / 60f), size.height)))
             }
         }
-        "vinyl" -> { val a = rememberSpin(if (saver) 1.2f else 3.49f); Canvas(Modifier.size(side)) { vinyl(this, a, img) } }
-        "cd" -> { val a = rememberSpin(if (saver) 1f else 2.2f); Canvas(Modifier.size(side)) { cd(this, a, img) } }
+        "vinyl" -> { val a = rememberSpin(if (saver) 1.2f else 3.49f); Canvas(Modifier.size(side)) { vinyl(a, img) } }
+        "cd" -> { val a = rememberSpin(if (saver) 1f else 2.2f); Canvas(Modifier.size(side)) { cd(a, img) } }
         "cassette" -> { val a = rememberSpin(if (saver) 1.2f else 3f); val p = if (Core.duration.longValue > 0) (Core.position.longValue.toFloat() / Core.duration.longValue).coerceIn(0f, 1f) else 0f
-            Canvas(Modifier.size(side)) { cassette(this, a, p, img) } }
+            Canvas(Modifier.size(side)) { cassette(a, p, img) } }
         else -> return false
     }
     return true
