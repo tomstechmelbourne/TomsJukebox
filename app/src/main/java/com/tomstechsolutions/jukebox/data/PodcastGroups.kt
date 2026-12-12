@@ -16,7 +16,10 @@ data class PodGroup(val key: String, val en: String, val vi: String, val ids: Li
 object PodcastGroups {
     val list = listOf(
         // RFI 60' · RFI Tạp chí Đặc Biệt · RFA Việt Nam Tuần Này · SBS Việt ngữ (+ Chân Trời Mới trên SoundCloud)   (BBC Tiếng Việt, SBTN: chưa có trên Apple Podcasts)
-        PodGroup("vnnews", "Vietnamese News", "Tin Tức Tiếng Việt", listOf("1571503601", "1574624782", "1731182745", "161320292"), news = true),
+        // 0.9.15 (như Tom's Car #369): + VnExpress Hôm Nay · VnExpress Giải Mã · Podcast Tuổi Trẻ Online · Tuổi Trẻ Tin Tức · RFI Tạp chí Việt Nam · RFI Tiêu Điểm ·
+        // RFI Kinh Tế · VOV Thời Sự · SBS Gặp Gỡ Người Việt Ở Úc  (VOA Tiếng Việt ngưng ra tập từ 3/2025; BBC Tiếng Việt không có podcast)
+        PodGroup("vnnews", "Vietnamese News", "Tin Tức Tiếng Việt", listOf("1571503601", "1574624782", "1731182745", "161320292",
+            "1751444063", "1751444197", "1627456657", "6827050864", "1574625714", "1495218666", "1574625220", "1448565355", "1831187810"), news = true),
         // Vatican News Tiếng Việt ×2 · Radio Công Giáo · Lời Chúa Mỗi Ngày · 365 Ngày Cầu Nguyện (Dòng Tên) · 40 Ngày Kinh Thánh · Suy Niệm Tin Mừng · Cà Phê Lời Chúa ·
         // Bible in a Year · Catholic Answers Live · EWTN News Nightly · Word on Fire · FaithND Daily Gospel · Vatican & World News   (Chân Lý Á Châu, VietCatholic, VietVatican: chưa có)
         PodGroup("catholic", "Catholic", "Công Giáo", listOf("1551917143", "1676412067", "1587296543", "1853452424", "1884241839", "1555201608", "1586455389", "1801959745",
@@ -25,7 +28,10 @@ object PodcastGroups {
             "1856817410", "1486076129", "1584487075", "1579160895")),
         // 0.9.10 Thánh Ca & Giờ Kinh: Thánh ca Dòng Xitô · Hymns of the Christian Church · Daily TV Mass · WSFI Catholic Radio
         // (5/12/2026: bỏ "Tình Ca – Kinh Nguyện Mỗi Ngày", trang đã khoá, báo 401)
-        PodGroup("hymns", "Hymns & Prayer", "Thánh Ca & Giờ Kinh", listOf("1516748346", "1896670849", "1503989676", "1861572093")),
+        // 0.9.15: + tìm theo tên (Thánh ca tiếng Việt trên podcast rất ít; kênh nào không còn thì tự bỏ)
+        PodGroup("hymns", "Hymns & Prayer", "Thánh Ca & Giờ Kinh", listOf("1516748346", "1896670849", "1503989676", "1861572093"), terms = listOf(
+            "Thánh ca Giáng Sinh" to "thanh ca", "Thánh ca Công Giáo Việt Nam" to "thanh ca", "Gregorian chant" to "gregorian", "Sacred music podcast" to "sacred music",
+            "Choral Evensong" to "evensong", "Catholic hymns" to "hymn", "Taizé prayer songs" to "taize")),
         // 7News Just In · 9News · ABC News Daily · ABC AM · ABC PM · ABC The World Today · SBS News In Depth · The Morning Edition (The Age) ·
         // The Splash (Herald Sun) · That's ACA (A Current Affair) · LiSTNR Melbourne Local News · 3AW Mornings · The Conversation Hour (ABC Melbourne)
         // (10 News: không còn podcast tin tức nào đang cập nhật)
@@ -33,9 +39,15 @@ object PodcastGroups {
             "1436450976", "1444390972", "1821376327", "1775573992", "291212440", "92455788"), news = true),
         // Hài Úc: Have You Been Paying Attention? (kênh 10) · The Stand 10 For 10 · ABC COMEDY Presents · Nat & Shaun with Joel Creasey · Get Around Me (Billy D'Arcy)
         // (SBS ONE và 10 Comedy là kênh truyền hình, không có podcast hay luồng nghe riêng)
-        PodGroup("comedy", "Australian Comedy", "Hài Kịch Úc", listOf("1121926361", "1852311207", "1459332175", "350709505", "1455446173"), news = true),
+        // 0.9.15: + Fitzy, Wippa & Kate · Will and Woody · Hamish & Andy · The Chrissie Swan Show · Stav, Abby & Matt · Champagne Comedy · The Midlifers
+        PodGroup("comedy", "Australian Comedy", "Hài Kịch Úc", listOf("1121926361", "1852311207", "1459332175", "350709505", "1455446173",
+            "259660153", "1332884101", "213334232", "1076207687", "251557133", "1528934202", "1751242707"), news = true),
         // triple j J Files · Like A Version · Double J · ABC The Music Show · ABC Classics · Song Exploder · SBS Giọng Ca Việt Úc · RFI Tạp chí Âm Nhạc · Thánh Ca Dòng Xitô
         PodGroup("music", "Music", "Âm Nhạc", listOf("919801673", "364978669", "1441212236", "156556864", "1535418229", "788236947", "1868596227", "1495217848", "1516748346")),
+        // 0.9.15 – Nhạc Nhẹ & Hòa Tấu: Piano Music (Ronald Johns) · Relaxing Piano Playlist · Restnote Calming Piano · Keyzen Piano · Calm Pills · YourClassical Daily Download ·
+        // Classical Podcasts · Classical New York · Classical Guitar LPs · Classical Guitar Insider · tonebase Classical Guitar · Hidden Guzheng Echoes (đàn tranh)
+        PodGroup("calm", "Easy Listening & Instrumental", "Nhạc Nhẹ & Hòa Tấu", listOf("879841586", "1557483436", "1896901947", "1896867567", "1173559723", "1035295402",
+            "381153201", "1504286727", "1533529528", "622648929", "1435939939", "1880008932")),
         // ABC Kids Listen: Play School · Story Salad · Little Yarns · ABC Classic Kids · Noisy by Nature · Short & Curly ·
         // Truyện cổ tích · Kho Truyện Cổ Tích · Kể Truyện Cho Bé · Truyện cổ tích và hát ru · Mr Bedtime Stories · Wow in the World · Story Pirates
         PodGroup("kids", "Kids", "Thiếu Nhi", listOf("1851914571", "1674951226", "1468817120", "1376821352", "1491841381", "1093699006",
@@ -102,7 +114,7 @@ object PodcastGroups {
 
     /** Looks the groups up (one request per group), keeping the answer for a day so the page opens fast. */
     suspend fun load(ctx: Context, onGroup: (String, List<Podcast>) -> Unit) = withContext(Dispatchers.IO) {
-        val sp = ctx.getSharedPreferences("pod_groups5", Context.MODE_PRIVATE)
+        val sp = ctx.getSharedPreferences("pod_groups6", Context.MODE_PRIVATE)
         val fresh = System.currentTimeMillis() - sp.getLong("time", 0) < 24 * 3600_000L
         var all = true
         for (g in list) {

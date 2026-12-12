@@ -69,7 +69,7 @@ fun SearchBox(value: String, hint: String, th: JTheme, onChange: (String) -> Uni
         verticalAlignment = Alignment.CenterVertically) {
         G(Gl.search, th.muted, 20.dp); Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(hint, color = th.muted, fontSize = 15.sp)
+            if (value.isEmpty()) Text(hint, color = th.text.copy(alpha = 0.72f), fontSize = 15.sp)
             BasicTextField(value, onChange, singleLine = true, textStyle = TextStyle(color = th.text, fontSize = 15.sp),
                 cursorBrush = SolidColor(th.accent), modifier = Modifier.fillMaxWidth())
         }
@@ -127,7 +127,10 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SearchBox(query, t("Search songs, artists, albums", "Tìm bài hát, ca sĩ, album"), th) { query = it } }
-            if (view == 1 || view == 2 || view == 0) Box(Modifier.padding(start = 6.dp)) { ViewToggle(Prefs.libGrid.value, th) { Prefs.libGrid.value = it } }
+            if (view == 1 || view == 2 || view == 0) Box(Modifier.padding(start = 6.dp)) { ViewToggle(Prefs.libGrid.value && !(view == 1 && Prefs.albumFlow.value), th) { Prefs.libGrid.value = it; Prefs.albumFlow.value = false } }
+            // 0.9.15: Album kiểu "Lật Bìa" (kệ đĩa 3D)
+            if (view == 1) Text("◫", color = if (Prefs.albumFlow.value) Color(0xFF04202C) else th.text, fontSize = 15.sp, modifier = Modifier.padding(start = 4.dp).clip(RoundedCornerShape(12.dp))
+                .background(if (Prefs.albumFlow.value) SKY else Color(0x1FFFFFFF)).clickable { Prefs.albumFlow.value = !Prefs.albumFlow.value }.padding(horizontal = 10.dp, vertical = 5.dp))
             Box {
                 var more by remember { mutableStateOf(false) }
                 IconBtn(Gl.more, th.text, 22.dp) { more = true }
@@ -147,7 +150,7 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FilterButton(filters, th) { filterOpen = true }
                 ReorderRow(order, { it }, { f, to -> Prefs.libOrder.value = moved(order, f, to).joinToString(",") }) { i, _ ->
-                    SmallChip(names[i] ?: "", view == i, th) { view = i; group = null; Prefs.libChip.value = i }
+                    SubTab(names[i] ?: "", view == i, th) { view = i; group = null; Prefs.libChip.value = i }
                 }
             }
             Box(Modifier.align(Alignment.CenterEnd).width(28.dp).height(32.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, th.top))))
@@ -204,7 +207,8 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
                 else -> {
                     val groups = when (view) { 1 -> Library.albums(); 2 -> Library.artists(); else -> Library.folders() }
                         .filter { (name, l) -> q.isEmpty() || name.lowercase().contains(q) || l.any(::match) }
-                    if (view == 1 || (view == 2 && Prefs.libGrid.value)) LazyVerticalGrid(GridCells.Adaptive(if (Prefs.libGrid.value) 104.dp else 150.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (view == 1 && Prefs.albumFlow.value && group == null) CoverFlow(groups, th) { group = it }
+                    else if (view == 1 || (view == 2 && Prefs.libGrid.value)) LazyVerticalGrid(GridCells.Adaptive(if (Prefs.libGrid.value) 104.dp else 150.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(groups, key = { it.first }) { (name, l) ->
                             Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable { group = name }.padding(4.dp)) {
                                 Box(Modifier.fillMaxWidth().aspectRatio(1f)) { if (view == 2) ArtistTile(name) else CoverFill(l.first(), th) }

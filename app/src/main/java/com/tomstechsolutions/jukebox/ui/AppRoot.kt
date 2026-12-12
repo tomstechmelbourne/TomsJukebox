@@ -202,7 +202,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
 
 @Composable
 private fun Tabs(act: MainActivity, th: JTheme) {
-    Crossfade(act.tab.intValue, label = "tabs") { tab ->
+    PageSwitch(act.tab.intValue) { tab ->
         when (tab) {
             0 -> LibraryScreen(act, th)
             1 -> RadioScreen(act, th)

@@ -158,6 +158,10 @@ object Prefs {
     val navOrder = p("nav_order", "0,1,2,3")            // Thêm always last
     val libSort = p("lib_sort", "name")                 // name / added / plays / length
     val libGrid = p("lib_grid", false)
+    // 0.9.15 – giao diện 3D
+    val coverStyle = p("cover_style", "flat")    // flat / tilt / vinyl / cd / cassette
+    val albumFlow = p("album_flow", false)       // Thư Viện › Album kiểu "Lật Bìa"
+    val pageFx = p("page_fx", "fade")            // fade / flip / cube
     val radioGrid = p("radio_grid", false)
     val podGrid = p("pod_grid", false)
     val radioSort = p("radio_sort", "default")          // default / name / quality

@@ -109,13 +109,13 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
         }
         val chips = listOf("HOME" to t("For You", "Tổng Hợp"), "FAV" to "★ " + t("Favourites", "Yêu Thích"), "VNHOURS" to "🕖 " + t("Vietnamese Hours", "Giờ Tiếng Việt"), "NEAR" to t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", "AUVN" to t("Vietnamese In Australia", "Tiếng Việt Ở Úc"), "NAT" to t("Australia-Wide", "Toàn Úc")) +
             Stations.auStates.map { it to it } +
-            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Tiếng Việt Hải Ngoại"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "HIFI" to t("Hi-Fi", "Kênh Nhạc · Hi-Fi"), "HYMN" to t("Hymns & Prayer", "Thánh Ca & Giờ Kinh"), "GENRE" to t("Genres", "Thể Loại")) +
+            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Tiếng Việt Hải Ngoại"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "HIFI" to t("Hi-Fi", "Kênh Nhạc · Hi-Fi"), "HYMN" to t("Hymns & Prayer", "Thánh Ca & Giờ Kinh"), "CALM" to t("Easy Listening", "Nhạc Nhẹ & Hòa Tấu"), "GENRE" to t("Genres", "Thể Loại")) +
             (if (Stations.custom().isNotEmpty()) listOf("MINE" to t("Added By Me", "Đài Tự Thêm")) else emptyList())
         val nFilters = (if (Prefs.radioHq.value) 1 else 0) + (if (Prefs.radioSort.value != "default") 1 else 0)
         Box(Modifier.padding(bottom = 4.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                 FilterButton(nFilters, th) { filterOpen = true }
-                chips.forEach { (k, n) -> SmallChip(n, filter == k, th) { filter = k; online = emptyList() } }
+                chips.forEach { (k, n) -> SubTab(n, filter == k, th) { filter = k; online = emptyList() } }
                 Spacer(Modifier.width(24.dp))
             }
             Box(Modifier.align(Alignment.CenterEnd).width(28.dp).height(32.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, th.top))))

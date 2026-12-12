@@ -298,6 +298,17 @@ fun SmallChip(text: String, on: Boolean, th: JTheme, onClick: () -> Unit) {
     }
 }
 
+/** 0.9.15 (like Tom's Car 0.9.32): a sub-tab in a one-line row – plain text, the chosen one orange with a line under it. */
+@Composable
+fun SubTab(text: String, on: Boolean, th: JTheme, onClick: () -> Unit) {
+    val hp = haptic()
+    Column(Modifier.height(34.dp).clip(RoundedCornerShape(8.dp)).combinedClickableCompat { hp(); onClick() }.padding(horizontal = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text(text, color = if (on) ORANGE else th.text.copy(alpha = 0.78f), fontSize = 13.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+        Box(Modifier.padding(top = 4.dp).height(2.5.dp).width(if (on) 22.dp else 0.dp).clip(RoundedCornerShape(2.dp)).background(ORANGE))
+    }
+}
+
 fun Modifier.combinedClickableCompat(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
 
 @Composable

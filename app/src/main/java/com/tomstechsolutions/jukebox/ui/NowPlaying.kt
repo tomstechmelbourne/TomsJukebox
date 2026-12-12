@@ -182,7 +182,10 @@ fun CoverArea() {
         // 0.9.12: square from the SMALLER side, so it never spills into the next column (Fold opened, held upright)
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val side = minOf(maxWidth, maxHeight) * 0.9f
-        Box(Modifier.size(side).offset { IntOffset(off.roundToInt(), 0) }
+        // 0.9.15: 3D cover (Bìa Nghiêng Theo Tay / Đĩa Than / CD / Cassette) unless "Phẳng"
+        var drawn3d = false
+        Box(Modifier.size(side).offset { IntOffset(off.roundToInt(), 0) }, contentAlignment = Alignment.Center) { drawn3d = Cover3D(side, art, Core.title.value.isNotBlank()) }
+        if (!drawn3d) Box(Modifier.size(side).offset { IntOffset(off.roundToInt(), 0) }
             .clip(RoundedCornerShape(26.dp)).background(Color(0xFF1C2A33)), contentAlignment = Alignment.Center) {
             if (art != null && Core.title.value.isNotBlank()) Image(art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else G(Gl.note, Color(0x66FFFFFF), minOf(96.dp, side * 0.4f))

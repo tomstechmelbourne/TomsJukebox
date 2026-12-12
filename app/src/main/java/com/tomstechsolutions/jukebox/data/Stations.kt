@@ -153,6 +153,24 @@ object Stations {
         Station("Classical Catholic Radio", "Classical Catholic Radio", "WW", "HYMN", "hymn", "https://streaming.live365.com/a64105", 128, "MP3"),
         Station("Ave Maria Radio", "Ave Maria Radio - Ann Arbor, MI", "WW", "HYMN", "hymn", "https://streaming.live365.com/a57262", 320, "MP3"),
         Station("EWTN Catholic Radio", "EWTN Catholic Radio", "WW", "HYMN", "talk", "https://ewtn-ice.streamguys1.com/english-aac", 0, "AAC"),
+        // 0.9.15 – Công Giáo tiếng Việt: Chân Lý Á Châu (Radio Veritas Asia, Ban Việt Ngữ – vietnamese.rvasia.org) · Radio Lòng Chúa Thương Xót @Hoa Kỳ
+        // (radioltxc.org, Dòng Đền Tạ, Fort Smith; trên Zeno là "Divine Mercy Vietnamese Radio", trực tiếp 7 giờ sáng – 3 giờ 30 chiều Melbourne, ngoài giờ phát lại)
+        Station("Chân Lý Á Châu (Radio Veritas Asia)", "Radio Veritas Asia Vietnamese", "OS", "HYMN", "viet", "https://livestream.rvasia.org:8443/Vietnamese.mp3", 128, "MP3"),
+        Station("Radio Lòng Chúa Thương Xót @Hoa Kỳ", "Divine Mercy Vietnamese Radio", "OS", "HYMN", "viet", "https://stream.zeno.fm/acwm8eq8uy5tv", 0, "MP3"),
+        // 0.9.15 – Nhạc Nhẹ & Hòa Tấu (piano, guitar, thính phòng; link thử trên máy build 13/12/2026)
+        Station("Radio Art – Piano & Guitar", "Radio Art - Piano & Guitar", "WW", "CALM", "relax", "http://air.radioart.com/fPiano_and_guitar.mp3", 96, "MP3"),
+        Station("Radio Art – Piano", "Radio Art - Piano", "WW", "CALM", "relax", "http://air.radioart.com/fPiano.mp3", 96, "MP3"),
+        Station("Radio Art – Solo Instruments (Độc Tấu)", "Radio Art - Solo Instruments", "WW", "CALM", "classical", "http://air.radioart.com/fSolo_instruments.mp3", 96, "MP3"),
+        Station("Radio Art – Solo Guitar", "Radio Art - Solo Guitar", "WW", "CALM", "relax", "http://air.radioart.com/fSolo_guitar.mp3", 96, "MP3"),
+        Station("Radio Art – Guitar", "Radio Art - Guitar", "WW", "CALM", "relax", "http://air-tunein.radioart.com/fGuitar.mp3", 96, "MP3"),
+        Station("Radio Art – Piano Trios (Tam Tấu)", "Radio Art - Piano Trios", "WW", "CALM", "classical", "http://air.radioart.com/fPiano_trios.mp3", 96, "MP3"),
+        Station("Radio Art – Chopin", "Radio Art - Chopin", "WW", "CALM", "classical", "http://air.radioart.com/fChopin.mp3", 96, "MP3"),
+        Station("Calm Radio – Solo Piano", "Calm Radio - Solo Piano", "WW", "CALM", "relax", "http://streams.calmradio.com:1228/", 128, "MP3"),
+        Station("Chopin (Epic Piano)", "CHOPIN by Epic Piano", "WW", "CALM", "classical", "https://stream.epic-piano.com/chopin", 192, "MP3"),
+        Station("Liszt (Epic Piano)", "LISZT by Epic Piano", "WW", "CALM", "classical", "https://stream.epic-piano.com/liszt", 192, "MP3"),
+        Station("Classical Radio – Liszt", "Classical Radio - Liszt", "WW", "CALM", "classical", "https://drive.uber.radio/uber/crliszt/icecast.audio", 128, "MP3"),
+        Station("Baroque Sonatas Radio", "Baroque Sonatas Radio", "WW", "CALM", "classical", "http://stream.laut.fm/baroque_sonatas_radio", 128, "MP3"),
+        Station("Radio Swiss Classic", "Radio Swiss Classic", "WW", "CALM", "classical", "https://stream.srg-ssr.ch/srgssr/rsc_de/mp3/128", 128, "MP3"),
     )
 
     /** Stations Tom added himself with "Tự Thêm Đài" (name + stream link), kept in Prefs.customStations. */
@@ -188,6 +206,7 @@ object Stations {
         "MUSIC" -> t("Music Channels", "Kênh Nhạc")
         "HIFI" -> t("Music Channels · Hi-Fi", "Kênh Nhạc · Hi-Fi")
         "HYMN" -> t("Hymns & Prayer", "Thánh Ca & Giờ Kinh")
+        "CALM" -> t("Easy Listening & Instrumental", "Nhạc Nhẹ & Hòa Tấu")
         "MINE" -> t("Added By Me", "Đài Tự Thêm")
         else -> g
     }
