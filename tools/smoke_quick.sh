@@ -27,8 +27,8 @@ for f in CALM HYMN; do adb shell am start -n $M --es radio_filter $f; sleep 4; a
 # 3. every new station plays (state 3 = playing in the media session)
 : > shots/stations15.txt
 while IFS= read -r st; do
-  adb shell am start -n $M --es play_station "'$st'"; sleep 14
-  s=$(adb shell dumpsys media_session | grep -o "state=PlaybackState {state=[0-9]*" | head -1 | grep -o "[0-9]*$")
+  adb shell am start -n $M --es play_station "'$st'" < /dev/null; sleep 14
+  s=$(adb shell dumpsys media_session < /dev/null | grep -m1 -o "PlaybackState {state=[^,]*")
   echo "$s | $st" >> shots/stations15.txt
 done <<'EOS'
 Chân Lý Á Châu (Radio Veritas Asia)
