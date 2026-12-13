@@ -34,10 +34,10 @@ fun DrawScope.drawViz3D(k: Int, time: Float, lv: FloatArray, cols: List<Color>) 
                 val v = lvl((d * (n - 1) * 0.9f).toInt()); val bh = (0.06f + v * 0.9f) * h * 0.42f
                 val x = ox + (i - j) * cw; val y = oy + (i + j) * ch
                 val hue = (30f - v * 60f + 360f) % 360f
-                fun face(c: Color, vararg p: Offset) { drawPath(Path().apply { moveTo(p[0].x, p[0].y); for (q in 1 until p.size) lineTo(p[q].x, p[q].y); close() }, c) }
-                face(Color.hsv(hue, 0.85f, (0.75f + v * 0.25f).coerceAtMost(1f)), Offset(x, y - bh), Offset(x + cw, y - bh + ch), Offset(x, y - bh + 2 * ch), Offset(x - cw, y - bh + ch))
-                face(Color.hsv(hue, 0.8f, 0.45f + v * 0.15f), Offset(x - cw, y - bh + ch), Offset(x, y - bh + 2 * ch), Offset(x, y + 2 * ch), Offset(x - cw, y + ch))
-                face(Color.hsv(hue, 0.8f, 0.3f + v * 0.1f), Offset(x + cw, y - bh + ch), Offset(x, y - bh + 2 * ch), Offset(x, y + 2 * ch), Offset(x + cw, y + ch))
+                fun face(c: Color, p: List<Offset>) { drawPath(Path().apply { moveTo(p[0].x, p[0].y); for (q in 1 until p.size) lineTo(p[q].x, p[q].y); close() }, c) }
+                face(Color.hsv(hue, 0.85f, (0.75f + v * 0.25f).coerceAtMost(1f)), listOf(Offset(x, y - bh), Offset(x + cw, y - bh + ch), Offset(x, y - bh + 2 * ch), Offset(x - cw, y - bh + ch)))
+                face(Color.hsv(hue, 0.8f, 0.45f + v * 0.15f), listOf(Offset(x - cw, y - bh + ch), Offset(x, y - bh + 2 * ch), Offset(x, y + 2 * ch), Offset(x - cw, y + ch)))
+                face(Color.hsv(hue, 0.8f, 0.3f + v * 0.1f), listOf(Offset(x + cw, y - bh + ch), Offset(x, y - bh + 2 * ch), Offset(x, y + 2 * ch), Offset(x + cw, y + ch)))
                 if (v > 0.7f) drawCircle(Color(0xFFFFF0C8).copy(alpha = ((v - 0.7f) * 2.5f).coerceAtMost(1f)), u * 0.12f, Offset(x, y - bh + ch))
             }
         }

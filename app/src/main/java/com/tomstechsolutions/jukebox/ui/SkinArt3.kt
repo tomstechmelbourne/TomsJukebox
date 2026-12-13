@@ -198,7 +198,7 @@ object SkinArt3 {
                     drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFFFF3CF), Color(0xFFF0C66D)), my, my + mh), Offset(mx, my), Size(mw, mh), CornerRadius(4f))
                     val v = (if (ch == 0) (lv.getOrElse(2) { 0f } + lv.getOrElse(6) { 0f }) else (lv.getOrElse(3) { 0f } + lv.getOrElse(9) { 0f })) / 2f
                     val a = (-0.8f + v.coerceIn(0f, 1.05f) * 1.6f); val cx = mx + mw / 2; val cy = my + mh * 1.1f
-                    drawLine(Color(0xFF111111), Offset(cx, cy), Offset(cx + sin(a) * mh * 0.95f, cy - cos(a) * mh * 0.95f), 2f) } } }
+                    drawLine(Color(0xFF111111), Offset(cx, cy), Offset(cx + sin(a) * mh * 0.95f, cy - cos(a) * mh * 0.95f), 2f) } }
             "winamp" -> { vg(0xFF3A3D44, 0xFF23252A)
                 drawRect(Color(0xFF000000), Offset(w * 0.04f, h * 0.12f), Size(w * 0.92f, h * 0.76f)); var y = h * 0.14f
                 while (y < h * 0.86f) { drawLine(Color(0x1A7CFF6B), Offset(w * 0.04f, y), Offset(w * 0.96f, y)); y += 3f }

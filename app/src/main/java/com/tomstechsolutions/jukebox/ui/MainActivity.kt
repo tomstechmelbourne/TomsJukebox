@@ -181,6 +181,10 @@ class MainActivity : ComponentActivity() {
         i.getIntExtra("cover_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.coverEdgeEffect.value = it; Prefs.coverEdgeWhen.value = "always" }
         i.getStringExtra("open_picker")?.takeIf { it in Pickers.cats }?.let { picker.value = it }
         if (i.getBooleanExtra("full_viz", false)) fullViz.value = true
+        // 0.9.15 emulator tests: 3D cover, page change, 3D visualisations
+        i.getStringExtra("cover_style")?.let { Prefs.coverStyle.value = it }
+        i.getStringExtra("page_fx")?.let { Prefs.pageFx.value = it }
+        i.getIntExtra("set_viz3d", -1).takeIf { it in 0..2 }?.let { Prefs.viz.value = VizStyles.d3Start + it; Prefs.vizAuto.value = false }
         i.getIntExtra("preview_splash", -1).takeIf { it >= 0 }?.let { SplashFx.slowK = i.getIntExtra("splash_slow", 1).coerceIn(1, 20); previewSplash.intValue = it }
         i.getIntExtra("try_edge", -1).takeIf { it in EdgeEffects.names.indices }?.let { Prefs.edgeEffect.value = it; Prefs.edgeOn.value = true; EdgeShapes.trySince.floatValue = System.nanoTime() / 1e9f }
     }

@@ -18,8 +18,8 @@ android {
         applicationId = "com.tomstechsolutions.jukebox"
         minSdk = 28   // 0.9.14: Samsung Note 8 (Android 9) trở lên
         targetSdk = tjSdk
-        versionCode = 9140
-        versionName = "0.9.14-beta"
+        versionCode = 9150
+        versionName = "0.9.15-beta"
         vectorDrawables { useSupportLibrary = true }
     }
 
