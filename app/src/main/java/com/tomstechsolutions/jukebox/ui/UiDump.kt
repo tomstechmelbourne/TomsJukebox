@@ -34,7 +34,7 @@ object UiDump {
                 var over = false
                 if (text.isNotBlank()) try {
                     val l = ArrayList<TextLayoutResult>()
-                    if (c.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l) == true) over = l.any { it.hasVisualOverflow }
+                    if (c.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l) == true) over = l.any { r -> r.didOverflowWidth || (r.lineCount > 0 && r.isLineEllipsized(r.lineCount - 1)) }
                 } catch (_: Exception) { }
                 val pad = " ".repeat(depth)
                 sb.append(pad).append("<node text=\"").append(esc(text)).append("\" bounds=\"[")

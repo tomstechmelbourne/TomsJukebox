@@ -28,9 +28,35 @@ def nodes(path):
                 out.append({'t': txt, 'b': (x0, y0, x1, y1), 'anc': anc, 'id': id(e), 'cut': e.get('overflow') == 'true'})
         for c in e:
             walk(c, anc + [id(e)])
-    walk(root, [])
+    # one <node> per window layer (the app, then Now Playing / sheets drawn over it): a text of a lower layer that lies
+    # under a later layer is hidden by it, so it is left out
+    layers = []
+    for top in root:
+        ids = set(); [ids.add(id(x)) for x in top.iter()]
+        m = B.match(top.get('bounds', '') or '')
+        if not m:
+            kids = [c for c in top if B.match(c.get('bounds', '') or '')]
+            m = B.match(kids[0].get('bounds')) if kids else None
+        layers.append((ids, tuple(map(int, m.groups())) if m else None))
     W = int(root.get('w') or W); H = int(root.get('h') or H)
-    return out, W, H
+    def layer_of(n):
+        for k, (ids, _) in enumerate(layers):
+            if n['id'] in ids: return k
+        return -1
+    keep = []
+    for n in walk_out(out):
+        k = layer_of(n); n['layer'] = k
+        hidden = False
+        for k2 in range(k + 1, len(layers)):
+            lb = layers[k2][1]
+            if lb and lb[0] <= n['b'][0] and lb[1] <= n['b'][1] and lb[2] >= n['b'][2] and lb[3] >= n['b'][3]:
+                hidden = True
+        if not hidden: keep.append(n)
+    return keep, W, H
+
+
+def walk_out(x):
+    return x
 
 
 def area(b):
