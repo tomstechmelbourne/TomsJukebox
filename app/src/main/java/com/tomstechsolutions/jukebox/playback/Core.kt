@@ -240,9 +240,42 @@ object Core {
             }
             val c = controller ?: return@launch
             c.setPlaybackSpeed(1f)
-            c.setMediaItem(item(QItem(s.url, s.name, if (s.country == "AU") "Radio · ${s.group}" else "Radio", s.group, "radio", 0)))
+            // 0.9.16 (Tom's Car #463): plain MP3/AAC stations play from RadioTap's memory, so ⟲ 30 giây / Trực Tiếp work
+            RadioTap.stop(); tapG = -1; tapStart = 0L
+            var uri = s.url
+            if (tapOk(s)) {
+                val g = RadioTap.start(s.url, "TomsJukebox/" + com.tomstechsolutions.jukebox.BuildConfig.VERSION_NAME)
+                val ready = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { RadioTap.waitReady(g, 7000) }
+                if (station.value?.name != s.name) return@launch   // Tom picked another station meanwhile
+                if (ready) { tapG = g; uri = RadioTap.uri(g, 0) } else RadioTap.stop()
+            }
+            c.setMediaItem(item(QItem(uri, s.name, if (s.country == "AU") "Radio · ${s.group}" else "Radio", s.group, "radio", 0)))
             c.prepare(); c.play()
         }
+    }
+
+    // ---- 0.9.16: lùi lại 30 giây / Trực Tiếp (radio from memory) ----
+    @Volatile var tapG = -1
+    var tapStart = 0L
+    private fun tapOk(s: Station): Boolean {
+        val u = s.url.lowercase().substringBefore('?')
+        if (!u.startsWith("http")) return false
+        if (listOf(".m3u8", ".m3u", ".pls", ".ogg", ".opus", ".flac", ".xspf").any { u.endsWith(it) }) return false
+        val co = s.codec.uppercase()
+        return co.isBlank() || co.contains("MP3") || co.contains("AAC") || co.contains("MPEG")
+    }
+    fun canGoBack() = kind.value == "radio" && tapG >= 0 && RadioTap.active(tapG)
+    private fun tapPlayByte(): Long { val c = controller ?: return 0L; return tapStart + (c.currentPosition * RadioTap.bps / 1000.0).toLong() }
+    /** Seconds behind live (0 = live). */
+    fun behindSec(): Int = if (canGoBack()) maxOf(0, ((RadioTap.written - tapPlayByte()) / RadioTap.bps).toInt()) else 0
+    fun radioBack(back: Boolean) {
+        val s = station.value ?: return; val c = controller ?: return
+        if (!canGoBack()) { Messages.add(t("This station can't go back (it streams in another format).", "Đài này không lùi lại được (đài phát kiểu khác).")); return }
+        val bps = RadioTap.bps; val pb = tapPlayByte()
+        val target = if (back) maxOf(RadioTap.oldest(), pb - (30 * bps).toLong()) else maxOf(RadioTap.oldest(), RadioTap.written - (2 * bps).toLong())
+        tapStart = target
+        c.setMediaItem(item(QItem(RadioTap.uri(tapG, target), s.name, if (s.country == "AU") "Radio · ${s.group}" else "Radio", s.group, "radio", 0)))
+        c.prepare(); c.play()
     }
 
     /** Plays a podcast episode: the downloaded file if there is one, from where it stopped, at the channel's own speed. */
@@ -286,7 +319,10 @@ object Core {
         scope.launch { var n = 0; while (controller == null && n < 50) { delay(100); n++ }; block() }
     }
 
-    fun toggle() { controller?.let { if (it.isPlaying) it.pause() else { if (it.playbackState == Player.STATE_IDLE) it.prepare(); it.play() } } }
+    fun toggle() { controller?.let {
+        if (it.isPlaying) { it.pause(); if (canGoBack()) { val g = tapG; scope.launch { kotlinx.coroutines.delay(10 * 60_000L); if (tapG == g && controller?.isPlaying != true) { RadioTap.stop(); PlayLog.add("📻 dừng hơn 10 phút — ngắt đài cho đỡ tốn mạng") } } } }
+        else if (kind.value == "radio" && tapG >= 0 && !RadioTap.active(tapG)) station.value?.let { s -> playStation(s) }   // paused >10 min: open the station again
+        else { if (it.playbackState == Player.STATE_IDLE) it.prepare(); it.play() } } }
     fun next() { controller?.let { if (it.hasNextMediaItem()) it.seekToNextMediaItem() } }
     fun prev() { controller?.let { if (it.currentPosition > 4000 || !it.hasPreviousMediaItem()) it.seekTo(0) else it.seekToPreviousMediaItem() } }
     fun stop() { controller?.let { it.pause(); it.seekTo(0) } }

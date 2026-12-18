@@ -30,6 +30,12 @@ jobs:
           fi
           ls $ANDROID_HOME/platforms
           echo "sdk=37" >> $GITHUB_OUTPUT
+      - name: Radio station logos (0.9.16, like Tom's Car #487 – packed into the app)
+        run: |
+          pip install pillow cairosvg > /dev/null 2>&1 || true
+          python3 tools/jukebox_data.py . /tmp/jb_stations.json
+          timeout 900 python3 tools/fetch_radio_logos.py /tmp/jb_stations.json app/src/main/assets/rlogos || echo "logo fetch did not finish"
+          ls app/src/main/assets/rlogos | wc -l
       - name: Unpack signing key
         env:
           SIGN_SECRET: ${{ secrets.SIGN_SECRET }}
@@ -57,6 +63,7 @@ jobs:
           cp app/build/outputs/apk/release/*.apk out/TomsJukebox.apk
           cp stations_report.txt out/ 2>/dev/null || true
           cp podcasts_report.txt out/ 2>/dev/null || true
+          cp app/src/main/assets/rlogos/missing.txt out/rlogos_missing.txt 2>/dev/null || true; ls app/src/main/assets/rlogos 2>/dev/null | wc -l > out/rlogos_count.txt
           echo "$(cat sdk_used.txt) commit=${GITHUB_SHA}" > out/build_info.txt; cp build37.log out/ 2>/dev/null || true
           cd out && git init -q && git checkout -q -b apk && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "APK ${GITHUB_SHA::7}"

@@ -242,6 +242,11 @@ object Migrate0912 {
                 AppFonts.cleanup(ctx)
                 Prefs.migrated0912.value = true
             }
+            // 0.9.16: renamed stations keep their place in favourites / recently played
+            for (pr in listOf(Prefs.radioFavs, Prefs.radioRecent)) {
+                val l = pr.value.split('\n'); val n = l.map { com.tomstechsolutions.jukebox.data.Stations.renamed[it] ?: it }
+                if (n != l) pr.value = n.distinct().joinToString("\n")
+            }
             if (Prefs.look.value in Looks.REMOVED || Prefs.skin.value in Looks.REMOVED_SKINS) Looks.apply("lk:default")
             if (Prefs.lookXmas.value in Looks.REMOVED) Prefs.lookXmas.value = "lk:x_holynight"
             if (Prefs.lookTet.value in Looks.REMOVED) Prefs.lookTet.value = "lk:t_mai"

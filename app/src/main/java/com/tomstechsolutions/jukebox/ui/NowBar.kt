@@ -223,7 +223,7 @@ private fun LockBigControls() {
     WaveSeekBar(height = 44.dp)
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         Text(fmtTime(Core.position.longValue), color = Color(0xFFBDBDBD), fontSize = 13.sp, modifier = Modifier.weight(1f))
-        Text(if (kind == "radio") t("LIVE", "TRỰC TIẾP") else fmtTime(Core.duration.longValue), color = Color(0xFFBDBDBD), fontSize = 13.sp)
+        if (kind == "radio") RadioLiveEnd(Color(0xFFBDBDBD)) else Text(fmtTime(Core.duration.longValue), color = Color(0xFFBDBDBD), fontSize = 13.sp)
     }
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         IconBtn(Gl.shuffle, if (Core.shuffle.value) ORANGE else Color.White, 24.dp, active = Core.shuffle.value) { Core.toggleShuffle() }

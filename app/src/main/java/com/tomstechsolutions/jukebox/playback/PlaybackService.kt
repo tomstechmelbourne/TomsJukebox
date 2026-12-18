@@ -61,7 +61,10 @@ class PlaybackService : MediaSessionService() {
         viz = Viz(this)
         recorder = Recorder(this)
         // DSD (.dsf / .dff) songs come as "dsd:<uri>" and are turned into PCM on the loading thread first
-        val dataFactory = androidx.media3.datasource.ResolvingDataSource.Factory(androidx.media3.datasource.DefaultDataSource.Factory(this)) { spec ->
+        // 0.9.16: radio streams can come from RadioTap's memory ("tap://…") so Tom can go back 30 seconds
+        RadioTap.onTitle = { t -> main.post { if (t.isNotBlank() && Core.kind.value == "radio" && Core.tapG >= 0) { Core.artist.value = t; Core.radioSong.value = t; updateWidgets(); refreshCard() } } }
+        RadioTap.onBytes = { n -> DataUse.add(n) }
+        val dataFactory = androidx.media3.datasource.ResolvingDataSource.Factory(TapFactory(this)) { spec ->
             if (spec.uri.scheme == "dsd") {
                 val orig = spec.uri.schemeSpecificPart
                 val wav = com.tomstechsolutions.jukebox.data.HiRes.dsdToWav(this, orig) ?: throw java.io.IOException("DSD")
@@ -85,10 +88,12 @@ class PlaybackService : MediaSessionService() {
                 LockMedia.reconnecting = false; LockMedia.paused = null; retries = 0
                 mediaItem?.mediaId?.let { id -> if (id.startsWith("content:") || id.startsWith("file:")) com.tomstechsolutions.jukebox.ui.PlayStats.add(id) }   // 0.9.13 Nghe Nhiều
                 mediaItem?.mediaId?.let { Core.onEpisodeStarts(it, reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) }   // 0.9.14: next part of a book → Đang Nghe Dở
-                Core.radioSong.value = ""   // 0.9.12: the last station's song name must not stay on the new station's card
+                Core.radioSong.value = if (Core.tapG >= 0 && RadioTap.active(Core.tapG)) RadioTap.title else ""   // 0.9.12: the last station's song name must not stay on the new station's card
                 main.postDelayed({ refreshButtons(); loadLyrics() }, 300)
             }
-            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED || state == Player.STATE_IDLE) PlayLog.add("trạng thái " + PlayLog.stateName(state)); if (state == Player.STATE_ENDED) sleep.onEnded(); updateWidgets() }
+            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED || state == Player.STATE_IDLE) PlayLog.add("trạng thái " + PlayLog.stateName(state)); if (state == Player.STATE_ENDED) sleep.onEnded(); updateWidgets()
+                // 0.9.16: the memory stream of a station ended (connection lost for good) → open the station again, at most 3 times
+                if (state == Player.STATE_ENDED && player.mediaMetadata.extras?.getString("kind") == "radio" && retries < 3) { retries++; main.postDelayed({ Core.station.value?.let { Core.playStation(it) } }, 2000) } }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 updateWidgets()
                 main.removeCallbacks(cardWatch); if (isPlaying && LockMedia.enabled) main.postDelayed(cardWatch, 9000)

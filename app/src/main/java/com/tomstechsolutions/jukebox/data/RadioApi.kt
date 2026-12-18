@@ -38,7 +38,9 @@ object RadioApi {
             var arr = query("/json/stations/search?name=${Net.enc(s.search)}$cc&hidebroken=true&order=clickcount&reverse=true&limit=15")
             if (arr.length() == 0 && cc.isNotEmpty() && s.country == "OS") arr = query("/json/stations/search?name=${Net.enc(s.search)}&hidebroken=true&order=clickcount&reverse=true&limit=15")
             val found = toStations(arr, s.country, s.group).filter { !it.paused }
-            val pick = (if (Prefs.radioHq.value) found.filter { it.bitrate >= 128 }.ifEmpty { found } else found)
+            val saver = Prefs.radioSaver.value && com.tomstechsolutions.jukebox.playback.DataUse.metered()
+            val pick = if (saver) found.filter { it.bitrate in 32..96 }.minByOrNull { found.indexOf(it) } ?: found.minByOrNull { if (it.bitrate > 0) it.bitrate else 999 }   // 0.9.16 tiết kiệm 4G
+                else (if (Prefs.radioHq.value) found.filter { it.bitrate >= 128 }.ifEmpty { found } else found)
                 .maxByOrNull { it.bitrate.coerceAtMost(320) / 64 * 1000 - found.indexOf(it) }
             if (pick == null) { s.paused = true; return@withContext false }
             s.url = pick.url; s.bitrate = pick.bitrate; s.codec = pick.codec; s.paused = false

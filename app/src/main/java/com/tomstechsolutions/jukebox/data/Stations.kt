@@ -33,7 +33,7 @@ object Stations {
         Station("3MBS 103.5", "3MBS", "AU", "VIC", "classic"),
         Station("Nova 100", "Nova 100", "AU", "VIC", "hits"),
         Station("KIIS 101.1", "KIIS 101.1", "AU", "VIC", "hits"),
-        Station("Triple M Melbourne", "Triple M Melbourne", "AU", "VIC", "hits"),
+        Station("Triple M 105.1", "Triple M Melbourne", "AU", "VIC", "hits"),
         Station("RSN 927", "RSN 927", "AU", "VIC", "sport"),
         Station("PBS 106.7", "PBS 106.7", "AU", "VIC", "community"),
         Station("Triple R 102.7", "3RRR", "AU", "VIC", "community"),
@@ -41,6 +41,22 @@ object Stations {
         Station("3ZZZ 92.3", "3ZZZ", "AU", "VIC", "community"),
         Station("JOY 94.9", "JOY 94.9", "AU", "VIC", "community"),
         Station("ABC Ballarat", "ABC Ballarat", "AU", "VIC", "talk"),
+        // 0.9.16 (như Tom's Car #460/#466): đủ các đài lớn của Melbourne
+        Station("Fox FM 101.9", "Fox FM", "AU", "VIC", "hits"),
+        Station("SEN 1116", "SEN 1116", "AU", "VIC", "sport"),
+        Station("Magic 1278", "Magic 1278", "AU", "VIC", "classic"),
+        Station("3MP 1377", "3MP", "AU", "VIC", "classic"),
+        Station("Golden Days Radio 95.7", "Golden Days Radio", "AU", "VIC", "classic"),
+        Station("RPP 98.7", "RPP FM", "AU", "VIC", "community"),
+        Station("Eastern FM 98.1", "Eastern FM", "AU", "VIC", "community"),
+        Station("Southern FM 88.3", "Southern FM", "AU", "VIC", "community"),
+        Station("Vision Australia Radio 1179", "Vision Australia Radio", "AU", "VIC", "community"),
+        Station("89.9 TheLight", "TheLight", "AU", "VIC", "community"),
+        Station("SBS 1224 AM / 93.1 FM", "SBS Radio 2", "AU", "VIC", "talk"),
+        Station("ABC Wimmera", "ABC Wimmera", "AU", "VIC", "talk"),
+        Station("ABC Central Victoria", "ABC Central Victoria", "AU", "VIC", "talk"),
+        Station("ABC South West Victoria", "ABC South West Victoria", "AU", "VIC", "talk"),
+        Station("ABC Goulburn Murray", "ABC Goulburn Murray", "AU", "VIC", "talk"),
         Station("ABC Sydney 702", "702 ABC Sydney", "AU", "NSW", "talk"),
         Station("2GB 873", "2GB", "AU", "NSW", "talk"),
         Station("KIIS 1065", "KIIS 1065", "AU", "NSW", "hits"),
@@ -62,12 +78,23 @@ object Stations {
         Station("4ZZZ 102.1", "4ZZZ", "AU", "QLD", "community"),
         Station("4MBS Classic FM", "4MBS", "AU", "QLD", "community"),
         Station("ABC Adelaide 891", "ABC Radio Adelaide", "AU", "SA", "talk"),
-        Station("FIVEaa", "FIVEaa", "AU", "SA", "talk"),
+        Station("FIVEaa 1395", "FIVEaa", "AU", "SA", "talk"),
         Station("Mix 102.3", "Mix 102.3", "AU", "SA", "hits"),
         Station("Nova 91.9", "Nova 91.9", "AU", "SA", "hits"),
-        Station("Triple M Adelaide", "Triple M Adelaide", "AU", "SA", "hits"),
-        Station("Cruise 1323", "Cruise 1323", "AU", "SA", "classic"),
+        Station("Triple M Adelaide 104.7", "Triple M Adelaide", "AU", "SA", "hits"),
+        Station("Gold 1323", "Gold 1323", "AU", "SA", "classic"),
         Station("Three D Radio", "Three D Radio", "AU", "SA", "community"),
+        // 0.9.16 (như Tom's Car #466): Đài Adelaide
+        Station("ABC NewsRadio 972", "ABC NewsRadio", "AU", "SA", "news"),
+        Station("Radio Adelaide 101.5", "Radio Adelaide", "AU", "SA", "community"),
+        Station("Coast FM 88.7", "Coast FM 88.7", "AU", "SA", "community"),
+        Station("SEN SA 1629", "SEN SA", "AU", "SA", "sport"),
+        Station("RPH Adelaide 1197", "RPH Adelaide", "AU", "SA", "community"),
+        Station("Vision Christian Radio 1611", "Vision Christian Radio", "AU", "SA", "community"),
+        Station("triple j Adelaide 105.5", "triple j", "AU", "SA", "pop"),
+        Station("SBS Adelaide 106.3", "SBS Radio 1", "AU", "SA", "talk"),
+        Station("ABC South East SA", "ABC South East SA", "AU", "SA", "talk"),
+        Station("ABC Riverland", "ABC Riverland", "AU", "SA", "talk"),
         Station("ABC Perth 720", "ABC Radio Perth", "AU", "WA", "talk"),
         Station("6PR 882", "6PR", "AU", "WA", "talk"),
         Station("Mix 94.5", "Mix 94.5", "AU", "WA", "hits"),
@@ -119,8 +146,8 @@ object Stations {
         Station("Viet Radio 1560", "VIET RADIO 1560", "OS", "OS", "viet"),
         Station("TNT Atlanta Radio", "TNT Atlanta Radio", "OS", "OS", "viet"),
         Station("Kali Saigon", "KALI SAIGON", "OS", "OS", "viet"),
-        Station("Zing Bolero", "ZING BOLERO", "OS", "OS", "viet"),
-        Station("M Radio Vietnam", "M Radio Vietnam", "OS", "OS", "pop"),
+        Station("Zing Bolero", "ZING BOLERO", "VN", "VNET", "viet"),
+        Station("M Radio Vietnam", "M Radio Vietnam", "VN", "VNET", "pop"),
         // 0.9.8 – Tiếng Việt Ở Úc. 5/12/2026: 2 link của Cherry Radio giờ cùng chạy về 1 luồng, nên gộp lại 1 đài
         Station("Cherry Radio (Melbourne)", "Cherry Radio", "AU", "AUVN", "viet", "https://cherryradio.com.au/stream/tin-tuc.mp3", 128, "MP3"),
         // 0.9.11 – có giờ tiếng Việt (coi mục Giờ Tiếng Việt); link thử 5/12/2026
@@ -195,12 +222,18 @@ object Stations {
 
     val auStates = listOf("VIC", "NSW", "QLD", "SA", "WA", "TAS", "NT", "ACT")
 
+    /** 0.9.16: old names → new names (favourites, recently played, number buttons keep working). */
+    val renamed = mapOf("Cruise 1323" to "Gold 1323", "FIVEaa" to "FIVEaa 1395", "Triple M Adelaide" to "Triple M Adelaide 104.7", "Triple M Melbourne" to "Triple M 105.1")
+
     fun groupName(g: String): String = when (g) {
         "NAT" -> t("Australia-Wide", "Toàn Úc")
         "VOV" -> "VOV"
         "VOH" -> "VOH"
         "HN" -> t("Hanoi", "Hà Nội")
         "PROV" -> t("Provinces", "Các Tỉnh")
+        "VNET" -> t("Online Stations", "Đài Trên Mạng")
+        "VIC" -> t("Melbourne Stations", "Đài Melbourne")
+        "SA" -> t("Adelaide Stations", "Đài Adelaide")
         "AUVN" -> t("Vietnamese In Australia", "Tiếng Việt Tại Úc")
         "OS" -> t("Vietnamese Overseas", "Người Việt Hải Ngoại")
         "MUSIC" -> t("Music Channels", "Kênh Nhạc")

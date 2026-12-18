@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -132,9 +134,11 @@ fun ArtistTile(name: String) {
 /** Station logo: the real one when Radio Browser gave it, otherwise a round mark drawn from the name (0.9.13). */
 @Composable
 fun StationLogo(name: String, size: androidx.compose.ui.unit.Dp, live: Boolean = false) {
+    val packed = remember(name) { StationLogos.packed(name) }   // 0.9.16: logos packed into the app at build time
     val logo = StationLogos.get(name)
     Box(Modifier.size(size)) {
-        if (logo.isNotBlank()) Cover(logo, 0, size, Themes.list[0], size / 2)
+        if (packed != null) androidx.compose.foundation.Image(packed, null, Modifier.fillMaxSize().clip(CircleShape).background(Color.White), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        else if (logo.isNotBlank()) Cover(logo, 0, size, Themes.list[0], size / 2)
         else {
             val hue = (name.hashCode() and 0xffff) % 360
             Box(Modifier.fillMaxSize().clip(CircleShape).background(Brush.linearGradient(listOf(Color.hsv(hue.toFloat(), 0.65f, 0.75f), Color.hsv(((hue + 50) % 360).toFloat(), 0.7f, 0.42f)))),
@@ -151,4 +155,11 @@ object StationLogos {
     private fun sp() = com.tomstechsolutions.jukebox.App.ctx.getSharedPreferences("station_logos", android.content.Context.MODE_PRIVATE)
     fun get(name: String): String = try { sp().getString(name, "") ?: "" } catch (_: Exception) { "" }
     fun put(name: String, url: String) { if (url.startsWith("http")) try { sp().edit().putString(name, url).apply() } catch (_: Exception) { } }
+    /** 0.9.16 (Tom's Car #487): assets/rlogos/<hash of the lower-case name>.png, fetched on GitHub at build time. */
+    private val cache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap?>()
+    private val names: Set<String> by lazy { try { com.tomstechsolutions.jukebox.App.ctx.assets.list("rlogos")?.toSet() ?: emptySet() } catch (_: Exception) { emptySet() } }
+    fun packed(name: String): androidx.compose.ui.graphics.ImageBitmap? = cache.getOrPut(name) {
+        val f = Integer.toHexString(name.lowercase().trim().hashCode()) + ".png"
+        if (f !in names) null else try { com.tomstechsolutions.jukebox.App.ctx.assets.open("rlogos/$f").use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null }
+    }
 }

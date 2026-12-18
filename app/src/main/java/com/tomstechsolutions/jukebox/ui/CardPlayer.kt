@@ -171,7 +171,7 @@ private fun CardButtons(leftRepeat: Boolean, big: Dp) {
 private fun TimesRow() {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         Text(fmtTime(Core.position.longValue), color = Color(0xFFBDBDBD), fontSize = 13.sp, modifier = Modifier.weight(1f))
-        Text(if (Core.kind.value == "radio") "LIVE" else fmtTime(Core.duration.longValue), color = Color(0xFFBDBDBD), fontSize = 13.sp)
+        if (Core.kind.value == "radio") RadioLiveEnd(Color(0xFFBDBDBD)) else Text(fmtTime(Core.duration.longValue), color = Color(0xFFBDBDBD), fontSize = 13.sp)
     }
 }
 
@@ -331,5 +331,23 @@ fun LabeledBtn(id: Int, label: String, active: Boolean = false, modifier: Modifi
     Column(modifier.clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         G(id, if (active) ORANGE else Color.White, 22.dp)
         Text(label, color = if (active) ORANGE else Color(0xFFE6E6EE), fontSize = 10.sp, letterSpacing = (-0.3).sp, maxLines = 1, softWrap = false)
+    }
+}
+
+
+/** 0.9.16 (Tom's Car #463): radio – "⟲ 30 giây" goes back, "Trực Tiếp" comes back to live; shows how far behind. */
+@Composable
+fun RadioLiveEnd(col: Color) {
+    @Suppress("UNUSED_VARIABLE") val tick = Core.position.longValue   // recompose as playback moves
+    val can = Core.canGoBack()
+    val behind = if (can) Core.behindSec() else 0
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (can) Text("⟲ " + t("30 s", "30 giây"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0x33FFFFFF)).clickable { Core.radioBack(true) }.padding(horizontal = 8.dp, vertical = 2.dp))
+        Spacer(Modifier.width(6.dp))
+        val live = behind < 4
+        Text(if (live) t("LIVE", "TRỰC TIẾP") else "−" + fmtTime(behind * 1000L) + " · " + t("Live", "Trực Tiếp") + " ▸", color = if (live) col else ORANGE, fontSize = 13.sp,
+            fontWeight = if (live) FontWeight.Normal else FontWeight.Bold, maxLines = 1, softWrap = false,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).then(if (!live) Modifier.clickable { Core.radioBack(false) } else Modifier).padding(horizontal = 4.dp, vertical = 2.dp))
     }
 }

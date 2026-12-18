@@ -235,6 +235,7 @@ object Prefs {
     val radioState = p("radio_state", "VIC")
     val radioAutoState = p("radio_auto_state", true)
     val radioHq = p("radio_hq", false)
+    val radioSaver = p("radio_saver", false)            // 0.9.16 tiết kiệm 4G: luồng nhẹ khi xài dữ liệu di động
     val recFolder = p("rec_folder", "")
     // library
     val folders = p("folders", "")              // tree uris, one per line

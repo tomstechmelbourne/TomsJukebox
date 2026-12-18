@@ -73,12 +73,8 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
     LaunchedEffect(Unit) {
         if (Prefs.radioAutoState.value) {
             val ok = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            if (ok) GeoState.current(ctx)?.let { s ->
-                if (s != Prefs.radioState.value) {
-                    Prefs.radioState.value = s
-                    Messages.add(t("Local radio changed to $s.", "Đã đổi đài địa phương sang bang $s."))
-                }
-            }
+            // 0.9.16 (Tom's Car #464): only suggest the stations of where Tom is now – nothing changes until he taps
+            if (ok) GeoState.current(ctx)?.let { s -> if (s != Prefs.radioState.value) RadioNav.suggest.value = s }
         }
     }
 
@@ -99,6 +95,14 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
                     .clickable { Core.radioList = Stations.all; Core.playStation(Stations.sbsViet) }.padding(horizontal = 12.dp, vertical = 6.dp))
             }
         } }
+        RadioNav.suggest.value?.let { s ->
+            val nm = Stations.groupName(s).let { if (it == s) t("stations in $s", "đài bang $s") else it }
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFBB040).copy(alpha = 0.22f))
+                .clickable { Prefs.radioState.value = s; filter = s; RadioNav.suggest.value = null }.padding(start = 10.dp, end = 4.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("📍 " + t("You're in $s · listen to $nm ›", "Đang ở bang $s · nghe $nm ›"), color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text("✕", color = th.muted, fontSize = 15.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { RadioNav.suggest.value = null }.padding(horizontal = 8.dp, vertical = 2.dp))
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SearchBox(query, t("Search any station worldwide", "Tìm đài bất kỳ trên thế giới"), th) { query = it } }
             Box(Modifier.padding(start = 6.dp)) { ViewToggle(Prefs.radioGrid.value, th) { Prefs.radioGrid.value = it } }
@@ -107,10 +111,17 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             busy = true; filter = "ONLINE"
             scope.launch { online = try { RadioApi.search(query) } catch (_: Exception) { note = t("Can't reach the station list right now.", "Hiện không kết nối được danh sách đài."); emptyList() }; busy = false }
         }
-        val chips = listOf("HOME" to t("For You", "Tổng Hợp"), "FAV" to "★ " + t("Favourites", "Yêu Thích"), "VNHOURS" to "🕖 " + t("Vietnamese Hours", "Giờ Tiếng Việt"), "NEAR" to t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", "AUVN" to t("Vietnamese In Australia", "Tiếng Việt Ở Úc"), "NAT" to t("Australia-Wide", "Toàn Úc")) +
-            Stations.auStates.map { it to it } +
-            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Tiếng Việt Hải Ngoại"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "HIFI" to t("Hi-Fi", "Kênh Nhạc · Hi-Fi"), "HYMN" to t("Hymns & Prayer", "Thánh Ca & Giờ Kinh"), "CALM" to t("Easy Listening", "Nhạc Nhẹ & Hòa Tấu"), "GENRE" to t("Genres", "Thể Loại")) +
-            (if (Stations.custom().isNotEmpty()) listOf("MINE" to t("Added By Me", "Đài Tự Thêm")) else emptyList())
+        // 0.9.16 (như Tom's Car #467): Yêu Thích, Đài Tự Thêm, đài vùng đang ở (Melbourne / Adelaide) lên đầu, Việt Nam, Việt Hải Ngoại, Toàn Úc…
+        val here = Prefs.radioState.value
+        val mel = "VIC" to t("Melbourne Stations", "Đài Melbourne"); val adl = "SA" to t("Adelaide Stations", "Đài Adelaide")
+        val chips = listOf("HOME" to t("For You", "Tổng Hợp"), "FAV" to "★ " + t("Favourites", "Yêu Thích")) +
+            (if (Stations.custom().isNotEmpty()) listOf("MINE" to t("Added By Me", "Đài Tự Thêm")) else emptyList()) +
+            (if (here == "SA") listOf(adl, mel) else listOf(mel, adl)) +
+            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Việt Hải Ngoại"), "VNHOURS" to "🕖 " + t("Vietnamese Hours", "Giờ Tiếng Việt"),
+                "NAT" to t("Australia-Wide", "Toàn Úc"), "HYMN" to t("Hymns & Prayer", "Thánh Ca & Giờ Kinh"), "CALM" to t("Easy Listening", "Nhạc Nhẹ & Hòa Tấu"),
+                "HIFI" to t("Hi-Fi", "Kênh Nhạc · Hi-Fi"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "GENRE" to t("Genres", "Thể Loại")) +
+            Stations.auStates.filter { it != "VIC" && it != "SA" }.map { it to it } +
+            listOf("NEAR" to t("Near Me", "Gần Tôi") + " ($here)")
         val nFilters = (if (Prefs.radioHq.value) 1 else 0) + (if (Prefs.radioSort.value != "default") 1 else 0)
         Box(Modifier.padding(bottom = 4.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +143,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             "FAV" -> Prefs.radioFavs.value.split('\n').filter { it.isNotBlank() }.mapNotNull { n -> Stations.all.firstOrNull { it.name == n } }
             "NEAR" -> Stations.all.filter { it.group == Prefs.radioState.value || it.group == "NAT" || it.group == "AUVN" }
             "VN" -> Stations.all.filter { it.country == "VN" }
-            "VIET" -> Stations.all.filter { it.country == "OS" }
+            "VIET" -> Stations.all.filter { (it.country == "OS" && it.group != "CALM") || it.group == "AUVN" }
             "GENRE" -> Stations.all.sortedBy { it.genre }
             else -> Stations.all.filter { it.group == filter }
         }
@@ -143,27 +154,36 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
         if (filter != "HOME" && filter != "ONLINE" && list.size < 5 && conds.isNotEmpty())
             FilterNote(t("Filtering by ${conds.size}: ", "Đang lọc ${conds.size} điều kiện: ") + conds.joinToString(" · "), th) { Prefs.radioHq.value = false; Prefs.radioSort.value = "default"; filter = "HOME"; query = "" }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).nestedScroll(collapseConnection(collapse))) {
-            val cols = if (Prefs.radioGrid.value) GridCells.Adaptive(92.dp) else GridCells.Fixed(if (maxWidth >= 600.dp) 2 else 1)
+            val cols = if (Prefs.radioGrid.value) GridCells.Adaptive(92.dp) else GridCells.Adaptive(if (maxWidth >= 600.dp) 300.dp else maxWidth)   // 0.9.16: 2–3 cột khi rộng
             LazyVerticalGrid(cols, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(if (Prefs.radioGrid.value) 10.dp else 0.dp)) {
-                fun section(title: String, l: List<Station>, more: String? = null) {
+                fun section(title: String, l: List<Station>, more: String? = null, count: Int = l.size) {
                     if (l.isEmpty()) return
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "h_$title") {
-                        Row(Modifier.padding(top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(title, color = th.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            if (more != null) Text(t("See all ›", "Xem hết ›"), color = th.muted, fontSize = 12.sp, modifier = Modifier.clickable { filter = more }.padding(4.dp))
-                        }
-                    }
-                    items(l, key = { "$title|" + it.name }) { st -> StationItem(act, st, list = l, th = th) }
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "h_$title") { GroupBand(title, count, th, if (more != null) ({ filter = more }) else null) }
+                    items(l, key = { "$title|" + it.name }) { st -> StationItem(act, st, list = l, th = th, addable = filter == "ONLINE") }
                 }
                 if (filter == "HOME" && query.isBlank()) {
                     val viet = Stations.all.filter { com.tomstechsolutions.jukebox.playback.VnHours.onAirNow(it.name) || (it.genre == "viet" && it.group == "AUVN") }.take(6)
-                    section(t("Vietnamese Now", "Tiếng Việt Bây Giờ"), viet, "AUVN")
+                    section(t("Vietnamese Now", "Tiếng Việt Bây Giờ"), viet, "VIET")
                     section(t("Favourites", "Yêu Thích"), Prefs.radioFavs.value.split('\n').filter { it.isNotBlank() }.mapNotNull { n -> Stations.all.firstOrNull { it.name == n } }, "FAV")
                     section(t("Recently Played", "Nghe Gần Đây"), Prefs.radioRecent.value.split('\n').filter { it.isNotBlank() }.mapNotNull { n -> Stations.all.firstOrNull { it.name == n } })
-                    section(t("Near Me", "Gần Tôi") + " (${Prefs.radioState.value})", Stations.all.filter { it.group == Prefs.radioState.value }, "NEAR")
-                    section(t("Australia-Wide", "Toàn Úc"), Stations.all.filter { it.group == "NAT" }.take(8), "NAT")
+                    Stations.all.filter { it.group == Prefs.radioState.value }.let { l -> section(Stations.groupName(Prefs.radioState.value).let { if (it == Prefs.radioState.value) t("Near Me", "Gần Tôi") + " ($it)" else it }, l.take(12), Prefs.radioState.value, l.size) }
+                    Stations.all.filter { it.group == "NAT" }.let { l -> section(t("Australia-Wide", "Toàn Úc"), l.take(8), "NAT", l.size) }
+                } else if (filter == "VN" && query.isBlank()) {   // 0.9.16 (#485): Việt Nam trong nước, chia nhóm
+                    listOf("VOV", "HN", "PROV", "VNET").forEach { g -> section(Stations.groupName(g), list.filter { it.group == g }) }
+                } else if (filter == "VIET" && query.isBlank()) {   // 0.9.16 (#485): Việt Hải Ngoại – Úc / Mỹ / Đài quốc tế
+                    val intl = setOf("RFI Tiếng Việt", "RVA Tiếng Việt (Vatican)", "Chân Lý Á Châu (Radio Veritas Asia)")
+                    section(t("Australia", "Úc"), list.filter { it.group == "AUVN" })
+                    section(t("USA", "Mỹ"), list.filter { it.group != "AUVN" && it.name !in intl })
+                    section(t("International", "Đài Quốc Tế"), list.filter { it.name in intl } + Stations.all.filter { it.name in intl && it !in list })
+                } else if (filter != "ONLINE" && filter != "GENRE" && filter != "FAV" && query.isBlank()) {   // 0.9.16 (#486): tiêu đề nhóm dải cam có số đài
+                    section(chips.firstOrNull { it.first == filter }?.second ?: Stations.groupName(filter), list)
+                    if (list.size < 5) {
+                        val like = Stations.all.filter { s0 -> s0 !in list && (list.any { it.genre == s0.genre } || s0.genre == "viet") }.take(5)
+                        section(t("Similar Stations", "Đài Gần Giống"), like)
+                    }
                 } else {
-                    items(list, key = { it.name + it.url }) { st -> StationItem(act, st, list = list, th = th) }
+                    if (filter == "ONLINE") item(span = { GridItemSpan(maxLineSpan) }, key = "h_online") { GroupBand(t("Found Online", "Tìm Trên Mạng"), list.size, th, null) }
+                    items(list, key = { it.name + it.url }) { st -> StationItem(act, st, list = list, th = th, addable = filter == "ONLINE") }
                     if (list.size < 5 && filter != "ONLINE") {
                         val like = Stations.all.filter { s0 -> s0 !in list && (list.any { it.genre == s0.genre } || s0.genre == "viet") }.take(5)
                         section(t("Similar Stations", "Đài Gần Giống"), like)
@@ -178,7 +198,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 /** One station: logo (real or drawn, red dot while it plays), name + quality, the song on air, ☆ and ▶. Swipe right = ★. */
 @Composable
-private fun StationItem(act: MainActivity, s: Station, list: List<Station>, th: JTheme) {
+private fun StationItem(act: MainActivity, s: Station, list: List<Station>, th: JTheme, addable: Boolean = false) {
     val playing = Core.kind.value == "radio" && Core.station.value?.name == s.name
     val fav = s.name in Prefs.radioFavs.value.split('\n')
     fun toggleFav() {
@@ -215,7 +235,11 @@ private fun StationItem(act: MainActivity, s: Station, list: List<Station>, th: 
             }
             if (playing) Text(if (Core.recording.value) "■" else "●", color = Color(0xFFFF6B6B), fontSize = 18.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp))
                 .clickable { if (Core.recording.value) Core.stopRecording() else Core.startRecording() }.padding(horizontal = 8.dp, vertical = 4.dp))
-            IconBtn(if (fav) Gl.starFull else Gl.star, if (fav) th.accent else th.muted, 20.dp, pad = 6.dp) { toggleFav() }
+            // 0.9.16 (#461): station found online → ＋ adds it to "Đài Tự Thêm" (no link to type)
+            if (addable) { val have = Stations.custom().any { it.name == s.name }
+                Text(if (have) "✓" else "＋", color = if (have) th.muted else th.accent, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                    .clickable(enabled = !have) { Stations.addCustom(s.name.replace('\t', ' '), s.url); StationLogos.get(s.name); Messages.add(t("Added ${s.name} to Added By Me.", "Đã thêm ${s.name} vào Đài Tự Thêm.")) }.padding(horizontal = 8.dp, vertical = 4.dp)) }
+            else IconBtn(if (fav) Gl.starFull else Gl.star, if (fav) th.accent else th.muted, 20.dp, pad = 6.dp) { toggleFav() }
             IconBtn(if (playing && Core.playing.value) Gl.pause else Gl.play, th.text, 24.dp, pad = 6.dp) { if (playing) Core.toggle() else { Core.radioList = list; Core.playStation(s) } }
         }
         androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
@@ -234,8 +258,12 @@ private fun RadioFilterDialog(act: MainActivity, th: JTheme, filter: String, onO
     androidx.compose.material3.AlertDialog(onDismissRequest = onClose, containerColor = dialogSurface(th),
         title = { Text(t("Filter & Sort", "Lọc & Sắp Xếp"), color = th.text, fontWeight = FontWeight.Bold) },
         text = { Column {
-            SwitchRow("≥128 kbps", th, Prefs.radioHq.value, t("Only good-quality streams.", "Chỉ đài phát chất lượng tốt.")) { Prefs.radioHq.value = it }
-            SwitchRow(t("Follow My Location", "Theo Vị Trí"), th, Prefs.radioAutoState.value, t("\"Near Me\" follows the state you are in.", "\"Gần Tôi\" đổi theo bang Tom đang ở.")) {
+            SwitchRow("≥128 kbps", th, Prefs.radioHq.value, t("Only good-quality streams.", "Chỉ đài phát chất lượng tốt.")) { Prefs.radioHq.value = it; if (it) Prefs.radioSaver.value = false }
+            // 0.9.16 (Tom's Car #465)
+            SwitchRow(t("Save Mobile Data", "Tiết Kiệm 4G"), th, Prefs.radioSaver.value,
+                t("On mobile data, pick the lighter stream of a station. Radio used %.1f MB today.", "Khi xài 4G/5G thì chọn luồng nhẹ của đài. Hôm nay radio dùng %.1f MB.").format(com.tomstechsolutions.jukebox.playback.DataUse.mbToday())) {
+                Prefs.radioSaver.value = it; if (it) Prefs.radioHq.value = false }
+            SwitchRow(t("Follow My Location", "Theo Vị Trí"), th, Prefs.radioAutoState.value, t("When you travel, suggests the stations of the state you are in (nothing changes until you tap).", "Khi đi xa, gợi ý đài của bang Tom đang ở (không tự đổi khi Tom chưa bấm).")) {
                 Prefs.radioAutoState.value = it; if (it) act.ask(Manifest.permission.ACCESS_COARSE_LOCATION) }
             Text(t("Sort", "Sắp Xếp"), color = th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
             androidx.compose.foundation.layout.FlowRow { listOf("default" to t("Default", "Mặc Định"), "name" to t("Name", "Tên"), "quality" to t("Best Quality", "Chất Lượng Cao"))
@@ -277,7 +305,17 @@ private fun AddStationDialog(th: JTheme, onClose: () -> Unit) {
         dismissButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text(t("Close", "Đóng")) } })
 }
 
-object RadioNav { val filter = mutableStateOf<String?>(null) }
+object RadioNav { val filter = mutableStateOf<String?>(null); val suggest = mutableStateOf<String?>(null) }
+
+/** 0.9.16 (Tom's Car #486): a group title as an orange band across the list, with the number of stations on the right. */
+@Composable
+fun GroupBand(title: String, count: Int, th: JTheme, onMore: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFFBB040))
+        .then(if (onMore != null) Modifier.clickable { onMore() } else Modifier).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = Color(0xFF2A1A00), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text("$count " + t("stations", "đài") + if (onMore != null) "  ›" else "", color = Color(0xFF2A1A00), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
 
 /** Giờ Tiếng Việt: the next 7 days, a red dot on what is on air now, the bell reminds 5 minutes before. */
 @Composable
