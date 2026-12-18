@@ -1,0 +1,5 @@
+back30: PlaybackState {state=PLAYING(3)
+12-18 01:45:59.787  4319  4319 I TJPlayLog: dịch vụ phát nhạc bắt đầu · thẻ mới
+12-18 01:47:40.804  4319  4319 I TJPlayLog: ▶ phát — bấm / app
+12-18 01:47:50.336  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:48:34.252  4319  4319 I TJPlayLog: thẻ nhạc OK

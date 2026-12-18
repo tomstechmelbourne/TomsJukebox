@@ -1,0 +1,42 @@
+=== track: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=30s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=60s session=[state=PLAYING(3)] notification=1 alive=yes
+  PASS track: played 1 minute(s), notification showing the whole time
+=== radio: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=30s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=60s session=[state=PLAYING(3)] notification=1 alive=yes
+  PASS radio: played 1 minute(s), notification showing the whole time
+=== podcast: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=30s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=60s session=[state=PLAYING(3)] notification=1 alive=yes
+  PASS podcast: played 1 minute(s), notification showing the whole time
+=== screen off / on while playing
+  screen off 25 s: [state=PLAYING(3)]  after screen on: [state=PLAYING(3)]
+  PASS keeps playing with the screen off and on
+=== pause, screen off / on: must stay paused
+  after pause: [state=PAUSED(2)]  after screen off/on: [state=PAUSED(2)]
+  PASS stays paused (no playing by itself)
+=== play log (Nhật Ký Phát Nhạc) lines
+--------- beginning of main
+12-18 01:45:59.787  4319  4319 I TJPlayLog: dịch vụ phát nhạc bắt đầu · thẻ mới
+12-18 01:47:40.804  4319  4319 I TJPlayLog: ▶ phát — bấm / app
+12-18 01:47:50.336  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:48:34.252  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:49:41.860  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:49:56.234  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:50:12.797  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:50:25.716  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:50:39.266  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:51:35.852  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:51:57.986  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:52:46.716  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:52:59.149  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:54:24.543  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:55:33.793  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:56:42.989  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:57:52.028  4319  4319 I TJPlayLog: thẻ nhạc OK
+12-18 01:58:18.237  4319  4319 I TJPlayLog: ⏸ dừng — bấm / app
+PLAYTEST PASS

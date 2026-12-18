@@ -1,0 +1,1111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy w="320" h="640">
+ <node text="" bounds="[0,0][320,640]" overflow="false" visible-to-user="true">
+  <node text="TOM'S JUKEBOX" bounds="[56,30][209,54]" overflow="false" visible-to-user="true">
+  </node>
+  <node text="Focus On One Thing And Do It Well" bounds="[56,54][210,78]" overflow="true" visible-to-user="true">
+  </node>
+  <node text="" bounds="[224,32][268,76]" overflow="false" visible-to-user="true">
+  </node>
+  <node text="1" bounds="[251,38][257,54]" overflow="true" visible-to-user="true">
+  </node>
+  <node text="" bounds="[268,32][312,76]" overflow="false" visible-to-user="true">
+  </node>
+  <node text="" bounds="[0,80][320,494]" overflow="false" visible-to-user="true">
+   <node text="Thêm" bounds="[14,80][89,114]" overflow="true" visible-to-user="true">
+   </node>
+   <node text="Giao Diện" bounds="[14,132][97,156]" overflow="true" visible-to-user="true">
+   </node>
+   <node text="Chọn một lần là đổi hết: skin, thanh phát nhạc và nút bấm (cả màn hình khoá, widget, chế độ Lái Xe), màu, thanh thời gian, ánh sáng chạy viền, sóng nhạc và tiếng mở app." bounds="[14,164][306,260]" overflow="false" visible-to-user="true">
+   </node>
+   <node text="" bounds="[14,264][306,328]" overflow="false" visible-to-user="true">
+    <node text="Giao Diện" bounds="[90,272][159,296]" overflow="true" visible-to-user="true">
+    </node>
+    <node text="Mặc Định (Tom's Tech)" bounds="[90,296][223,320]" overflow="true" visible-to-user="true">
+    </node>
+    <node text="Đổi" bounds="[267,284][288,308]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[14,340][306,490]" overflow="false" visible-to-user="true">
+    <node text="Tom's Jukebox" bounds="[123,357][276,381]" overflow="true" visible-to-user="true">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="0:00" bounds="[123,449][147,473]" overflow="true" visible-to-user="true">
+    </node>
+    <node text="0:00" bounds="[252,449][276,473]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+   <node text="Chấm Thời Gian" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     <node text="Ngẫu Nhiên" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     <node text="Phát Sáng Theo Nhịp" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     <node text="Vòng Sóng Lan" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tự Đổi Giao Diện Giáng Sinh Và Tết" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="1–26/12: giao diện Giáng Sinh. 23 tháng Chạp tới mùng 10 Tết: giao diện Tết. Hết dịp thì tự trở lại giao diện của Tom." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tuỳ Chỉnh Thêm ▼" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Điện Thoại Gập (Galaxy Z Fold)" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Các mục này chạy khi app nhận ra máy gập. Máy thường không bị ảnh hưởng." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Chia 2 Cột Đúng Chỗ Gập" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Mở máy ra: Đang Phát bên trái, danh sách bên phải, không có gì nằm trên nếp gập." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Chế Độ Flex Khi Dựng Trên Bàn" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="Gập nửa chừng như laptop: ảnh bìa và tên bài ở trên, nút to ở dưới." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Gọn Cho Màn Hình Ngoài" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Gập máy: đầu trang nhỏ, thanh phát mỏng, danh sách rộng hơn." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Viền Sáng Màn Hình Ngoài…" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Màn Hình Chờ Khi Sạc" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hiện Màn Hình Chờ Khi Sạc" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Đặt nằm ngang hoặc gập dựng trên bàn khi đang sạc: đồng hồ to, ảnh bìa, tên bài và nút to." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Ban Đêm Tối Màu Đỏ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="22 giờ – 6 giờ sáng, đỡ chói mắt." bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Cũng có trong Cài Đặt Android › Màn Hình › Trình Bảo Vệ Màn Hình › Tom's Jukebox." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Mặt Đồng Hồ: Đêm Thánh Bê-lem…" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Xem Thử" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Cỡ Chữ Và Ngôn Ngữ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     <node text="A" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     <node text="A+" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     <node text="A++" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     <node text="EN" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     <node text="VI" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+   </node>
+   <node text="Ánh Sáng Chạy Viền" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Bật Ánh Sáng Chạy Viền" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="96 kiểu – chọn ở mục &quot;Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền&quot;." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Đổi kiểu bằng mục &quot;Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền&quot;." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Tốc Độ  ( [ ] )" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Vừa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Màu" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Ảnh Bìa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Cầu Vồng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Màu Tom's" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Skin" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Đa Sắc" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tự Chọn" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Độ Dày" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="4" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Độ Sáng" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="90%" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Độ Trong Suốt" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="100%" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Độ Dài Vệt Sáng" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="1.0×" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Hình Bay Quanh Viền (Bông Tuyết, Cánh Hoa, Giọt Mưa, Mây, Ngôi Sao, Bỏng Ngô)" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hình Của Hiệu Ứng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Ảnh Bìa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nốt Nhạc" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tai Nghe" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hình Của Tom" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Loại Hoa (Cánh Hoa)" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hoa Mai" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hoa Đào" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hoa Hồng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Kiểu Chuyển Động" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Hiệu Ứng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Rơi Xuống" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Bay Lên" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Xoay Vòng Theo Viền" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nảy" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Kích Thước Hình" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="100%" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Số Lượng" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="100%" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Xem Thử Trên Cả Màn Hình" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Lúc Chạy" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Luôn Luôn" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Khi Đang Phát" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Lóe Lên Khi Đổi Bài" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Chạy Ở Đâu" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Viền Màn Hình" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Quanh Thanh Viên Thuốc" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Cả Hai" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nhấp Nháy Theo Nhịp" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tự Đổi Hiệu Ứng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Mỗi 30 giây đổi một kiểu." bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Ngẫu Nhiên Mỗi Bài" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Xoay Vòng Kiểu ★ Yêu Thích (mỗi bài một kiểu)" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="Nhấn giữ một kiểu trong ô chọn để đánh dấu ★." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Chạy Viền Màn Hình" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tự Khớp Góc Màn Hình" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Tắt để tự chỉnh độ bo góc." bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Kiểu Thanh Phát Nhạc" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Trong app" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Now Bar (Gọn)" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Thẻ Lớn" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Viên Thuốc" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Now Bar: ảnh bìa tròn, một dòng chữ chạy, ⏮ ⏸ ⏭. Bấm vô để mở Đang Phát, vuốt ngang để đổi giao diện." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Mặc Định (Tom's Tech): ảnh bìa làm nền thẻ, sóng nhạc nằm trên thanh thời gian, nút trong vòng kính mờ. Vuốt lên thẻ để mở Đang Phát." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Nền thẻ:" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Ảnh Bìa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Skin" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Ảnh Bìa + Skin" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hiệu Ứng Sóng Nhạc Chạy Sau Thẻ" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Thẻ cũng theo Kiểu Nút, Màu Nút, Ánh Sáng Chạy Viền và Bộ Chủ Đề bạn chọn." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Sóng nhạc trên thanh thời gian – kiểu:" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Đồi Mềm" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Dải Lụa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Đối Xứng Phát Sáng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Cột Bo Tròn" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Màu sắc:" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Rực Rỡ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Ảnh Bìa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hoàng Hôn" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Đại Dương" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Cực Quang" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Cầu Vồng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Kẹo Ngọt" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Neon" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Vàng Ánh Kim" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Rừng Xanh" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Màu Thanh Thời Gian" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Viên Thuốc Dưới" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Gọn" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Vừa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="To" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Vuốt lên viên thuốc để mở Đang Phát · vuốt trái/phải để đổi bài." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Ẩn Hàng Chọn Mục Khi Cuộn Thư Viện" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Hiệu Ứng Thanh Điều Hướng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Chọn một hay nhiều kiểu – kết hợp được với nhau." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="✓ Sáng Lên" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Viên Thuốc Trượt" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nảy Nhẹ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Gợn Sóng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Vệt Sáng Chạy" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Đổi Icon" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Chấm Sáng Dưới" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tên Hiện Ra" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Rung Nhẹ Khi Đổi Mục" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Tốc Độ Hiệu Ứng" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="100%" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Giao Diện 3D" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Ảnh Bìa Màn Hình Đang Phát" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Phẳng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Đĩa Than 3D" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="CD 3D" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Đĩa than và CD quay khi đang phát, quay chậm lại khi máy tiết kiệm pin." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Chuyển Trang" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Mờ Dần" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Lật Thẻ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Xoay Hộp" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Album Kiểu Lật Bìa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Thư Viện › Album: vuốt ngang lật qua từng bìa như kệ đĩa thật." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Sóng Quả Cầu Nhịp 3D nằm chung với các kiểu sóng nhạc; mặt đồng hồ 3D và Trái Đất nằm trong Mặt Đồng Hồ." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Hiệu Ứng Mở App" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Chạy Hiệu Ứng Khi Mở App" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Mở từ widget hay thông báo thì vào thẳng Đang Phát." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Ngẫu Nhiên" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nhoè Rồi Nét" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nhoè Rồi Nét + Sóng Âm" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Màu Ảnh Bìa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Dịp" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nhanh" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Vừa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Rung Nhẹ Khi Icon Nét Lại" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Âm Thanh Mở App" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Khoảng 1 giây, khớp với lúc sóng âm nhảy. Tự im khi máy để im lặng / rung, hoặc khi đang có nhạc phát." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Ngẫu Nhiên" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hợp Âm Ấm" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Kim Đặt Đĩa Than" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nhịp Trống Nhẹ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Bấm Nút Play Cassette" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Dò Đài Radio" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Đàn Tranh Một Nốt" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Quẹt Hợp Âm Guitar" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Bật Ampli Đèn" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Chuông Giáng Sinh" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Trống Múa Lân" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tắt" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Âm Lượng" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="70%" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Xem Thử" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nghe Thử Âm Thanh" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Danh Sách" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Cỡ dòng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Gọn" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Vừa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Rộng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Vuốt Trên Dòng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Vuốt phải = ♥ Yêu Thích, vuốt trái = Phát Kế Tiếp (bài hát) / Đã Nghe (podcast)." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Nhấn giữ một ô trong Thư Viện hoặc một tab ở dưới rồi kéo để đổi chỗ. Ô / tab đầu tiên là chỗ mở ra khi vô app." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Trở Về Như Cũ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Thanh Phát Màn Hình Khoá" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Trên màn hình khoá Tom's Jukebox, thanh nhỏ nằm sát dưới giống Samsung Music. Bấm vô để mở thẻ lớn, vuốt ngang để đổi giao diện." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Độ Trong Suốt" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="0%" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Podcast" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tải Bản Chất Lượng Cao" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Luôn tải file gốc, không nén lại; kênh nào có bản bitrate cao hơn thì tải bản đó." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Tải tự động giữ số tập mới nhất:" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="3 tập" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="5 tập" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="10 tập" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="20 tập" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Thâu podcast: ● bên trái Play thâu từ lúc bấm tới lúc dừng; [A B] ✂ ở Đang Phát để cắt một đoạn; nhấn giữ một tập › Lưu Cả Tập. File nằm trong Bản Thâu Âm › Podcast." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Widget Màn Hình Chính" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Nhấn giữ chỗ trống trên màn hình chính › Tiện ích (Widgets) › Tom's Jukebox. Có widget Viên Thuốc, Radio, Podcast, Hẹn Giờ và Ảnh Bìa; kéo giãn cỡ nào cũng được. Widget Radio dùng các đài ★ Yêu Thích (nhấn ☆ trong mục Radio)." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Skin" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Ảnh Bìa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Trong Suốt" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Kính Mờ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Theo Hình Nền" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Độ Đậm Widget" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="85%" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Âm Thanh Ra" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Đang ra: Loa điện thoại" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Chọn Loa / Tai Nghe…" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Âm Thanh Nguyên Gốc Qua DAC USB" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="Dành cho DAC cắm vào cổng USB-C. Bỏ qua bộ trộn của điện thoại khi đang dùng DAC." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Lời Bài Hát Nổi" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Lời Bài Hát Nổi Trên Màn Hình" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="Một dòng lời bài hát nổi trên các app khác. Kéo lên xuống để dời chỗ. Android sẽ hỏi một lần quyền &quot;Hiển thị trên ứng dụng khác&quot;." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Cỡ chữ" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="22" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Tiện Ích Thư Viện" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tự Quét Khi Cắm USB OTG Hoặc Thẻ Nhớ" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Thâu Radio: Mỗi Bài Một File" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Khi đài có gửi tên bài." bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Sửa hàng loạt và Chép ra USB: nhấn giữ một bài › Chọn Nhiều Bài…, rồi bấm nút ở trên cùng." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Chép Ra USB Cho Xe…" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Đồng Bộ Và Tổng Kết Năm" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Đồng Bộ Với Máy Tính…" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tổng Kết Năm" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Viền Theo Nhạc App Khác" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Bật Viền Khi App Khác Phát Nhạc" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="Spotify, YouTube Music, Samsung Music… Viền chạy trên app đó khi đang phát nhạc, nhạc dừng thì tự tắt." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Hẹn Giờ Và Lái Xe" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Hẹn Giờ Tắt Nhạc…" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Cử Chỉ Và Điện Thoại" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Rung Nhẹ Khi Bấm" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Vuốt Thanh Viên Thuốc Để Đổi Bài" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Lắc Máy Để Qua Bài" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nút Tai Nghe: 1 Phát · 2 Bài Sau · 3 Bài Trước" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tự Phát Khi Cắm Tai Nghe / Nối Bluetooth" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Đĩa Quay Theo Nhịp" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nền Mờ Theo Ảnh Bìa" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Tiết Kiệm Pin Dưới 20 %" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Giảm hiệu ứng, tắt ánh sáng chạy viền." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Màn Hình Khoá" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Màn Hình Khoá Tom's Jukebox" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="Thanh viên thuốc, ánh sáng chạy viền và đồng hồ lớn khi mở màn hình lúc đang nghe nhạc." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Ẩn Chữ Trên Màn Hình Khoá" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Now Bar và thẻ nhạc trên màn hình khoá chỉ hiện &quot;Tom's Jukebox&quot; và nút bấm." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Thẻ Nhạc Kiểu Cũ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Thẻ đơn giản, không hình tự vẽ và nút riêng. Tự bật nếu thẻ mới bị lỗi. Có hiệu lực sau khi tắt nhạc rồi phát lại." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Samsung Now Bar và nút điều khiển trên màn hình khoá tự hiện Tom's Jukebox (Cài đặt › Màn hình khoá và AOD › Now bar). Màn hình Always On Display thì ứng dụng khác không vẽ được." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Dữ Liệu" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Sao Lưu…" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Khôi Phục…" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="File sao lưu này mở được trong Tom's Jukebox bản Windows." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Chia Sẻ Bằng Mã QR" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Hiện mã trên máy này rồi quét bằng Tom's Jukebox trên máy kia. Danh sách phát: mở danh sách rồi bấm QR." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Quét Mã QR…" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Giao Diện Của Tom" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Thánh Ca &amp; Giờ Kinh" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Chuông Truyền Tin Lúc 12 Giờ Và 18 Giờ" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="Tiếng chuông nhà thờ; nhạc tự nhỏ lại khi chuông đổ." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Đài thánh ca: Radio › Thánh Ca &amp; Giờ Kinh. Podcast thánh ca, giờ kinh: Podcast › Thánh Ca &amp; Giờ Kinh." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Gợi Ý Nhạc Theo Giờ" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+    <node text="Gợi ý ở đầu trang Bài Hát: nhạc Tom hay nghe buổi sáng, buổi tối hay đêm khuya." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Chuyển Máy Dễ Dàng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Một file chứa tất cả: cài đặt, giao diện, kiểu viền, danh sách phát, yêu thích, lịch sử, đài tự thêm, podcast, lời bài hát và hình của Tom. Lưu vào máy, USB hay Google Drive (chọn Drive trong khung chọn file). Riêng các file nhạc vẫn nằm nguyên chỗ cũ." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Lưu Tất Cả…" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Khôi Phục Tất Cả…" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Khi khôi phục, app giữ một bản an toàn của dữ liệu hiện tại rồi tự mở lại." bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Phím Tắt (DeX / Bàn Phím)" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Space / X / C" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Phát / Tạm Dừng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Z / B" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Bài Trước / Bài Sau" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="V" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Dừng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="← →" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Lùi / tới 5 giây (Shift: 30 giây)" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="↑ ↓" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Âm Lượng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="S / R" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Trộn Bài / Lặp Lại" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="[ ]" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Ánh sáng chạy viền chậm / nhanh hơn" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="E" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Hiệu ứng viền kế tiếp" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="G" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Hiệu ứng sóng kế tiếp" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="L" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Lời Bài Hát" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="F" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Yêu Thích ★" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Ctrl+Shift+T" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Hẹn giờ tắt nhạc" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="1 – 5" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Các trang" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Esc" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+   </node>
+   <node text="Đóng" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Giới Thiệu" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    <node text="Nhật Ký Phát Nhạc" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Tin Nhắn (1)" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="  |  " bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Góp Ý" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="  |  " bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="Phiên Bản 0.9.16-beta" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+   <node text="One of Tom's Technology Solutions Products" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+   </node>
+  </node>
+  <node text="Tom's Jukebox" bounds="[80,501][294,525]" overflow="true" visible-to-user="true">
+  </node>
+  <node text="" bounds="[0,572][64,634]" overflow="false" visible-to-user="true">
+   <node text="Thư Viện" bounds="[7,606][57,630]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[64,572][128,634]" overflow="false" visible-to-user="true">
+   <node text="Radio" bounds="[81,606][112,630]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[128,572][192,634]" overflow="false" visible-to-user="true">
+   <node text="Podcast" bounds="[138,606][183,630]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[192,572][256,634]" overflow="false" visible-to-user="true">
+   <node text="Chỉnh Âm" bounds="[198,606][251,630]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[256,572][320,634]" overflow="false" visible-to-user="true">
+   <node text="Thêm" bounds="[272,606][304,630]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+ </node>
+</hierarchy>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy w="1386" h="1848">
+ <node text="" bounds="[0,0][1386,1848]" overflow="false" visible-to-user="true">
+  <node text="" bounds="[0,47][1386,850]" overflow="false" visible-to-user="true">
+   <node text="Đang Phát" bounds="[739,67][1184,115]" overflow="false" visible-to-user="true">
+   </node>
+   <node text="" bounds="[1184,47][1271,134]" overflow="false" visible-to-user="true">
+   </node>
+   <node text="" bounds="[1271,47][1358,134]" overflow="false" visible-to-user="true">
+   </node>
+   <node text="Test Song" bounds="[652,362][856,414]" overflow="true" visible-to-user="true">
+   </node>
+   <node text="Test Artist  ·  Test Album" bounds="[652,414][976,462]" overflow="true" visible-to-user="true">
+   </node>
+   <node text="0:35" bounds="[660,549][1298,597]" overflow="false" visible-to-user="true">
+   </node>
+   <node text="4:00" bounds="[1298,549][1350,597]" overflow="true" visible-to-user="true">
+   </node>
+   <node text="" bounds="[695,619][782,706]" overflow="false" visible-to-user="true">
+   </node>
+   <node text="" bounds="[952,609][1058,715]" overflow="false" visible-to-user="true">
+   </node>
+   <node text="" bounds="[1228,619][1315,706]" overflow="false" visible-to-user="true">
+    <node text="♡" bounds="[1251,625][1293,701]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[652,731][769,838]" overflow="false" visible-to-user="true">
+    <node text="Hàng Chờ" bounds="[670,782][752,830]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[769,731][886,838]" overflow="false" visible-to-user="true">
+    <node text="Lời Bài" bounds="[800,782][856,830]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[886,731][1004,838]" overflow="false" visible-to-user="true">
+    <node text="Lặp Lại" bounds="[916,782][975,830]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1004,731][1122,838]" overflow="false" visible-to-user="true">
+    <node text="Hẹn Giờ" bounds="[1030,782][1097,830]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1122,731][1240,838]" overflow="false" visible-to-user="true">
+    <node text="Chỉnh Âm" bounds="[1141,782][1221,830]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1240,731][1358,838]" overflow="false" visible-to-user="true">
+    <node text="Chọn Loa" bounds="[1260,782][1338,830]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+  </node>
+  <node text="TOM'S JUKEBOX" bounds="[111,882][407,930]" overflow="false" visible-to-user="true">
+  </node>
+  <node text="" bounds="[1196,862][1283,949]" overflow="false" visible-to-user="true">
+  </node>
+  <node text="10" bounds="[1244,874][1266,906]" overflow="true" visible-to-user="true">
+  </node>
+  <node text="" bounds="[1283,862][1370,949]" overflow="false" visible-to-user="true">
+  </node>
+  <node text="Podcast" bounds="[28,953][193,1005]" overflow="true" visible-to-user="true">
+  </node>
+  <node text="Tìm podcast (vd. SBS Tiếng Việt)" bounds="[107,1037][556,1085]" overflow="true" visible-to-user="true">
+  </node>
+  <node text="" bounds="[107,1037][1194,1071]" overflow="false" visible-to-user="true">
+  </node>
+  <node text="☰" bounds="[1230,1027][1295,1095]" overflow="true" visible-to-user="true">
+  </node>
+  <node text="▦" bounds="[1295,1027][1358,1095]" overflow="true" visible-to-user="true">
+  </node>
+  <node text="" bounds="[28,1117][1358,1701]" overflow="false" visible-to-user="true">
+   <node text="Đang Nghe Dở" bounds="[28,1137][201,1185]" overflow="true" visible-to-user="true">
+   </node>
+   <node text="" bounds="[28,1197][1358,1335]" overflow="false" visible-to-user="true">
+    <node text="Test Episode" bounds="[155,1211][335,1259]" overflow="true" visible-to-user="true">
+    </node>
+    <node text="Test Podcast" bounds="[155,1259][304,1307]" overflow="true" visible-to-user="true">
+    </node>
+    <node text="còn 2'" bounds="[1284,1218][1346,1266]" overflow="true" visible-to-user="true">
+    </node>
+    <node text="▶" bounds="[1314,1266][1346,1314]" overflow="true" visible-to-user="true">
+    </node>
+   </node>
+   <node text="Đang Theo Dõi" bounds="[28,1363][205,1411]" overflow="true" visible-to-user="true">
+   </node>
+   <node text="Tìm ở trên hoặc nhấn giữ một kênh bên dưới, rồi chọn Theo Dõi." bounds="[28,1423][786,1471]" overflow="true" visible-to-user="true">
+   </node>
+   <node text="Tin Tức Tiếng Việt" bounds="[28,1514][337,1562]" overflow="true" visible-to-user="true">
+   </node>
+   <node text="" bounds="[28,1578][1358,1701]" overflow="false" visible-to-user="true">
+    <node text="" bounds="[28,1578][260,1701]" overflow="false" visible-to-user="true">
+     <node text="Chương trình 60'" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+     <node text="RFI Tiếng Việt" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[280,1578][512,1701]" overflow="false" visible-to-user="true">
+     <node text="Tạp chí Đặc Biệt" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+     <node text="RFI Tiếng Việt" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[532,1578][764,1701]" overflow="false" visible-to-user="true">
+     <node text="Việt Nam Tuần Này" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+     <node text="RFA" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[784,1578][1016,1701]" overflow="false" visible-to-user="true">
+     <node text="SBS Vietnamese - SBS Việt ngữ" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     </node>
+     <node text="SBS" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[1036,1578][1268,1701]" overflow="false" visible-to-user="true">
+     <node text="VnExpress Podcasts: VnExpress Hôm nay" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+     <node text="VnExpress" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+    <node text="" bounds="[1288,1578][1358,1701]" overflow="false" visible-to-user="true">
+     <node text="VnExpress Podcasts: Giải mã" bounds="[0,0][0,0]" overflow="false" visible-to-user="false">
+     </node>
+     <node text="VnExpress" bounds="[0,0][0,0]" overflow="true" visible-to-user="false">
+     </node>
+    </node>
+   </node>
+  </node>
+  <node text="" bounds="[0,1713][278,1836]" overflow="false" visible-to-user="true">
+   <node text="Thư Viện" bounds="[93,1780][185,1828]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[278,1713][555,1836]" overflow="false" visible-to-user="true">
+   <node text="Radio" bounds="[388,1780][446,1828]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[555,1713][832,1836]" overflow="false" visible-to-user="true">
+   <node text="Podcast" bounds="[651,1780][736,1828]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[832,1713][1109,1836]" overflow="false" visible-to-user="true">
+   <node text="Chỉnh Âm" bounds="[921,1780][1021,1828]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[1109,1713][1386,1836]" overflow="false" visible-to-user="true">
+   <node text="Thêm" bounds="[1219,1780][1277,1828]" overflow="true" visible-to-user="true">
+   </node>
+  </node>
+ </node>
+</hierarchy>
