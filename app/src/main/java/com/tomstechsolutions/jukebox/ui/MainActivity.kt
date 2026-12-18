@@ -182,6 +182,8 @@ class MainActivity : ComponentActivity() {
         i.getStringExtra("open_picker")?.takeIf { it in Pickers.cats }?.let { picker.value = it }
         if (i.getBooleanExtra("full_viz", false)) fullViz.value = true
         // 0.9.15 emulator tests: 3D cover, page change, 3D visualisations
+        if (i.getBooleanExtra("radio_back", false)) com.tomstechsolutions.jukebox.playback.Core.radioBack(true)
+        i.getStringExtra("ui_dump")?.let { n -> window.decorView.postDelayed({ UiDump.run(this, n) }, 2500) }   // 0.9.16 emulator text-overlap test
         i.getStringExtra("cover_style")?.let { Prefs.coverStyle.value = it }
         i.getStringExtra("page_fx")?.let { Prefs.pageFx.value = it }
         i.getIntExtra("set_viz3d", -1).takeIf { it in 0..2 }?.let { Prefs.viz.value = VizStyles.d3Start + it; Prefs.vizAuto.value = false }

@@ -21,55 +21,73 @@ adb shell settings put global animator_duration_scale 1; adb shell settings put 
 # 1. the app opens (with the new opening) and is alive
 adb shell am start -n $M; for k in 0 1 2 3 4 5 6 7 8 9 10 11; do adb exec-out screencap -p > shots/api${API}_0_open_$k.png; done
 sleep 5; adb exec-out screencap -p > shots/api${API}_1_start.png
-# 2. (0.9.15) Library with the orange sub-tabs, Radio: Nhạc Nhẹ & Hòa Tấu and Thánh Ca & Giờ Kinh
-adb exec-out screencap -p > shots/api${API}_2_library.png
-for f in CALM HYMN; do adb shell am start -n $M --es radio_filter $f; sleep 4; adb exec-out screencap -p > shots/api${API}_radio_$f.png; done
-# 3. every new station plays (state 3 = playing in the media session)
-: > shots/stations15.txt
+# 2. (0.9.16) every screen: texts must not sit on top of each other or be cut "…" (Tom's rule) – phone size first
+D=/sdcard/Android/data/com.tomstechsolutions.jukebox/files
+dump() {  # $1 = name, rest = extras for the activity
+  local n=$1; shift
+  adb shell am start -n $M "$@" --es ui_dump "$n" < /dev/null; sleep 6
+  adb pull $D/ui_$n.xml shots/ui_$n.xml >/dev/null 2>&1 < /dev/null
+  adb exec-out screencap -p > shots/api${API}_$n.png < /dev/null
+}
+screens() {  # $1 = size tag
+  local z=$1
+  dump ${z}_library --es open_tab 0
+  for f in HOME VIC SA VN VIET NAT HYMN CALM; do dump ${z}_radio_$f --es radio_filter $f; done
+  dump ${z}_podcast --es open_tab 2
+  dump ${z}_more --es open_tab 4
+  dump ${z}_now_radio --ez open_now true
+}
+adb shell am start -n $M --es play_station "'Fox FM 101.9'" < /dev/null; sleep 15
+screens phone
+# 3. back 30 seconds and Trực Tiếp (radio from memory)
+adb shell am start -n $M --es play_station "'Radio Art – Piano'" < /dev/null; sleep 45
+adb shell am start -n $M --ez radio_back true < /dev/null; sleep 6
+adb shell am start -n $M --ez open_now true < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_back30.png
+echo "back30: $(adb shell dumpsys media_session < /dev/null | grep -m1 -o "PlaybackState {state=[^,]*")" > shots/back30.txt
+adb logcat -d | grep -i "TJPlayLog" | tail -20 >> shots/back30.txt; cat shots/back30.txt
+# 4. new Melbourne / Adelaide stations play
+: > shots/stations16.txt
 while IFS= read -r st; do
   adb shell am start -n $M --es play_station "'$st'" < /dev/null; sleep 14
   s=$(adb shell dumpsys media_session < /dev/null | grep -m1 -o "PlaybackState {state=[^,]*")
-  echo "$s | $st" >> shots/stations15.txt
+  echo "$s | $st" >> shots/stations16.txt
 done <<'EOS'
-Chân Lý Á Châu (Radio Veritas Asia)
-Radio Lòng Chúa Thương Xót @Hoa Kỳ
-Radio Art – Piano & Guitar
-Radio Art – Piano
-Radio Art – Solo Instruments (Độc Tấu)
-Radio Art – Solo Guitar
-Radio Art – Guitar
-Radio Art – Piano Trios (Tam Tấu)
-Radio Art – Chopin
-Calm Radio – Solo Piano
-Chopin (Epic Piano)
-Liszt (Epic Piano)
-Classical Radio – Liszt
-Baroque Sonatas Radio
-Radio Swiss Classic
+Fox FM 101.9
+SEN 1116
+Magic 1278
+3MP 1377
+Golden Days Radio 95.7
+RPP 98.7
+Eastern FM 98.1
+Southern FM 88.3
+Vision Australia Radio 1179
+89.9 TheLight
+SBS 1224 AM / 93.1 FM
+Gold 1323
+ABC NewsRadio 972
+Radio Adelaide 101.5
+Coast FM 88.7
+SEN SA 1629
+RPH Adelaide 1197
+Vision Christian Radio 1611
+triple j Adelaide 105.5
 EOS
-cat shots/stations15.txt
-# 4. 3D covers on Now Playing (a station is playing), the 4 look 3D, the 3 3D visualisations
-for cs in tilt vinyl cd cassette; do adb shell am start -n $M --es cover_style $cs --ez open_now true; sleep 4; adb exec-out screencap -p > shots/api${API}_cover_$cs.png; done
-for lk in glass3d soft3d chrome3d amp3d; do adb shell am start -n $M --es apply_look lk:$lk --ez open_now true; sleep 4; adb exec-out screencap -p > shots/api${API}_look_$lk.png; done
-adb shell am start -n $M --es apply_look lk:default --es cover_style flat; sleep 2
-for v in 0 1 2; do adb shell am start -n $M --ei set_viz3d $v --ez full_viz true; sleep 4; adb exec-out screencap -p > shots/api${API}_viz3d_$v.png; adb shell input keyevent 4; sleep 1; done
-# 5. 3D and Earth clock faces (standby)
-for f in 0 1 2 3 4 5; do adb shell am start -n $M --es standby_face k:$f --ez force_standby true; sleep 5; adb exec-out screencap -p > shots/api${API}_face_k$f.png; done
-adb shell am start -n $M --ez force_standby false; sleep 2
-# 6. page change: card flip and turning box, caught half way
-for fx in flip cube; do adb shell am start -n $M --es page_fx $fx --es open_tab 0; sleep 2
-  adb shell am start -n $M --es open_tab 1; sleep 0.25; adb exec-out screencap -p > shots/api${API}_page_$fx.png; sleep 2; done
-adb shell am start -n $M --es page_fx fade --es open_tab 2; sleep 25
-for k in 1 2 3 4 5 6 7 8; do adb exec-out screencap -p > shots/api${API}_pod_$k.png; adb shell input swipe 500 1500 500 500 400; sleep 2; done
-adb shell am start -n $M --es open_tab 0; sleep 2
+cat shots/stations16.txt
+# 5. the 6 new glossy looks (with the new buttons) on Now Playing, the kept waves, the clock faces
+for lk in smokeglass pianoblack deepsea winegloss mossmetal violetglass; do adb shell am start -n $M --es apply_look lk:$lk --ez open_now true < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_look_$lk.png; done
+adb shell am start -n $M --es apply_look lk:default < /dev/null; sleep 2
+for cs in vinyl cd; do adb shell am start -n $M --es cover_style $cs --ez open_now true < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_cover_$cs.png; done
+adb shell am start -n $M --es cover_style flat < /dev/null; sleep 1
+for f in 0 1 2 4; do adb shell am start -n $M --es standby_face k:$f --ez force_standby true < /dev/null; sleep 6; adb exec-out screencap -p > shots/api${API}_face_k$f.png; done
+adb shell am start -n $M --ez force_standby false < /dev/null; sleep 2
 # 7. real playback, 1 minute each + screen off/on
 [ "$SKIP_PLAY" = 1 ] || PT_CHECKS=3 bash tools/playtest.sh $API
-# 8. Fold8 shapes for the Podcast page
+# 8. Fold8 shapes (inner and outer screen): the same text check
 for sz in 1386x1848 1152x1820; do
   case $sz in 1152x1820) adb shell wm density 448 ;; *) adb shell wm density 315 ;; esac
   adb shell wm size $sz; sleep 4
-  [ $sz = 1152x1820 ] && adb shell am start -n $M --ez force_cover true --es open_tab 2 || adb shell am start -n $M --ez force_cover false --es open_tab 2
-  sleep 6; adb exec-out screencap -p > shots/api${API}_fold8_${sz}_podcast.png
+  if [ $sz = 1152x1820 ]; then adb shell am start -n $M --ez force_cover true < /dev/null; tag=outer; else adb shell am start -n $M --ez force_cover false < /dev/null; tag=inner; fi
+  sleep 4; screens fold8$tag
 done
 adb shell wm size reset; adb shell wm density reset; adb shell am start -n $M --ez force_cover false; sleep 2
 pkill -f 'http.server 8765' || true
@@ -80,7 +98,9 @@ for f in glob.glob('shots/*.png'):
     if i>0: open(f,'wb').write(b[i:])
 " || true
 PID=$(adb shell pidof com.tomstechsolutions.jukebox)
+python3 tools/overlap_check.py shots/ui_*.xml; OVL=$?
 adb logcat -d > shots/api${API}_logcat.txt
 grep -A 30 "FATAL EXCEPTION" shots/api${API}_logcat.txt | grep -B2 -A 28 "Process: com.tomstechsolutions.jukebox" > shots/api${API}_crash.txt || true
 if [ -z "$PID" ] || [ -s shots/api${API}_crash.txt ]; then echo "APP CRASHED on API $API"; cat shots/api${API}_crash.txt; exit 1; fi
+if [ $OVL != 0 ]; then echo "TEXT OVERLAP / CUT LABELS FOUND – see shots/overlap_report.txt"; exit 1; fi
 echo "API $API OK (pid $PID)"
