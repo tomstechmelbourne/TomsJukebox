@@ -68,13 +68,13 @@ fun MoreExtras(act: MainActivity, th: JTheme) {
     Card(th) {
         Text(t("Now Playing Cover", "Ảnh Bìa Màn Hình Đang Phát"), color = th.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         FlowRow { Ui3D.coverStyles.forEach { (k, n) -> Chip(t(n.first, n.second), Prefs.coverStyle.value == k, th) { Prefs.coverStyle.value = k } } }
-        Text(t("Tilting follows the phone; it turns off in Battery Saver and when the screen is locked.", "Nghiêng theo máy; tự tắt khi máy tiết kiệm pin hoặc khoá màn hình."), color = th.muted, fontSize = 12.sp)
+        Text(t("The vinyl and CD spin while music plays and slow down in Battery Saver.", "Đĩa than và CD quay khi đang phát, quay chậm lại khi máy tiết kiệm pin."), color = th.muted, fontSize = 12.sp)
         Text(t("Changing Tabs", "Chuyển Trang"), color = th.text, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
         FlowRow { Ui3D.pageFx.forEach { (k, n) -> Chip(t(n.first, n.second), Prefs.pageFx.value == k, th) { Prefs.pageFx.value = k } } }
         SwitchRow(t("Albums As A 3D Shelf", "Album Kiểu Lật Bìa"), th, Prefs.albumFlow.value,
             t("Library › Album: swipe sideways through the covers like a record shelf.", "Thư Viện › Album: vuốt ngang lật qua từng bìa như kệ đĩa thật.")) { Prefs.albumFlow.value = it }
-        Text(t("3D visualisations (Sound City, Wave Terrain, Beat Sphere) are with the other music waves; 3D and Earth clock faces are under Clock Face.",
-            "Sóng nhạc 3D (Thành Phố Âm Thanh, Sóng Địa Hình, Quả Cầu Nhịp) nằm chung với các kiểu sóng nhạc; mặt đồng hồ 3D và Trái Đất nằm trong Mặt Đồng Hồ."), color = th.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        Text(t("The 3D Beat Sphere is with the music waves; 3D and Earth clock faces are under Clock Face.",
+            "Sóng Quả Cầu Nhịp 3D nằm chung với các kiểu sóng nhạc; mặt đồng hồ 3D và Trái Đất nằm trong Mặt Đồng Hồ."), color = th.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
     }
 
     SectionTitle(t("Opening Animation", "Hiệu Ứng Mở App"), th)

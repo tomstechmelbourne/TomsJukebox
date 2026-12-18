@@ -54,6 +54,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.webkit:webkit:1.14.0")   // 0.9.16: clock page served from the app (NASA Earth pictures readable)
     val media3 = "1.8.0"
     implementation(platform("androidx.compose:compose-bom:2025.06.00"))
     implementation("androidx.compose.ui:ui")

@@ -22,6 +22,9 @@ object ButtonArt2 {
         "Ice" to "Băng Trong", "Golden Bell" to "Chuông Vàng", "Candle Glow" to "Ánh Nến", "Apricot Blossom" to "Bông Mai",
         "Red Lantern" to "Đèn Lồng", "Gold Coin" to "Đồng Xu Vàng", "Lion Drum" to "Trống Lân", "Firework Glow" to "Pháo Hoa Sáng",
         "Candy Cane" to "Kẹo Gậy",
+        // 0.9.16 (Tom's Car #475): 6 kiểu nút mới (30–35)
+        "Clear Crystal" to "Pha Lê Trong", "White Porcelain" to "Gốm Sứ Trắng", "Champagne Gold" to "Vàng Champagne", "Chrome Mirror" to "Chrome Gương",
+        "Blue Neon Ring" to "Viền Neon Xanh", "Glass In Bar Colour" to "Kính Theo Màu Thanh",
     )
     private const val REC = ButtonArt.REC; private const val REC_STOP = ButtonArt.REC_STOP
 
@@ -143,6 +146,49 @@ object ButtonArt2 {
                 p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(size * 0.12f, size * 0.1f), 0f); c.drawCircle(cx, cy, r * 0.9f, p); p.pathEffect = null
                 p.style = Paint.Style.FILL; p.color = 0xFFC8102E.toInt(); c.drawCircle(cx, cy, r * 0.68f, p)
                 glyph(if (isRec) 0xFFFFE082.toInt() else 0xFFFFFFFF.toInt(), 0.4f)
+            }
+            30 -> { // Pha Lê Trong: clear crystal with a bright edge and sparkle
+                p.color = 0x22000000; c.drawCircle(cx, cy + size * 0.04f, r, p)
+                radial(cx, cy, r, 0x33FFFFFF, 0x55DDEEFF, 0x99FFFFFF.toInt()); c.drawCircle(cx, cy, r, p)
+                p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = size * 0.03f; p.color = 0xCCFFFFFF.toInt(); c.drawCircle(cx, cy, r * 0.96f, p)
+                p.style = Paint.Style.FILL; radial(cx - r * 0.35f, cy - r * 0.45f, r * 0.5f, 0xDDFFFFFF.toInt(), 0x00FFFFFF); c.drawCircle(cx - r * 0.35f, cy - r * 0.45f, r * 0.45f, p)
+                glyph(if (isRec) 0xFFFF5A4E.toInt() else 0xFFFFFFFF.toInt(), 0.46f)
+            }
+            31 -> { // Gốm Sứ Trắng: glazed white porcelain, dark glyph
+                p.color = 0x40000000; c.drawCircle(cx, cy + size * 0.05f, r, p)
+                linear(cy - r, cy + r, 0xFFFFFFFF.toInt(), 0xFFE6E8EC.toInt(), 0xFFCDD1D7.toInt()); c.drawCircle(cx, cy, r, p)
+                radial(cx, cy - r * 0.55f, r * 0.8f, 0xAAFFFFFF.toInt(), 0x00FFFFFF); c.drawCircle(cx, cy - r * 0.2f, r * 0.7f, p)
+                glyph(if (isRec) 0xFFD32F2F.toInt() else 0xFF2B3440.toInt(), 0.44f)
+            }
+            32 -> { // Vàng Champagne: brushed champagne gold
+                p.color = 0x40000000; c.drawCircle(cx, cy + size * 0.05f, r, p)
+                linear(cy - r, cy + r, 0xFFF7E7C6.toInt(), 0xFFE2C48E.toInt(), 0xFFB8935A.toInt()); c.drawCircle(cx, cy, r, p)
+                p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = size * 0.025f; p.color = 0x88FFFFFF.toInt(); c.drawCircle(cx, cy, r * 0.94f, p)
+                p.style = Paint.Style.FILL
+                glyph(if (isRec) 0xFFB71C1C.toInt() else 0xFF3E2A10.toInt(), 0.44f)
+            }
+            33 -> { // Chrome Gương: mirror chrome bands
+                p.color = 0x55000000; c.drawCircle(cx, cy + size * 0.05f, r, p)
+                linear(cy - r, cy + r, 0xFFFFFFFF.toInt(), 0xFF9AA2AA.toInt(), 0xFFF4F6F8.toInt(), 0xFF5D646C.toInt(), 0xFFD9DDE1.toInt()); c.drawCircle(cx, cy, r, p)
+                linear(cy - r, cy + r, 0xFF2A2F35.toInt(), 0xFF6F767D.toInt()); c.drawCircle(cx, cy, r * 0.78f, p)
+                glyph(if (isRec) 0xFFFF5A4E.toInt() else 0xFFFFFFFF.toInt(), 0.42f)
+            }
+            34 -> { // Viền Neon Xanh: dark centre, glowing blue ring
+                val k = 0.7f + glow * 0.3f
+                radial(cx, cy, r * 1.15f, ((k * 170).toInt() shl 24) or 0x2EC5FF, 0x002EC5FF); c.drawCircle(cx, cy, r * 1.12f, p)
+                p.reset(); p.isAntiAlias = true; p.color = 0xFF07131C.toInt(); c.drawCircle(cx, cy, r * 0.9f, p)
+                p.style = Paint.Style.STROKE; p.strokeWidth = size * 0.05f; p.color = 0xFF2EC5FF.toInt(); c.drawCircle(cx, cy, r * 0.9f, p)
+                p.style = Paint.Style.FILL
+                glyph(if (isRec) 0xFFFF5A4E.toInt() else 0xFF8FE3FF.toInt(), 0.42f)
+            }
+            35 -> { // Kính Theo Màu Thanh: glass tinted with the colour of the song / bar
+                val tint = (com.tomstechsolutions.jukebox.playback.Core.palette.value.firstOrNull() ?: 0xFF0E88AA.toInt()) and 0x00FFFFFF
+                p.color = 0x33000000; c.drawCircle(cx, cy + size * 0.04f, r, p)
+                radial(cx, cy, r, (0x99 shl 24) or tint, (0xDD shl 24) or tint); c.drawCircle(cx, cy, r, p)
+                radial(cx, cy - r * 0.6f, r, 0x77FFFFFF, 0x00FFFFFF); c.drawCircle(cx, cy, r * 0.95f, p)
+                p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = size * 0.02f; p.color = 0x99FFFFFF.toInt(); c.drawCircle(cx, cy, r * 0.97f, p)
+                p.style = Paint.Style.FILL
+                glyph(if (isRec) 0xFFFF5A4E.toInt() else 0xFFFFFFFF.toInt(), 0.46f)
             }
             else -> glyph(col, 0.7f)
         }

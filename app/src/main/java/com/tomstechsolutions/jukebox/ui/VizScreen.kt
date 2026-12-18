@@ -49,7 +49,7 @@ fun FullViz(onClose: () -> Unit) {
     var drag by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(touched) { delay(3500); shown = false }
     val n = VizStyles.names.size
-    fun step(d: Int) { var v = ((Prefs.viz.value + d) % n + n) % n; if (v in VizStyles.removed) v = ((v + d) % n + n) % n; Prefs.viz.value = v; Prefs.vizAuto.value = false; touched = System.currentTimeMillis(); shown = true }
+    fun step(d: Int) { val k = VizStyles.keep; val at = k.indexOf(Prefs.viz.value); val v = k[((if (at < 0) 0 else at + d) % k.size + k.size) % k.size]; Prefs.viz.value = v; Prefs.vizAuto.value = false; touched = System.currentTimeMillis(); shown = true }
     Box(Modifier.fillMaxSize().background(Color.Black)
         .pointerInput(Unit) { detectTapGestures { shown = !shown; touched = System.currentTimeMillis() } }
         .pointerInput(Unit) { detectHorizontalDragGestures(onDragEnd = { if (drag < -80) step(1) else if (drag > 80) step(-1); drag = 0f }) { _, dx -> drag += dx } }) {
@@ -60,7 +60,7 @@ fun FullViz(onClose: () -> Unit) {
                     IconBtn(Gl.back, Color.White, pad = 12.dp) { onClose() }
                     Column(Modifier.weight(1f)) {
                         Text(VizStyles.name(Prefs.viz.value), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text("${Prefs.viz.value + 1} / $n", color = Color(0xFFBBBBBB), fontSize = 12.sp)
+                        Text("${VizStyles.keep.indexOf(Prefs.viz.value) + 1} / ${VizStyles.keep.size}", color = Color(0xFFBBBBBB), fontSize = 12.sp)
                     }
                     val fav = Motifs.isFav("viz", "v:${Prefs.viz.value}")
                     Text(if (fav) "★" else "☆", color = Color(0xFFFFD54F), fontSize = 28.sp, fontFamily = AppFonts.title(), modifier = Modifier.clip(RoundedCornerShape(20.dp))

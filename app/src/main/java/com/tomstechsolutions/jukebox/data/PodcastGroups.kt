@@ -19,13 +19,15 @@ object PodcastGroups {
         // 0.9.15 (như Tom's Car #369): + VnExpress Hôm Nay · VnExpress Giải Mã · Podcast Tuổi Trẻ Online · Tuổi Trẻ Tin Tức · RFI Tạp chí Việt Nam · RFI Tiêu Điểm ·
         // RFI Kinh Tế · VOV Thời Sự · SBS Gặp Gỡ Người Việt Ở Úc  (VOA Tiếng Việt ngưng ra tập từ 3/2025; BBC Tiếng Việt không có podcast)
         PodGroup("vnnews", "Vietnamese News", "Tin Tức Tiếng Việt", listOf("1571503601", "1574624782", "1731182745", "161320292",
-            "1751444063", "1751444197", "1627456657", "6827050864", "1574625714", "1495218666", "1574625220", "1448565355", "1831187810"), news = true),
+            "1751444063", "1751444197", "1627456657", "6827050864", "1574625714", "1495218666", "1574625220", "1448565355", "1831187810"), news = true,
+            terms = listOf("Nước Úc trong tuần" to "nuoc uc trong tuan", "Chuyện Việt Nam SBS" to "chuyen viet nam")),   // 0.9.16 (Tom's Car #469)
         // Vatican News Tiếng Việt ×2 · Radio Công Giáo · Lời Chúa Mỗi Ngày · 365 Ngày Cầu Nguyện (Dòng Tên) · 40 Ngày Kinh Thánh · Suy Niệm Tin Mừng · Cà Phê Lời Chúa ·
         // Bible in a Year · Catholic Answers Live · EWTN News Nightly · Word on Fire · FaithND Daily Gospel · Vatican & World News   (Chân Lý Á Châu, VietCatholic, VietVatican: chưa có)
         PodGroup("catholic", "Catholic", "Công Giáo", listOf("1551917143", "1676412067", "1587296543", "1853452424", "1884241839", "1555201608", "1586455389", "1801959745",
             "1539568321", "129684370", "1151970163", "1065019039", "1709182712", "1649296291",
             // 0.9.8: Suy Niệm Kinh Mân Côi · Radio TGP Hà Nội · Truyền Thông Dòng Tên · Tỉnh Dòng Chúa Cứu Thế Việt Nam
-            "1856817410", "1486076129", "1584487075", "1579160895")),
+            "1856817410", "1486076129", "1584487075", "1579160895"),
+            terms = listOf("Bài Giảng Hằng Tuần" to "bai giang hang tuan", "Vatican News Word of the day" to "vatican")),   // 0.9.16 (Tom's Car #469)
         // 0.9.10 Thánh Ca & Giờ Kinh: Thánh ca Dòng Xitô · Hymns of the Christian Church · Daily TV Mass · WSFI Catholic Radio
         // (5/12/2026: bỏ "Tình Ca – Kinh Nguyện Mỗi Ngày", trang đã khoá, báo 401)
         // 0.9.15: + tìm theo tên (Thánh ca tiếng Việt trên podcast rất ít; kênh nào không còn thì tự bỏ)
@@ -36,7 +38,8 @@ object PodcastGroups {
         // The Splash (Herald Sun) · That's ACA (A Current Affair) · LiSTNR Melbourne Local News · 3AW Mornings · The Conversation Hour (ABC Melbourne)
         // (10 News: không còn podcast tin tức nào đang cập nhật)
         PodGroup("aunews", "Australian News", "Tin Tức Úc", listOf("1713274928", "1896828280", "1349523628", "297778503", "297778504", "297778505", "73329715", "1527948302",
-            "1436450976", "1444390972", "1821376327", "1775573992", "291212440", "92455788"), news = true),
+            "1436450976", "1444390972", "1821376327", "1775573992", "291212440", "92455788", "1470018028"), news = true,
+            terms = listOf("The Quicky" to "quicky", "The Front The Australian" to "the front", "The Update Nova" to "the update", "ABC News Daily" to "abc news daily")),   // 0.9.16 (Tom's Car #469)
         // Hài Úc: Have You Been Paying Attention? (kênh 10) · The Stand 10 For 10 · ABC COMEDY Presents · Nat & Shaun with Joel Creasey · Get Around Me (Billy D'Arcy)
         // (SBS ONE và 10 Comedy là kênh truyền hình, không có podcast hay luồng nghe riêng)
         // 0.9.15: + Fitzy, Wippa & Kate · Will and Woody · Hamish & Andy · The Chrissie Swan Show · Stav, Abby & Matt · Champagne Comedy · The Midlifers
@@ -48,6 +51,11 @@ object PodcastGroups {
         // Classical Podcasts · Classical New York · Classical Guitar LPs · Classical Guitar Insider · tonebase Classical Guitar · Hidden Guzheng Echoes (đàn tranh)
         PodGroup("calm", "Easy Listening & Instrumental", "Nhạc Nhẹ & Hòa Tấu", listOf("879841586", "1557483436", "1896901947", "1896867567", "1173559723", "1035295402",
             "381153201", "1504286727", "1533529528", "622648929", "1435939939", "1880008932")),
+        // 0.9.16 (Tom's Car #469): Kinh Doanh · Công Nghệ (iTnews) · Lịch Sử (True Blue History) – found by name when the page opens
+        PodGroup("business", "Business", "Kinh Doanh", emptyList(), news = true, terms = listOf("How We Got Here Chris Kohler" to "how we got here", "Alan Kohler" to "kohler",
+            "Business Weekend Ross Greenwood" to "business weekend", "Australian Investors Podcast" to "australian investors")),
+        PodGroup("tech", "Technology", "Công Nghệ", listOf("1564014141")),
+        PodGroup("history", "History", "Lịch Sử", listOf("1508857453")),
         // ABC Kids Listen: Play School · Story Salad · Little Yarns · ABC Classic Kids · Noisy by Nature · Short & Curly ·
         // Truyện cổ tích · Kho Truyện Cổ Tích · Kể Truyện Cho Bé · Truyện cổ tích và hát ru · Mr Bedtime Stories · Wow in the World · Story Pirates
         PodGroup("kids", "Kids", "Thiếu Nhi", listOf("1851914571", "1674951226", "1468817120", "1376821352", "1491841381", "1093699006",
@@ -114,7 +122,7 @@ object PodcastGroups {
 
     /** Looks the groups up (one request per group), keeping the answer for a day so the page opens fast. */
     suspend fun load(ctx: Context, onGroup: (String, List<Podcast>) -> Unit) = withContext(Dispatchers.IO) {
-        val sp = ctx.getSharedPreferences("pod_groups6", Context.MODE_PRIVATE)
+        val sp = ctx.getSharedPreferences("pod_groups7", Context.MODE_PRIVATE)
         val fresh = System.currentTimeMillis() - sp.getLong("time", 0) < 24 * 3600_000L
         var all = true
         for (g in list) {

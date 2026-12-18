@@ -24,13 +24,15 @@ import kotlin.random.Random
  * Winamp) and the 20 Giáng Sinh / Tết miền Nam scenes. They animate with the clock and the music.
  */
 object SkinArt3 {
-    val MODERN = listOf("oneui", "nowbar", "frostcover", "island", "puffy", "glowline", "winamp", "glass3d", "soft3d", "chrome3d", "amp3d")
+    val MODERN = listOf("oneui", "nowbar", "frostcover", "island", "puffy", "glowline", "winamp", "glass3d", "soft3d", "chrome3d", "amp3d", "smokeglass", "pianoblack", "deepsea", "winegloss", "mossmetal", "violetglass")
     val XMAS = listOf("x_nativity", "x_holynight", "x_bethlehem", "x_tree", "x_snow", "x_candy", "x_bells", "x_fireplace", "x_sleigh", "x_church", "x_aussie")
     val TET = listOf("t_mai", "t_flowerboat", "t_nguyenhue", "t_banhtet", "t_fruits", "t_lixi", "t_lion", "t_fireworks", "t_cholon", "t_aodai")
     val KEYS = MODERN + XMAS + TET
     private val NAMES = mapOf(
         "oneui" to ("Samsung One UI" to "Samsung One UI"), "nowbar" to ("Now Bar" to "Now Bar"), "frostcover" to ("Frosted Cover Glass" to "Kính Mờ Theo Ảnh Bìa"),
         "island" to ("Dynamic Island" to "Đảo Động"), "puffy" to ("Puffy" to "Gối Phồng"), "glowline" to ("Glowing Rim" to "Viền Phát Sáng"), "glass3d" to ("3D Glass One UI" to "Kính 3D One UI"), "soft3d" to ("Soft Raised" to "Khối Nổi Mềm"), "chrome3d" to ("Chrome Mirror" to "Gương Chrome"), "amp3d" to ("3D Amplifier" to "Ampli 3D"),
+        "smokeglass" to ("Smoked Glass" to "Kính Khói Đen"), "pianoblack" to ("Glossy Piano Black" to "Đen Piano Bóng"), "deepsea" to ("Glossy Deep Sea" to "Xanh Biển Sâu Bóng"),
+        "winegloss" to ("Glossy Wine Red" to "Đỏ Rượu Vang Bóng"), "mossmetal" to ("Metallic Moss" to "Xanh Rêu Kim Loại"), "violetglass" to ("Violet Glass" to "Kính Tím Than"),
         "winamp" to ("Winamp Classic" to "Winamp Cổ Điển"),
         "x_nativity" to ("Bethlehem Night (Manger Pictures)" to "Đêm Thánh Bê-lem"), "x_holynight" to ("Silent Night" to "Đêm Thánh Vô Cùng"), "x_bethlehem" to ("Bethlehem Manger" to "Hang Đá Bê-lem"), "x_tree" to ("Lit Christmas Tree" to "Cây Thông Đèn Màu"),
         "x_snow" to ("White Snow" to "Tuyết Trắng"), "x_candy" to ("Classic Red & Green" to "Đỏ Xanh Cổ Điển"), "x_bells" to ("Ringing Bells" to "Chuông Ngân"),
@@ -43,7 +45,7 @@ object SkinArt3 {
     )
     fun name(k: String) = NAMES[k]?.let { t(it.first, it.second) } ?: k
     /** The edge light that goes with each skin ("Theo Skin"). */
-    val EDGE = mapOf("oneui" to 28, "nowbar" to 30, "frostcover" to 55, "island" to 30, "puffy" to 33, "glowline" to 7, "winamp" to 44, "glass3d" to 28, "soft3d" to 33, "chrome3d" to 50, "amp3d" to 46,
+    val EDGE = mapOf("oneui" to 28, "nowbar" to 30, "frostcover" to 55, "island" to 30, "puffy" to 33, "glowline" to 7, "winamp" to 44, "glass3d" to 28, "soft3d" to 33, "chrome3d" to 50, "amp3d" to 46, "smokeglass" to 28, "pianoblack" to 50, "deepsea" to 28, "winegloss" to 46, "mossmetal" to 50, "violetglass" to 28,
         "x_nativity" to 95, "x_holynight" to 61, "x_bethlehem" to 3, "x_tree" to 26, "x_snow" to 57, "x_candy" to 26, "x_bells" to 4, "x_fireplace" to 10, "x_sleigh" to 14,
         "x_church" to 46, "x_aussie" to 26, "t_mai" to 58, "t_flowerboat" to 58, "t_nguyenhue" to 54, "t_banhtet" to 3, "t_fruits" to 27, "t_lixi" to 27,
         "t_lion" to 19, "t_fireworks" to 65, "t_cholon" to 54, "t_aodai" to 58)
@@ -63,6 +65,13 @@ object SkinArt3 {
             "soft3d" -> s(0xFF33404D, 0xFF66727F, 0xFFFB8C00, 0x00FFFFFF, 28)
             "chrome3d" -> s(0xFFF4F6F8, 0xFFB8C0C8, 0xFFE9EDF1, 0xFFC9D1D9, 20)
             "amp3d" -> s(0xFF222222, 0xFF4A4A4A, 0xFF2A2A2A, 0xFF8A6A3A, 12)
+            // 0.9.16 (Tom's Car #477): chữ trắng trên nền tối bóng – luôn đủ tương phản
+            "smokeglass" -> s(0xFFFFFFFF, 0xFFD0D4DA, 0xFFFFFFFF, 0x66FFFFFF, 26)
+            "pianoblack" -> s(0xFFFFFFFF, 0xFFC9CDD2, 0xFFFFFFFF, 0xFF9AA2AA, 24)
+            "deepsea" -> s(0xFFFFFFFF, 0xFFBFE3F2, 0xFFFFFFFF, 0x8848B0C8, 26)
+            "winegloss" -> s(0xFFFFFFFF, 0xFFF1C9CF, 0xFFFFFFFF, 0x88E8A0AA, 26)
+            "mossmetal" -> s(0xFFFFFFFF, 0xFFD5E2C8, 0xFFFFFFFF, 0xFFB8C9A6, 22)
+            "violetglass" -> s(0xFFFFFFFF, 0xFFDCCFF2, 0xFFFFFFFF, 0x77C9B6F2, 26)
             "x_holynight" -> s(0xFFFFFFFF, 0xFFCFE0FF, 0xFFFFF3B0, 0xFFFFF3B0, 24)
             "x_bethlehem" -> s(0xFFFFF3D6, 0xFFE8CFA0, 0xFFFFC860, 0xFFFFC860, 24)
             "x_nativity" -> s(0xFFFFF3D6, 0xFFE3C98F, 0xFFFFE3A0, 0xFFD9A94E, 24)
@@ -199,6 +208,15 @@ object SkinArt3 {
                     val v = (if (ch == 0) (lv.getOrElse(2) { 0f } + lv.getOrElse(6) { 0f }) else (lv.getOrElse(3) { 0f } + lv.getOrElse(9) { 0f })) / 2f
                     val a = (-0.8f + v.coerceIn(0f, 1.05f) * 1.6f); val cx = mx + mw / 2; val cy = my + mh * 1.1f
                     drawLine(Color(0xFF111111), Offset(cx, cy), Offset(cx + sin(a) * mh * 0.95f, cy - cos(a) * mh * 0.95f), 2f) } }
+            "smokeglass", "pianoblack", "deepsea", "winegloss", "mossmetal", "violetglass" -> {
+                val (top, bot) = when (key) { "smokeglass" -> 0xFF3A3F46 to 0xFF121417; "pianoblack" -> 0xFF2A2C30 to 0xFF050506; "deepsea" -> 0xFF0E4A6B to 0xFF041E2E
+                    "winegloss" -> 0xFF6E1A2A to 0xFF2A0710; "mossmetal" -> 0xFF4A5B3A to 0xFF1E2717; else -> 0xFF3D2F63 to 0xFF161026 }
+                vg(top, bot)
+                if (key == "mossmetal") { var x = 0f; while (x < w) { drawLine(Color(0x14FFFFFF), Offset(x, 0f), Offset(x, h)); x += 3f } }
+                val glass = key.endsWith("glass")
+                drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (glass) 0.30f else 0.42f), Color.White.copy(alpha = 0.04f)), 0f, h * 0.5f), Offset(4f, 3f), Size(w - 8f, h * 0.46f), CornerRadius(h * 0.3f))
+                drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f)), h * 0.6f, h), Offset(0f, h * 0.6f), Size(w, h * 0.4f))
+                drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f))), Offset(1.5f, 1.5f), Size(w - 3f, h - 3f), CornerRadius(h * 0.3f), style = Stroke(1.6f)) }
             "winamp" -> { vg(0xFF3A3D44, 0xFF23252A)
                 drawRect(Color(0xFF000000), Offset(w * 0.04f, h * 0.12f), Size(w * 0.92f, h * 0.76f)); var y = h * 0.14f
                 while (y < h * 0.86f) { drawLine(Color(0x1A7CFF6B), Offset(w * 0.04f, y), Offset(w * 0.96f, y)); y += 3f }

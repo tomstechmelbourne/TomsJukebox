@@ -2672,8 +2672,18 @@ const EARTH_BITS='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   function fit(c) { const w = Math.max(1, Math.round(c.clientWidth * DPR)), h = Math.max(1, Math.round(c.clientHeight * DPR)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return [w, h]; }
   const RAD = Math.PI / 180, MEL = [-37.81, 144.96], SGN = [10.82, 106.63];
   // texture
-  let TX = null, TW = 512, TH = 256, LIGHT = null;
-  const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d'); g.drawImage(im, 0, 0, TW, TH); TX = g.getImageData(0, 0, TW, TH).data; makeLights(); }; im.src = EARTH_TEX;
+  // 0.9.16 (Tom's Car #480): real NASA pictures packed next to the clock page (earth_day / earth_night / earth_clouds.jpg, Blue Marble +
+  // Black Marble, public domain); without them the drawn map below is used.
+  let TX = null, TW = 512, TH = 256, LIGHT = null, CLOUD = null, REAL = false;
+  function pixels(img, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; }
+  const im = new Image();
+  im.onload = () => { if (REAL) { TW = 2048; TH = 1024; } TX = pixels(im, TW, TH); if (REAL) { loadNight(); loadClouds(); } else makeLights(); };
+  im.onerror = () => { if (REAL) { REAL = false; im.src = EARTH_TEX; } };
+  REAL = true; im.src = 'earth_day.jpg';
+  function loadNight() { const n = new Image(); n.onload = () => { const d = pixels(n, TW, TH); LIGHT = new Float32Array(TW * TH);
+      for (let q = 0; q < TW * TH; q++) { const v = (d[q * 4] * .6 + d[q * 4 + 1] * .4 - d[q * 4 + 2] * .75) / 255; LIGHT[q] = v > .04 ? Math.min(1, (v - .04) * 3.5) : 0; } };   // city lights are yellow, the land under them blue
+    n.onerror = () => makeLights(); n.src = 'earth_night.jpg'; }
+  function loadClouds() { const n = new Image(); n.onload = () => { const d = pixels(n, TW, TH); CLOUD = new Uint8Array(TW * TH); for (let q = 0; q < TW * TH; q++) CLOUD[q] = d[q * 4]; }; n.src = 'earth_clouds.jpg'; }
   // land bits 360×180
   const LB = Uint8Array.from(atob(EARTH_BITS), ch => ch.charCodeAt(0));
   function land(lat, lon) { const r = Math.min(179, Math.max(0, Math.floor(89.5 - lat + .5))), c = ((Math.floor(lon + 180) % 360) + 360) % 360, i = r * 360 + c; return (LB[i >> 3] >> (7 - (i & 7))) & 1; }
@@ -2691,16 +2701,23 @@ const EARTH_BITS='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const x = (i + .5) / S * 2 - 1, y = 1 - (j + .5) / S * 2, rho = Math.hypot(x, y), q = j * S + i; if (rho >= 1) continue; ok[q] = 1;
       const c = Math.asin(rho); la[q] = rho ? Math.asin(Math.cos(c) * Math.sin(f0) + y * Math.sin(c) * Math.cos(f0) / rho) : f0; dl[q] = Math.atan2(x * Math.sin(c), rho * Math.cos(c) * Math.cos(f0) - y * Math.sin(c) * Math.sin(f0)); }
     return LUT[k] = { la, dl, ok }; }
-  const bufs = {};
+  const bufs = {}, VW = [1, 0, 0], GC = {};
+  // the globe is drawn again 4 times a second (it turns slowly) – keeps the phone cool
+  function gcache(k, t, f) { const e = GC[k]; if (e && t - e.t < .25 && t >= e.t) return e.c; const c = f(); const cc = document.createElement('canvas'); cc.width = c.width; cc.height = c.height; cc.getContext('2d').drawImage(c, 0, 0); GC[k] = { t, c: cc }; return cc; }
   function globe(S, lat0, lon0, sun, nightLights) {
     let b = bufs[S]; if (!b) { const c = document.createElement('canvas'); c.width = c.height = S; b = bufs[S] = { c, g: c.getContext('2d'), id: null }; b.id = b.g.createImageData(S, S); }
     const L = lut(S, lat0), d = b.id.data, l0 = lon0 * RAD;
+    VW[0] = Math.cos(lat0 * RAD) * Math.cos(l0); VW[1] = Math.cos(lat0 * RAD) * Math.sin(l0); VW[2] = Math.sin(lat0 * RAD);
     for (let q = 0; q < S * S; q++) { const k = q * 4; if (!L.ok[q]) { d[k + 3] = 0; continue; }
       const la = L.la[q], lo = l0 + L.dl[q]; let u = (lo / (2 * Math.PI) + .5) % 1; if (u < 0) u += 1; const tx = Math.min(TW - 1, Math.floor(u * TW)), ty = Math.min(TH - 1, Math.floor((.5 - la / Math.PI) * TH)), ti = (ty * TW + tx) * 4;
       let r = 40, gg = 80, bb = 140; if (TX) { r = TX[ti]; gg = TX[ti + 1]; bb = TX[ti + 2]; }
       const cl = Math.cos(la), dot = cl * Math.cos(lo) * sun[0] + cl * Math.sin(lo) * sun[1] + Math.sin(la) * sun[2];
       const day = Math.min(1, Math.max(0, (dot + .08) / .16)), lit = .18 + .82 * day * (.55 + .45 * Math.max(0, dot));
       let R = r * lit, G = gg * lit, B = bb * (lit * .9 + .1 * (1 - day));
+      if (CLOUD) { const cv = CLOUD[ty * TW + tx] / 255 * .85, cl2 = (.12 + .88 * day) * 255; R += (cl2 - R) * cv; G += (cl2 - G) * cv; B += (cl2 * 1.02 - B) * cv; }
+      if (REAL && day > 0 && bb > r + 18 && bb > gg) {   // sun glint on the sea
+        const hx = sun[0] + VW[0], hy = sun[1] + VW[1], hz = sun[2] + VW[2], hl = Math.hypot(hx, hy, hz) || 1;
+        const sp = Math.pow(Math.max(0, (cl * Math.cos(lo) * hx + cl * Math.sin(lo) * hy + Math.sin(la) * hz) / hl), 60) * day * 170; R += sp; G += sp; B += sp * .95; }
       if (nightLights && LIGHT && day < 1) { const lv = LIGHT[ty * TW + tx] * (1 - day); R += 255 * lv; G += 200 * lv; B += 110 * lv; }
       d[k] = R > 255 ? 255 : R; d[k + 1] = G > 255 ? 255 : G; d[k + 2] = B > 255 ? 255 : B; d[k + 3] = 255; }
     b.g.putImageData(b.id, 0, 0); return b.c; }
@@ -2714,8 +2731,8 @@ const EARTH_BITS='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   const tz = (d, zone) => d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: zone });
 
   function e1(g, W, H, t) { const u = W / 230; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); stars(g, W, H, t, 5);
-    const R = 92 * u, S = Math.min(320, Math.round(R)), cx = W / 2, cy = 175 * u, lon0 = 150 - t * 8, lat0 = -15;
-    atmo(g, cx, cy, R, 'rgba(90,170,255,A)'); g.imageSmoothingEnabled = true; g.drawImage(globe(S, lat0, lon0, sunVec(), true), cx - R, cy - R, 2 * R, 2 * R); shade(g, cx, cy, R);
+    const R = 100 * u, S = Math.min(560, Math.round(R * 1.2)), cx = W / 2, cy = 175 * u, lon0 = 150 - t * 8, lat0 = -15;
+    atmo(g, cx, cy, R, 'rgba(90,170,255,A)'); g.imageSmoothingEnabled = true; g.drawImage(gcache('1', t, () => globe(S, lat0, lon0, sunVec(), true)), cx - R, cy - R, 2 * R, 2 * R); shade(g, cx, cy, R);
     pin(g, cx, cy, R, MEL, lat0, lon0, 'rgba(251,176,64,.9)', 'Melbourne', u);
     const d = new Date(); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `300 ${50 * u}px ${FONT}`; g.fillText(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, W / 2, 335 * u);
     g.font = `600 ${12.5 * u}px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(`${THU[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1} · ${lunarStr(d)}`, W / 2, 362 * u);
@@ -2723,7 +2740,7 @@ const EARTH_BITS='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
   function e2(g, W, H, t) { const u = W / 230; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); stars(g, W, H, t, 9);
     const R = 104 * u, S = Math.min(340, Math.round(R)), cx = W / 2, cy = 168 * u, lat0 = -12, lon0 = 128;
-    atmo(g, cx, cy, R, 'rgba(90,170,255,A)'); g.drawImage(globe(S, lat0, lon0, sunVec(), true), cx - R, cy - R, 2 * R, 2 * R); shade(g, cx, cy, R);
+    atmo(g, cx, cy, R, 'rgba(90,170,255,A)'); g.drawImage(gcache('2', t, () => globe(S, lat0, lon0, sunVec(), true)), cx - R, cy - R, 2 * R, 2 * R); shade(g, cx, cy, R);
     const pul = .6 + .4 * Math.sin(t * 3);
     pin(g, cx, cy, R, MEL, lat0, lon0, `rgba(251,176,64,${pul})`, 'Melbourne', u); pin(g, cx, cy, R, SGN, lat0, lon0, `rgba(255,90,90,${pul})`, 'Sài Gòn', u);
     const d = new Date(); g.textAlign = 'center';

@@ -90,7 +90,7 @@ object AodFaces {
         // 0.9.15 – tab K: 3D clocks and the Earth
         listOf("3D Raised Numbers" to "Số Nổi 3D", "Real 3D Moon" to "Trăng 3D Thật", "Turning Earth · Real Day & Night" to "Trái Đất Xoay · Ngày Đêm Thật",
             "Seen From Australia · Two Places" to "Nhìn Từ Úc · Hai Nơi", "Neon Dot Globe" to "Địa Cầu Chấm Neon", "Earth With The Music" to "Trái Đất Theo Nhạc",
-        ).forEachIndexed { i, (e, v) -> add(Face("k:$i", e, v, if (i < 2) "3d" else "earth")) }
+        ).forEachIndexed { i, (e, v) -> if (i != 3 && i != 5) add(Face("k:$i", e, v, if (i < 2) "3d" else "earth")) }   // 0.9.16: bỏ Hai Nơi + Trái Đất Theo Nhạc (như Tom's Car #478)
     }
     fun name(key: String) = list.firstOrNull { it.key == key }?.let { t(it.en, it.vi) } ?: key
     val goats = listOf("side" to t("Side View", "Dê Nhìn Ngang"), "cute" to t("Cartoon Kid", "Dê Con Hoạt Hình"), "gold" to t("Golden Mascot", "Dê Vàng Linh Vật"), "paper" to t("Red Paper Cut", "Dê Cắt Giấy Đỏ"))
@@ -145,10 +145,14 @@ fun AodWeb(face: String, modifier: Modifier = Modifier) {
             settings.javaScriptEnabled = true
             settings.allowFileAccess = false
             settings.mediaPlaybackRequiresUserGesture = true
-            webViewClient = WebViewClient()
+            // 0.9.16: the page is served as https://appassets.androidplatform.net/assets/aod/ so it can read its own pictures (Earth faces)
+            val loader = androidx.webkit.WebViewAssetLoader.Builder().addPathHandler("/assets/", androidx.webkit.WebViewAssetLoader.AssetsPathHandler(ctx)).build()
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(view: WebView, request: android.webkit.WebResourceRequest) = loader.shouldInterceptRequest(request.url)
+            }
             isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false
             addJavascriptInterface(AodBridge, "JB")
-            loadUrl("file:///android_asset/aod/aod.html?f=$face")
+            loadUrl("https://appassets.androidplatform.net/assets/aod/aod.html?f=$face")
             tag = face
         }
     }, update = { w -> if (w.tag != face) { w.tag = face; w.evaluateJavascript("setFace('$face')", null) } }, onRelease = { it.destroy() })

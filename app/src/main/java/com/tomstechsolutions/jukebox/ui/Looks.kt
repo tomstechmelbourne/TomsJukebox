@@ -39,6 +39,10 @@ object Looks {
         // 0.9.15 – look 3D
         "glass3d" to listOf(0xFF1C1838, 0xFF14122A, 0xFFB49CFF, 0L), "soft3d" to listOf(0xFFE6EAF0, 0xFFDDE2E9, 0xFFFB8C00, 1L),
         "chrome3d" to listOf(0xFF1F252C, 0xFF0B0E12, 0xFFC9D1D9, 0L), "amp3d" to listOf(0xFF4A2C18, 0xFF2A180C, 0xFFF5C542, 0L),
+        // 0.9.16 – bóng 3D / kính sang trọng (Tom's Car #477)
+        "smokeglass" to listOf(0xFF22262B, 0xFF121417, 0xFFD0D4DA, 0L), "pianoblack" to listOf(0xFF17181B, 0xFF050506, 0xFFE9EDF1, 0L),
+        "deepsea" to listOf(0xFF0B3A55, 0xFF041E2E, 0xFF48B0C8, 0L), "winegloss" to listOf(0xFF4A1220, 0xFF2A0710, 0xFFE8A0AA, 0L),
+        "mossmetal" to listOf(0xFF34422A, 0xFF1E2717, 0xFFB8C9A6, 0L), "violetglass" to listOf(0xFF2C2248, 0xFF161026, 0xFFC9B6F2, 0L),
     )
 
     val list: List<Look> by lazy {
@@ -75,6 +79,13 @@ object Looks {
             L("soft3d", "Soft Raised", "Khối Nổi Mềm", d3, "soft3d", 15, "lk:soft3d", edge = 33, bar = "#FB8C00"),
             L("chrome3d", "Chrome Mirror", "Gương Chrome", d3, "chrome3d", 8, "lk:chrome3d", edge = 50, bar = "#C9D1D9"),
             L("amp3d", "3D Amplifier", "Ampli 3D", d3, "amp3d", 17, "lk:amp3d", edge = 46, viz = 15, bar = "#F5C542"),
+            // 0.9.16 – 6 kiểu bóng / kính sang trọng + 6 kiểu nút mới (Tom's Car #475 / #477)
+            L("smokeglass", "Smoked Glass", "Kính Khói Đen", d3, "smokeglass", 30, "lk:smokeglass", edge = 28, bar = "#D0D4DA"),
+            L("pianoblack", "Glossy Piano Black", "Đen Piano Bóng", d3, "pianoblack", 33, "lk:pianoblack", edge = 50, bar = "#E9EDF1"),
+            L("deepsea", "Glossy Deep Sea", "Xanh Biển Sâu Bóng", d3, "deepsea", 35, "lk:deepsea", edge = 28, bar = "#48B0C8"),
+            L("winegloss", "Glossy Wine Red", "Đỏ Rượu Vang Bóng", d3, "winegloss", 32, "lk:winegloss", edge = 46, bar = "#E8A0AA"),
+            L("mossmetal", "Metallic Moss", "Xanh Rêu Kim Loại", d3, "mossmetal", 31, "lk:mossmetal", edge = 50, bar = "#B8C9A6"),
+            L("violetglass", "Violet Glass", "Kính Tím Than", d3, "violetglass", 34, "lk:violetglass", edge = 28, bar = "#C9B6F2"),
             L("sonmai", "Vietnamese Lacquer", "Sơn Mài", setOf("vn", "east", "new"), "lacquer", 19, "lk:sonmai", bar = "#F5C542"),
             // the other skins
             L("xp", "XP Classic", "XP Cổ Điển", classic, "xp", 2, "soft"), L("woodamp", "Wooden Amplifier", "Ampli Gỗ", classic, "wood", 18, "coffee"),
@@ -242,6 +253,10 @@ object Migrate0912 {
                 AppFonts.cleanup(ctx)
                 Prefs.migrated0912.value = true
             }
+            // 0.9.16: kiểu đã bỏ → về mặc định (ảnh bìa Phẳng, sóng Dải Lụa, mặt đồng hồ Cổ Điển)
+            if (Prefs.coverStyle.value !in listOf("flat", "vinyl", "cd")) Prefs.coverStyle.value = "flat"
+            if (!VizStyles.shown(Prefs.viz.value)) Prefs.viz.value = VizStyles.silk
+            if (Prefs.standbyFace.value == "k:3" || Prefs.standbyFace.value == "k:5") Prefs.standbyFace.value = "classic"
             // 0.9.16: renamed stations keep their place in favourites / recently played
             for (pr in listOf(Prefs.radioFavs, Prefs.radioRecent)) {
                 val l = pr.value.split('\n'); val n = l.map { com.tomstechsolutions.jukebox.data.Stations.renamed[it] ?: it }

@@ -97,7 +97,7 @@ object Pickers {
             if (EdgeFx6.isLaser(i)) g += "laser"; if (i in 78..85) g += "wave"; if (i == 95) g += "xmas"
             PickItem("e:$i", EdgeEffects.name(i), g) } + motifs()
         "bar" -> BarColours.list.map { PickItem(it.third, t(it.first, it.second), basic) } + PickItem("custom", t("Custom Colour", "Tự Chọn Màu"), basic) + motifs()
-        else -> VizStyles.names.indices.filter { it !in VizStyles.removed }.map { PickItem("v:$it", VizStyles.name(it), Motifs.groups(it) + (if (it < 36) basic else emptySet())) }
+        else -> VizStyles.keep.map { PickItem("v:$it", VizStyles.name(it), Motifs.groups(it) + (if (it < 36) basic else emptySet())) }
     }
 
     fun current(cat: String): String = when (cat) {

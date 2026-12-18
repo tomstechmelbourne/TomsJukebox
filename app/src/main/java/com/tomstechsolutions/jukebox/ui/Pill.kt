@@ -209,7 +209,7 @@ fun Pill(modifier: Modifier = Modifier, big: Boolean, onOpen: () -> Unit = {}, o
         Box(
             Modifier.fillMaxSize().clip(shape)
                 .drawBehind {
-                    val alpha = Prefs.pillAlpha.value.coerceIn(0.05f, 1f)
+                    val alpha = Prefs.pillAlpha.value.coerceIn(0.4f, 1f)
                     drawIntoCanvas { c ->
                         c.saveLayer(Rect(Offset.Zero, size), Paint().apply { this.alpha = alpha })
                         paintSkin(clock, tilt)

@@ -149,10 +149,17 @@ object VizStyles {
     val d3Start get() = names.size - 3
     /** Kiểu đã bỏ theo yêu cầu (giữ chỗ để số thứ tự các kiểu khác không đổi). */
     val removed = setOf(58)
-    /** Auto change every 20 s: among ★ favourites if there are any, else all 70. */
+    /** 0.9.16 (như Tom's Car #444): chỉ giữ 11 kiểu sóng nhạc; kiểu khác ẩn đi (code vẫn còn), kiểu đã lưu bị ẩn → Dải Lụa. */
+    private val keepVi = listOf("Dải Lụa", "Sóng Phát Sáng", "Vòng Lan Toả", "Vòng Tròn Phát Sáng", "Sóng Đại Dương", "Màn Cực Quang Gợn Sóng",
+        "Sóng Lụa Đa Sắc", "Cực Quang Mềm", "Dòng Chảy Neon", "Lụa Bay Nhiều Lớp", "Quả Cầu Nhịp (3D)")
+    val keep: List<Int> by lazy { keepVi.mapNotNull { v -> names.indexOfFirst { it.second == v }.takeIf { it >= 0 } } }
+    val silk: Int get() = keep.firstOrNull() ?: 0
+    fun shown(i: Int) = i in keep
+    fun fix(i: Int) = if (i in keep) i else silk
+    /** Auto change every 20 s: among ★ favourites if there are any, else the kept ones. */
     fun autoPick(clock: Float): Int {
         val favs = Motifs.favs("viz").mapNotNull { it.removePrefix("v:").toIntOrNull() }
-        val pool = favs.filter { it !in removed }.ifEmpty { names.indices.filter { it !in removed } }
+        val pool = favs.filter { it in keep }.ifEmpty { keep.ifEmpty { listOf(0) } }
         return pool[(clock / 20f).toInt() % pool.size]
     }
 }

@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 fun Visualizer(modifier: Modifier, styleOverride: Int? = null) {
     val clock by rememberClock()
     Canvas(modifier) {
-        val style = styleOverride ?: if (Prefs.vizAuto.value) VizStyles.autoPick(clock) else Prefs.viz.value
+        val style = styleOverride ?: if (Prefs.vizAuto.value) VizStyles.autoPick(clock) else VizStyles.fix(Prefs.viz.value)   // 0.9.16: hidden kinds → Dải Lụa
         drawViz(style, clock * VizStyles.speed(), levelsAt(clock), Core.palette.value.map { Color(it) })
     }
 }

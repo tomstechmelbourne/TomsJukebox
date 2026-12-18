@@ -182,7 +182,7 @@ private fun CardBackground(radius: Dp) {
     val bg = Prefs.cardBg.value
     if (bg != "skin") CoverBackground(blurIt = false)
     if (bg != "cover") Canvas(Modifier.fillMaxSize()) {
-        val a = if (bg == "mix") 0.55f else Prefs.pillAlpha.value.coerceIn(0.05f, 1f)
+        val a = if (bg == "mix") 0.55f else Prefs.pillAlpha.value.coerceIn(0.4f, 1f)
         drawIntoCanvas { c -> c.saveLayer(androidx.compose.ui.geometry.Rect(Offset.Zero, size), androidx.compose.ui.graphics.Paint().apply { alpha = a }); paintSkin(clock, 0f); c.restore() }
         drawRect(Color(0x55000000))
     }

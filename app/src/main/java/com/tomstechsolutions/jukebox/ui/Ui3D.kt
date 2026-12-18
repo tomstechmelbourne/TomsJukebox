@@ -86,8 +86,8 @@ import kotlin.math.sin
  * the "Lật Bìa" album shelf and the 3D page change between tabs. Battery Saver turns the tilt off and slows the spin.
  */
 object Ui3D {
-    val coverStyles = listOf("flat" to ("Flat" to "Phẳng"), "tilt" to ("Tilts With The Phone" to "Bìa Nghiêng Theo Tay"),
-        "vinyl" to ("3D Vinyl" to "Đĩa Than 3D"), "cd" to ("3D CD" to "CD 3D"), "cassette" to ("3D Cassette" to "Băng Cassette 3D"))
+    // 0.9.16 (như Tom's Car #445): chỉ còn Phẳng, Đĩa Than 3D, CD 3D
+    val coverStyles = listOf("flat" to ("Flat" to "Phẳng"), "vinyl" to ("3D Vinyl" to "Đĩa Than 3D"), "cd" to ("3D CD" to "CD 3D"))
     val pageFx = listOf("fade" to ("Fade" to "Mờ Dần"), "flip" to ("Card Flip" to "Lật Thẻ"), "cube" to ("Turning Box" to "Xoay Hộp"))
     fun name(l: List<Pair<String, Pair<String, String>>>, k: String) = l.firstOrNull { it.first == k }?.second?.let { t(it.first, it.second) } ?: k
     fun saver(ctx: Context) = try { (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode } catch (_: Exception) { false }
@@ -138,7 +138,7 @@ private fun rememberSpin(speed: Float): Float {
 @Composable
 fun Cover3D(side: androidx.compose.ui.unit.Dp, art: Bitmap?, hasSong: Boolean): Boolean {
     val style = Prefs.coverStyle.value
-    if (style == "flat") return false
+    if (style != "vinyl" && style != "cd") return false
     val ctx = LocalContext.current
     val saver = remember { Ui3D.saver(ctx) }
     val tilt = rememberTilt3D(style == "tilt")

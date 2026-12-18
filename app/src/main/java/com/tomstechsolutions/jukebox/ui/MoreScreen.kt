@@ -134,7 +134,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
                 "titan" -> FlowRow { listOf(t("Titanium", "Titan"), t("Granite", "Đá Granite")).forEachIndexed { i, n -> Chip(n, Prefs.titanType.value == i, th) { Prefs.titanType.value = i } } }
             }
             SkinExtras(act, th)
-            SliderRow(t("Pill Transparency", "Độ Trong Suốt Viên Thuốc"), th, 1f - Prefs.pillAlpha.value, 0f..0.95f, label = "${((1f - Prefs.pillAlpha.value) * 100).toInt()}%") { Prefs.pillAlpha.value = 1f - it }
+            SliderRow(t("Player Bar Background Strength", "Độ Đậm Nền Thanh Phát"), th, Prefs.pillAlpha.value.coerceIn(0.4f, 1f), 0.4f..1f, label = "${(Prefs.pillAlpha.value.coerceIn(0.4f, 1f) * 100).toInt()}%") { Prefs.pillAlpha.value = it }   // 0.9.16 (Tom's Car #476): 40–100 %, chữ không mờ theo
             SliderRow(t("Wave Strength", "Độ Đậm Sóng Nhạc"), th, Prefs.waveStrength.value, 0f..1.6f, label = "${(Prefs.waveStrength.value * 100).toInt()}%") { Prefs.waveStrength.value = it }
             SliderRow(t("Wave Height", "Độ Cao Sóng"), th, Prefs.waveHeight.value, 0.2f..0.95f, label = "${(Prefs.waveHeight.value * 100).toInt()}%") { Prefs.waveHeight.value = it }
             SwitchRow(t("Double-Tap The Pill To Change Colour", "Nhấp 2 Lần Để Đổi Màu"), th, Prefs.dblTapColour.value,
