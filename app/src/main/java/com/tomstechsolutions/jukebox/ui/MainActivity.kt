@@ -143,6 +143,8 @@ class MainActivity : ComponentActivity() {
 
     /** Pinned podcast shortcut, "new episode" alert, or a widget page button. */
     private fun openFrom(i: android.content.Intent) {
+        if (i.hasExtra("ui_dump")) { showSleep.value = false; MoreNav.group.value = null }   // emulator test: start every screen clean
+        i.getStringExtra("more_group")?.let { MoreNav.group.value = it.takeIf { it.isNotBlank() && it != "none" }; tab.intValue = 4; openNow.value = false }
         i.getStringExtra("open_podcast")?.takeIf { it.isNotBlank() }?.let { feed ->
             PodcastNav.openPodcast.value = com.tomstechsolutions.jukebox.data.Podcast(i.getStringExtra("open_podcast_title") ?: "", "", feed, i.getStringExtra("open_podcast_image") ?: "")
             tab.intValue = 2; openNow.value = false

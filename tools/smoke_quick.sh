@@ -34,7 +34,9 @@ screens() {  # $1 = size tag
   dump ${z}_library --es open_tab 0
   for f in HOME VIC SA VN VIET NAT HYMN CALM; do dump ${z}_radio_$f --es radio_filter $f; done
   dump ${z}_podcast --es open_tab 2
-  dump ${z}_more --es open_tab 4
+  dump ${z}_more --es open_tab 4 --es more_group none
+  for g in look lock edge play fold text data; do dump ${z}_more_$g --es more_group $g; done   # 0.9.17: Thêm in 7 groups
+  dump ${z}_sleep --ez open_sleep true                                                         # 0.9.17: sheet from the bottom
   dump ${z}_now_radio --ez open_now true
 }
 adb shell am start -n $M --es play_station "'Fox FM 101.9'" < /dev/null; sleep 15
@@ -54,28 +56,12 @@ while IFS= read -r st; do
 done <<'EOS'
 Fox FM 101.9
 SEN 1116
-Magic 1278
-3MP 1377
-Golden Days Radio 95.7
-RPP 98.7
-Eastern FM 98.1
-Southern FM 88.3
-Vision Australia Radio 1179
-89.9 TheLight
-SBS 1224 AM / 93.1 FM
-Gold 1323
-ABC NewsRadio 972
-Radio Adelaide 101.5
 Coast FM 88.7
-SEN SA 1629
-RPH Adelaide 1197
-Vision Christian Radio 1611
-triple j Adelaide 105.5
 EOS
 cat shots/stations16.txt
 # 5. the 6 new glossy looks (with the new buttons) on Now Playing, the kept waves, the clock faces
-for lk in smokeglass pianoblack deepsea winegloss mossmetal violetglass; do adb shell am start -n $M --es apply_look lk:$lk --ez open_now true < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_look_$lk.png; done
-adb shell am start -n $M --es apply_look lk:default < /dev/null; sleep 2
+for lk in oneui default deepsea; do adb shell am start -n $M --es apply_look lk:$lk --ez open_now true < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_look_$lk.png; done
+adb shell am start -n $M --es apply_look lk:oneui < /dev/null; sleep 2   # 0.9.17: back to the default look
 for cs in vinyl cd; do adb shell am start -n $M --es cover_style $cs --ez open_now true < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_cover_$cs.png; done
 adb shell am start -n $M --es cover_style flat < /dev/null; sleep 1
 for f in 0 1 2 4; do adb shell am start -n $M --es standby_face k:$f --ez force_standby true < /dev/null; sleep 6; adb exec-out screencap -p > shots/api${API}_face_k$f.png; done
