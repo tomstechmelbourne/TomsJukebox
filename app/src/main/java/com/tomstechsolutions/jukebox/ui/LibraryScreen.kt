@@ -1,5 +1,7 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.border

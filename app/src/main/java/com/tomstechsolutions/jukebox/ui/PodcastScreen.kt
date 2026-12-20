@@ -1,5 +1,6 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth

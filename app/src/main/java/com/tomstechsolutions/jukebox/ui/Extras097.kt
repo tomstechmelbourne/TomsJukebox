@@ -182,7 +182,7 @@ fun Extras097(act: MainActivity, th: JTheme) {
     }
 }
 
-object Toasts { fun show(s: String) { if (s.isNotBlank()) Messages.add(s) } }
+object Toasts { fun show(s: String) { if (s.isNotBlank()) { Messages.add(s); Snack.show(s) } } }   // 0.9.17: also the One UI note at the bottom
 
 // ======================================================================= Đổi loa
 object OutputSwitch {
