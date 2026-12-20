@@ -151,6 +151,10 @@ object Prefs {
     val migrated0912 = p("migrated_0912", false)
     val migrated0913 = p("migrated_0913", false)
     val migrated0917 = p("migrated_0917", false)   // 0.9.17: Samsung One UI for everyone once
+    val migrated0918 = p("migrated_0918", false)   // 0.9.18: 4 One UI looks, 7 Samsung sound styles, Trăng 3D standby
+    val barTint = p("bar_tint", "cover")           // 0.9.18 Màu Thanh Nhạc: cover blue teal purple pink orange green light char
+    val waveKind = p("wave_kind", "soft")          // 0.9.18 Kiểu Sóng Nhạc: soft (Sóng mềm nhiều lớp) strong (Sóng nhịp mạnh) light (Sóng nhẹ một lớp)
+    val lockSky = p("lock_sky", "none")            // 0.9.18 nền màn hình khoá: none, moon (Trăng 3D), sky (Bầu Trời Thật)
     val knobFx = p("knob_fx", 0)
     // 0.9.13: lists
     val rowSize = p("row_size", "medium")              // compact / medium / wide

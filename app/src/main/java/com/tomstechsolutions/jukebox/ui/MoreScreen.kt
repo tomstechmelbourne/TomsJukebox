@@ -102,43 +102,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
 
         // ---------- one Giao Diện for everything (0.9.10) ----------
         Sec(t("Look", "Giao Diện"), th, "Giao Diện") {
-            Text(t("One choice changes everything: skin, player bar and buttons (also on the lock screen, widgets and Driving mode), colours, time bar, edge lighting, visualisation and the opening sound.",
-                "Chọn một lần là đổi hết: skin, thanh phát nhạc và nút bấm (cả màn hình khoá, widget, chế độ Lái Xe), màu, thanh thời gian, ánh sáng chạy viền, sóng nhạc và tiếng mở app."), color = th.muted, fontSize = 12.sp)
-            StyleRow("look", th) { c -> act.picker.value = c }
-            // 0.9.17 (#500): one Samsung-style player bar – the bar preview and the time-bar knob effects are gone
-            Card(th) {
-                SwitchRow(t("Christmas And Tết Looks By The Calendar", "Tự Đổi Giao Diện Giáng Sinh Và Tết"), th, Prefs.lookSeasonAuto.value,
-                    t("1–26 December: Christmas look. 23rd of the last lunar month to the 10th of Tết: Tết look. Afterwards your own look comes back.",
-                      "1–26/12: giao diện Giáng Sinh. 23 tháng Chạp tới mùng 10 Tết: giao diện Tết. Hết dịp thì tự trở lại giao diện của Tom.")) {
-                    Prefs.lookSeasonAuto.value = it
-                    if (!it && Prefs.lookSeasonApplied.value.isNotEmpty()) { if (!Prefs.lookSeasonApplied.value.startsWith("manual:")) Looks.restoreBefore(); Prefs.lookSeasonApplied.value = "" }
-                    else Looks.checkSeason()
-                }
-                if (Prefs.lookSeasonAuto.value) {
-                    StyleRow("lookxmas", th) { c -> act.picker.value = c }
-                    StyleRow("looktet", th) { c -> act.picker.value = c }
-                }
-            }
-            var more by remember { mutableStateOf(false) }
-            Row { Btn(if (more) t("Hide Extra Tweaks ▲", "Ẩn Tuỳ Chỉnh Thêm ▲") else t("Extra Tweaks ▼", "Tuỳ Chỉnh Thêm ▼"), th) { more = !more } }
-            if (more) {
-                Text(t("Change single parts of the look here. Choosing another look puts them back.", "Đổi riêng từng phần của giao diện ở đây. Chọn giao diện khác thì các chỉnh này trở lại như của giao diện đó."), color = th.muted, fontSize = 12.sp)
-                listOf("theme", "skin", "edge", "bar", "viz").forEach { StyleRow(it, th) { c -> act.picker.value = c } }
-                if (Prefs.theme.value == "custom") HuePicker(Prefs.customAccent.value, th) { Prefs.customAccent.value = it }
-                Row { Btn(t("Custom Theme Colour", "Màu Giao Diện Tự Chọn"), th) { Prefs.theme.value = "custom" } }
-                when (Prefs.skin.value) {
-                    "xp" -> FlowRow { Skins.xpColours.forEach { (k, n) -> Chip(n, Prefs.xpColour.value == k, th) { Prefs.xpColour.value = k } } }
-                    "grain" -> FlowRow { SkinList.woodTypes.forEachIndexed { i, (en, vi) -> Chip(t(en, vi), Prefs.woodType.value == i, th) { Prefs.woodType.value = i } } }
-                    "marble" -> FlowRow { SkinList.marbleTypes.forEachIndexed { i, (en, vi) -> Chip(t(en, vi), Prefs.marbleType.value == i, th) { Prefs.marbleType.value = i } } }
-                    "pill", "slim" -> FlowRow { PillColours.list.indices.forEach { i -> Chip(PillColours.name(i), Prefs.pillColour.value == i, th) { Prefs.pillColour.value = i } } }
-                    "titan" -> FlowRow { listOf(t("Titanium", "Titan"), t("Granite", "Đá Granite")).forEachIndexed { i, n -> Chip(n, Prefs.titanType.value == i, th) { Prefs.titanType.value = i } } }
-                }
-                SkinExtras(act, th)
-            }
-
-            if (Prefs.barColour.value == "custom") HuePicker(Prefs.customBar.value, th) { Prefs.customBar.value = it }
-
-            // ---------- Galaxy Z Fold ----------
+            LookPage(th)   // 0.9.18: 4 One UI looks + Màu Thanh Nhạc + Kiểu Sóng Nhạc
         }
         Sec(t("Foldable Phones (Galaxy Z Fold)", "Điện Thoại Gập (Galaxy Z Fold)"), th, "Điện Thoại Gập (Galaxy Z Fold)") {
             Card(th) {
@@ -178,9 +142,9 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
         }
         Sec(t("Edge Lighting", "Ánh Sáng Chạy Viền"), th, "Ánh Sáng Chạy Viền") {
             Card(th) {
-                SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("${EdgeEffects.names.size} effects – choose with \"Look › Extra Tweaks › Edge Lighting\".", "${EdgeEffects.names.size} kiểu – chọn ở mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\".")) { Prefs.edgeOn.value = it }
+                SwitchRow(t("Edge Lighting On", "Bật Ánh Sáng Chạy Viền"), th, Prefs.edgeOn.value, t("${EdgeEffects.names.size} effects – choose one just below.", "${EdgeEffects.names.size} kiểu – chọn kiểu ngay bên dưới.")) { Prefs.edgeOn.value = it }
                 Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(14.dp))) { EdgePreview(Motifs.edgeStyle().first, Modifier.fillMaxSize()) }
-                Text(t("Change the effect with \"Look › Extra Tweaks › Edge Lighting\".", "Đổi kiểu bằng mục \"Giao Diện › Tuỳ Chỉnh Thêm › Ánh Sáng Chạy Viền\"."), color = th.muted, fontSize = 12.sp)
+                StyleRow("edge", th) { c -> act.picker.value = c }   // 0.9.18: the edge effect is chosen here (Tuỳ Chỉnh Thêm is gone)
                 SliderRow(t("Speed", "Tốc Độ") + "  ( [ ] )", th, Prefs.edgeSpeed.value.toFloat(), 0f..4f, 3, EdgeEffects.speedName(Prefs.edgeSpeed.value)) { Prefs.edgeSpeed.value = it.toInt() }
                 Text(t("Colour", "Màu"), color = th.text)
                 FlowRow {

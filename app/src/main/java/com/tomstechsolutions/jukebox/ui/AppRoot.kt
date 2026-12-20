@@ -94,10 +94,12 @@ private fun AppBody(act: MainActivity, th: JTheme) {
     BoxWithConstraints(Modifier.fillMaxSize().background(th.bg)) {
         val wide = maxWidth >= 600.dp
         val art = Core.art.value
-        if (Prefs.blurBg.value && art != null && !th.light) {
-            val m = if (Build.VERSION.SDK_INT >= 31) Modifier.fillMaxSize().blur(60.dp) else Modifier.fillMaxSize()
-            Image(art.asImageBitmap(), null, m, contentScale = ContentScale.Crop, alpha = if (Build.VERSION.SDK_INT >= 31) 0.35f else 0.12f)
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(th.top.copy(alpha = 0.55f), th.bottom.copy(alpha = 0.92f)))))
+        val frost = th.key == "lk:oneui_frost"   // 0.9.18 One UI Kính Mờ Theo Ảnh Bìa: the cover, blurred, behind everything
+        if ((frost || Prefs.blurBg.value && th.key == "lk:oneui") && art != null) {
+            val m = if (Build.VERSION.SDK_INT >= 31) Modifier.fillMaxSize().blur(if (frost) 48.dp else 60.dp) else Modifier.fillMaxSize()
+            Image(art.asImageBitmap(), null, m, contentScale = ContentScale.Crop, alpha = if (Build.VERSION.SDK_INT >= 31) (if (frost) 0.9f else 0.3f) else (if (frost) 0.35f else 0.12f))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(if (frost) listOf(Color.Black.copy(alpha = 0.30f), Color.Black.copy(alpha = 0.62f))
+                else listOf(th.top.copy(alpha = 0.6f), th.bottom.copy(alpha = 0.94f)))))
         }
         val cover = isCoverScreen()
         val split = foldSplit(maxWidth)

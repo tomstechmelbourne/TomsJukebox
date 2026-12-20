@@ -230,9 +230,7 @@ object SplashFx {
                 nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_UNKNOWN
             if (!preview && (am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL || dnd || Core.playing.value || am.isMusicActive ||
                     am.getStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION) == 0)) return
-            val res = when (kind) { 2 -> com.tomstechsolutions.jukebox.R.raw.splash_vinyl; 3 -> com.tomstechsolutions.jukebox.R.raw.splash_drum; 4 -> com.tomstechsolutions.jukebox.R.raw.splash_bells; 5 -> com.tomstechsolutions.jukebox.R.raw.splash_lion
-                6 -> com.tomstechsolutions.jukebox.R.raw.splash_cassette; 7 -> com.tomstechsolutions.jukebox.R.raw.splash_tune; 8 -> com.tomstechsolutions.jukebox.R.raw.splash_dantranh
-                9 -> com.tomstechsolutions.jukebox.R.raw.splash_guitar; 10 -> com.tomstechsolutions.jukebox.R.raw.splash_amp; else -> com.tomstechsolutions.jukebox.R.raw.splash_warm }
+            val res = com.tomstechsolutions.jukebox.R.raw.splash_warm   // 0.9.18: one short opening sound (the others were removed to keep the app light)
             player?.release()
             val attrs = android.media.AudioAttributes.Builder().setUsage(if (preview) android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION else android.media.AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()

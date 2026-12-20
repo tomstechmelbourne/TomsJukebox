@@ -59,10 +59,10 @@ object MoreNav {
     data class Group(val id: String, val en: String, val vi: String, val subEn: String, val subVi: String, val icon: ImageVector, val colour: Color, val keys: List<String>)
 
     val groups = listOf(
-        Group("look", "Look", "Giao Diện", "Look, buttons, 3D, opening animation", "Giao diện, nút, 3D, mở app", Icons.Rounded.Palette, Color(0xFFF28C38),
-            listOf("Giao Diện", "Giao Diện 3D", "Hiệu Ứng Mở App", "Hiệu Ứng Thanh Điều Hướng")),
-        Group("lock", "Lock Screen & Standby", "Màn Hình Khoá & Màn Hình Chờ", "Lock screen, standby on the charger, widgets", "Màn hình khoá, màn hình chờ khi sạc, widget",
-            Icons.Rounded.Lock, Color(0xFF4F8EF7), listOf("Màn Hình Khoá", "Thanh Phát Màn Hình Khoá", "Màn Hình Chờ Khi Sạc", "Widget Màn Hình Chính")),
+        Group("look", "Look", "Giao Diện", "4 One UI looks, music bar colour, waves", "4 giao diện One UI, màu thanh nhạc, sóng nhạc", Icons.Rounded.Palette, Color(0xFFF28C38),
+            listOf("Giao Diện", "Hiệu Ứng Thanh Điều Hướng")),
+        Group("lock", "Lock Screen & Standby", "Màn Hình Khoá & Màn Hình Chờ", "Lock screen, standby, Moon & Sun, widgets", "Màn hình khoá, màn hình chờ, Trăng & Mặt Trời, widget",
+            Icons.Rounded.Lock, Color(0xFF4F8EF7), listOf("Màn Hình Khoá", "Màn Hình Chờ Khi Sạc", "Trăng & Mặt Trời", "Widget Màn Hình Chính")),
         Group("edge", "Edge Lighting", "Ánh Sáng Viền", "Edge lighting, edge for other apps", "Viền chạy theo nhạc, viền theo app khác", Icons.Rounded.AutoAwesome, Color(0xFFA06CF0),
             listOf("Ánh Sáng Chạy Viền", "Viền Theo Nhạc App Khác")),
         Group("play", "Listening & Playback", "Nghe & Phát", "Sleep timer, gestures, lists, sound output, prayer times", "Hẹn giờ, cử chỉ, danh sách, loa, Giờ Kinh",
@@ -78,7 +78,8 @@ object MoreNav {
 
     /** English names and extra search words for each section (searched without accents). */
     private val words = mapOf(
-        "Giao Diện" to "look theme skin colour mau nut button thanh phat", "Giao Diện 3D" to "3d cover bia dia than cd album lat bia chuyen trang",
+        "Giao Diện" to "look theme one ui toi sang kinh mo den tuyen colour mau thanh nhac song wave",
+        "Trăng & Mặt Trời" to "moon sun trang mat troi nasa 3d tuan trang moc lan", "Giao Diện 3D" to "3d cover bia dia than cd album lat bia chuyen trang",
         "Hiệu Ứng Mở App" to "opening animation splash sound am thanh", "Hiệu Ứng Thanh Điều Hướng" to "bottom bar effects tab",
         "Màn Hình Khoá" to "lock screen now bar khoa", "Thanh Phát Màn Hình Khoá" to "lock screen bar trong suot", "Màn Hình Chờ Khi Sạc" to "standby charging clock face dong ho sac",
         "Widget Màn Hình Chính" to "home screen widgets", "Ánh Sáng Chạy Viền" to "edge lighting vien sang", "Viền Theo Nhạc App Khác" to "edge other apps spotify youtube",
@@ -179,7 +180,7 @@ private fun MoreList(act: MainActivity, th: JTheme, onAbout: () -> Unit, onLog: 
 
 private fun sectionName(vi: String): String {
     val en = mapOf("Giao Diện" to "Look", "Giao Diện 3D" to "3D Looks", "Hiệu Ứng Mở App" to "Opening Animation", "Hiệu Ứng Thanh Điều Hướng" to "Bottom Bar Effects",
-        "Màn Hình Khoá" to "Lock Screen", "Thanh Phát Màn Hình Khoá" to "Lock Screen Bar", "Màn Hình Chờ Khi Sạc" to "Standby While Charging", "Widget Màn Hình Chính" to "Home Screen Widgets",
+        "Màn Hình Khoá" to "Lock Screen", "Trăng & Mặt Trời" to "Moon & Sun", "Thanh Phát Màn Hình Khoá" to "Lock Screen Bar", "Màn Hình Chờ Khi Sạc" to "Standby While Charging", "Widget Màn Hình Chính" to "Home Screen Widgets",
         "Ánh Sáng Chạy Viền" to "Edge Lighting", "Viền Theo Nhạc App Khác" to "Edge Lighting For Other Music Apps", "Hẹn Giờ Và Lái Xe" to "Sleep Timer And Driving",
         "Cử Chỉ Và Điện Thoại" to "Gestures And Phone", "Âm Thanh Ra" to "Sound Output", "Danh Sách" to "Lists", "Tiện Ích Thư Viện" to "Library Helpers", "Bài Đã Ẩn" to "Hidden Songs",
         "Lời Bài Hát Nổi" to "Floating Lyrics", "Podcast" to "Podcast", "Thánh Ca & Giờ Kinh" to "Hymns & Prayer Times", "Điện Thoại Gập (Galaxy Z Fold)" to "Foldable Phones (Galaxy Z Fold)",
