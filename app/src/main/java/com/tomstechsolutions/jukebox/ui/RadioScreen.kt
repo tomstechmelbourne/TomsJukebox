@@ -106,7 +106,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { SearchBox(query, t("Search any station worldwide", "Tìm đài bất kỳ trên thế giới"), th) { query = it } }
+            Box(Modifier.weight(1f)) { SearchBox(query, t("Search stations worldwide", "Tìm đài trên thế giới"), th) { query = it } }
             Box(Modifier.padding(start = 6.dp)) { ViewToggle(Prefs.radioGrid.value, th) { Prefs.radioGrid.value = it } }
         }
         if (query.length >= 3) Btn(t("Search online", "Tìm trên mạng") + " \"$query\"", th, Gl.search, primary = true) {
@@ -308,11 +308,11 @@ object RadioNav { val filter = mutableStateOf<String?>(null); val suggest = muta
 
 /** 0.9.16 (Tom's Car #486): a group title as an orange band across the list, with the number of stations on the right. */
 @Composable
-fun GroupBand(title: String, count: Int, th: JTheme, onMore: (() -> Unit)?) {
+fun GroupBand(title: String, count: Int, th: JTheme, onMore: (() -> Unit)?, unit: String = t("stations", "đài")) {
     Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFFBB040))
         .then(if (onMore != null) Modifier.clickable { onMore() } else Modifier).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Color(0xFF2A1A00), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        Text("$count " + t("stations", "đài") + if (onMore != null) "  ›" else "", color = Color(0xFF2A1A00), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(title, color = Color(0xFF2A1A00), fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, modifier = Modifier.weight(1f))
+        Text("$count $unit" + if (onMore != null) "  ›" else "", color = Color(0xFF2A1A00), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
     }
 }
 

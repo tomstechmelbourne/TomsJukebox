@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +28,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -120,6 +127,10 @@ fun PodcastScreen(th: JTheme) {
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Map<String, Podcast>>(emptyMap()) }
     var tick by remember { mutableStateOf(0) }
+    var filter by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("HOME") }
+    var filterOpen by remember { mutableStateOf(false) }
+    var onlyNew by remember { mutableStateOf(false) }
+    var sortAz by remember { mutableStateOf(false) }
     @Suppress("UNUSED_VARIABLE") val subsKey = Prefs.podcasts.state.value + Prefs.podHidden.state.value + Prefs.podNotify.state.value + Prefs.podAutoDl.state.value + tick
     val subs = Podcasts.subscribed()
 
@@ -145,7 +156,7 @@ fun PodcastScreen(th: JTheme) {
             PodcastNav.openQuery.value = ""
             busy = true
             val r = try { Podcasts.search(q) } catch (_: Exception) { emptyList() }
-            results = r; busy = false
+            results = r; busy = false; filter = "RESULTS"
             r.firstOrNull { it.title.contains("SBS", true) && it.title.contains("Viet", true) }?.let { open = it }
         }
     }
@@ -193,66 +204,85 @@ fun PodcastScreen(th: JTheme) {
             IconBtn(Gl.close, th.text) { selecting = false; selected = emptyMap() }
         } else BigTitle("Podcast", th, collapse.hidden)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { SearchBox(query, t("Search podcasts (e.g. SBS Vietnamese)", "Tìm podcast (vd. SBS Tiếng Việt)"), th) { query = it } }
+            Box(Modifier.weight(1f)) { SearchBox(query, t("Search podcasts", "Tìm podcast"), th) { query = it } }
             Box(Modifier.padding(start = 6.dp)) { ViewToggle(Prefs.podGrid.value, th) { Prefs.podGrid.value = it } }
         }
-        if (query.length >= 2) Btn(t("Search", "Tìm"), th, Gl.search, primary = true) {
-            busy = true
+        if (query.length >= 2) Btn(t("Search", "Tìm") + " \"$query\"", th, Gl.search, primary = true) {
+            busy = true; filter = "RESULTS"
             scope.launch { results = try { Podcasts.search(query) } catch (_: Exception) { msg = t("Can't search right now.", "Hiện chưa tìm được."); emptyList() }; busy = false }
+        }
+        // 0.9.18 (Tom 21/12): laid out like Radio – a row of chips, orange group bands "group · N kênh", one channel per row with ☆ and ▶
+        val chips = listOf("HOME" to t("For You", "Tổng Hợp"), "FOLLOW" to "★ " + t("Following", "Đang Theo Dõi")) +
+            PodcastGroups.list.map { g -> g.key to g.name } +
+            listOf("TOPAU" to t("Top In Australia", "Top Úc"), "TOPVN" to t("Top In Vietnam", "Top Việt Nam")) +
+            topics.map { (en, vi, _) -> "T:" + t(en, vi) to t(en, vi) }
+        Box(Modifier.padding(bottom = 4.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                FilterButton((if (onlyNew) 1 else 0) + (if (sortAz) 1 else 0), th) { filterOpen = true }
+                chips.forEach { (k, n) -> SubTab(n, filter == k, th) { filter = k } }
+                if (results.isNotEmpty()) SubTab(t("Results", "Kết Quả"), filter == "RESULTS", th) { filter = "RESULTS" }
+                Spacer(Modifier.width(24.dp))
+            }
+            Box(Modifier.align(Alignment.CenterEnd).width(28.dp).height(32.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, th.top))))
         }
         if (busy) Text(t("Searching…", "Đang tìm…"), color = th.muted)
         if (msg.isNotBlank()) Text(msg, color = th.muted, fontSize = 12.sp)
         val selKeys = selected.keys
-        LazyColumn(verticalArrangement = Rows, modifier = Modifier.nestedScroll(collapseConnection(collapse))) {
-            if (results.isNotEmpty()) item { SectionTitle(t("Results", "Kết Quả"), th) }
-            items(results) { r -> Row2(r.title, r.author, th, selected = key(r) in selKeys, leading = { Cover(r.image, 0, RowSize.cover(), th) }, onLong = { longPress(r) }) { tap(r) } }
-            // 0.9.13: Đang Nghe Dở (bar shows how far, "còn 16 phút"), then Tập Mới, then Đang Theo Dõi
-            val resume = Core.resumeEpisodes().filter { e -> PodStore.pos(e.url) > 0 && !PodStore.played(e.url) && matches(query, e.title, e.podcast) }.take(5)
-            if (resume.isNotEmpty() && results.isEmpty()) {
-                item { GroupTitle(t("In Progress", "Đang Nghe Dở"), th) }
-                items(resume, key = { "r_" + it.url }) { e ->
-                    val pos = PodStore.pos(e.url); val total = e.durationS * 1000
-                    SwipeRow(t("Played", "Đã Nghe"), onRight = null, onLeft = { PodStore.setPlayed(e.url, true); tick++ }) {
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { Core.playEpisode(e) }.padding(horizontal = 6.dp, vertical = RowSize.pad()), verticalAlignment = Alignment.CenterVertically) {
-                            Cover(e.image, 0, RowSize.cover(), th)
-                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                                Text(e.title, color = th.text, fontSize = RowSize.title(), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(e.podcast, color = th.muted, fontSize = RowSize.sub(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                if (total > 0) Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x26FFFFFF))) {
-                                    Box(Modifier.fillMaxWidth((pos.toFloat() / total).coerceIn(0f, 1f)).height(3.dp).background(th.accent)) }
-                            }
-                            Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 6.dp)) {
-                                if (total > pos) Text(t("${(total - pos) / 60000} min left", "còn ${(total - pos) / 60000}'"), color = th.muted, fontSize = 11.sp)
-                                Text("▶", color = th.text, fontSize = 16.sp)
-                            }
-                        }
+        val newFeeds = Prefs.podNew.value.split('\n').filter { it.isNotBlank() }.toSet()
+        fun shape(l: List<Podcast>): List<Podcast> = l.filter { !PodStore.hidden(it) && matches(if (filter == "RESULTS") "" else query, it.title, it.author) && (!onlyNew || it.feed in newFeeds) }
+            .let { if (sortAz) it.sortedBy { p0 -> norm(p0.title) } else it }
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).nestedScroll(collapseConnection(collapse))) {
+            val grid = Prefs.podGrid.value
+            val cols = if (grid) GridCells.Adaptive(if (maxWidth >= 600.dp) 120.dp else 100.dp) else GridCells.Adaptive(if (maxWidth >= 600.dp) 300.dp else maxWidth)
+            LazyVerticalGrid(cols, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(if (grid) 10.dp else 0.dp)) {
+                fun section(title: String, l0: List<Podcast>, more: String? = null, max: Int = Int.MAX_VALUE) {
+                    val l = shape(l0); if (l.isEmpty()) return
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "h_$title") { GroupBand(title, l.size, th, if (more != null && l.size > max) ({ filter = more }) else null, t("channels", "kênh")) }
+                    items(l.take(max), key = { "$title|" + key(it) }) { c ->
+                        ChannelItem(c, th, grid, key(c) in selKeys, c.feed in newFeeds, subs.any { it.feed == c.feed && c.feed.isNotBlank() },
+                            onTap = { tap(c) }, onLong = { longPress(c) },
+                            onFollow = { scope.launch { val r = try { Podcasts.resolve(c) } catch (_: Exception) { c }; if (r.feed.isNotBlank()) { val was = subs.any { it.feed == r.feed }; Podcasts.toggle(r)
+                                Snack.show(if (was) t("Unfollowed", "Đã bỏ theo dõi") else t("Following", "Đã theo dõi")) { scope.launch { Podcasts.toggle(r) } } } } },
+                            onPlay = { latest(c) { Core.playEpisode(it) } })
                     }
                 }
+                when {
+                    filter == "RESULTS" -> section(t("Results", "Kết Quả"), results)
+                    filter == "FOLLOW" -> {
+                        if (subs.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text(t("Search above or tap ☆ on a channel to follow it.", "Tìm ở trên hoặc bấm ☆ trên một kênh để theo dõi."), color = th.muted, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp)) }
+                        section(t("Following", "Đang Theo Dõi"), subs)
+                    }
+                    filter == "TOPAU" -> section(t("Top In Australia", "Top Úc"), topAu)
+                    filter == "TOPVN" -> section(t("Top In Vietnam", "Top Việt Nam"), topVn)
+                    filter.startsWith("T:") -> section(filter.removePrefix("T:"), byTopic[filter.removePrefix("T:")] ?: emptyList())
+                    filter != "HOME" -> PodcastGroups.list.firstOrNull { it.key == filter }?.let { g -> section(g.name, groups[g.key] ?: emptyList()) }
+                    else -> {
+                        // Tổng Hợp: everything stacked downwards, no sideways rows
+                        val resume = Core.resumeEpisodes().filter { e -> PodStore.pos(e.url) > 0 && !PodStore.played(e.url) && matches(query, e.title, e.podcast) }.take(5)
+                        if (resume.isNotEmpty()) {
+                            item(span = { GridItemSpan(maxLineSpan) }, key = "h_resume") { GroupBand(t("In Progress", "Đang Nghe Dở"), resume.size, th, null, t("episodes", "tập")) }
+                            items(resume, key = { "r_" + it.url }, span = { GridItemSpan(maxLineSpan) }) { e -> ResumeRow(e, th) { PodStore.setPlayed(e.url, true); tick++ } }
+                        }
+                        section(t("New Episodes", "Tập Mới"), subs.filter { it.feed in newFeeds })
+                        section(t("Following", "Đang Theo Dõi"), subs, "FOLLOW", 6)
+                        PodcastGroups.list.forEach { g -> section(g.name, groups[g.key] ?: emptyList(), g.key, 4) }
+                        section(t("You Might Like", "Có Thể Tom Thích"), mayLike, null, 4)
+                        section(t("Top In Australia", "Top Úc"), topAu, "TOPAU", 4)
+                        section(t("Top In Vietnam", "Top Việt Nam"), topVn, "TOPVN", 4)
+                        byTopic.forEach { (name, l) -> section(name, l, "T:$name", 4) }
+                    }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(30.dp)) }
             }
-            val newFeeds = Prefs.podNew.value.split('\n').filter { it.isNotBlank() }.toSet()
-            val withNew = subs.filter { it.feed in newFeeds && matches(query, it.title, it.author) }
-            if (withNew.isNotEmpty() && results.isEmpty()) {
-                item { GroupTitle(t("New Episodes", "Tập Mới"), th) }
-                items(withNew, key = { "n_" + key(it) }) { s -> Row2(s.title, t("New episode – tap to open", "Có tập mới – bấm để mở"), th, leading = { Cover(s.image, 0, RowSize.cover(), th) },
-                    trailing = { Text("●", color = SKY, fontSize = 14.sp, modifier = Modifier.padding(end = 6.dp)) }, onLong = { longPress(s) }) { tap(s) } }
-            }
-            item { GroupTitle(t("Following", "Đang Theo Dõi"), th) }
-            val subsShown = subs.filter { matches(query, it.title, it.author) }
-            if (subs.isEmpty()) item { Text(t("Search above or long-press a channel below, then tap Follow.", "Tìm ở trên hoặc nhấn giữ một kênh bên dưới, rồi chọn Theo Dõi."), color = th.muted, fontSize = 13.sp) }
-            if (Prefs.podGrid.value) item { CoverRow("", subsShown, th, selKeys, ::longPress, ::tap) }
-            else items(subsShown) { s -> Row2(s.title, listOfNotNull(s.author.ifBlank { null }, if (PodStore.notifyOn(s)) t("alerts on", "báo tập mới") else null, if (PodStore.autoDlOn(s)) t("auto download", "tự tải") else null).joinToString(" · "), th,
-                selected = key(s) in selKeys, leading = { Cover(s.image, 0, RowSize.cover(), th) }, onLong = { longPress(s) }) { tap(s) } }
-            PodcastGroups.list.forEach { g -> item(key = "g_" + g.key) { CoverRow(g.name, groups[g.key] ?: emptyList(), th, selKeys, ::longPress, ::tap) } }
-            item { CoverRow(t("You Might Like", "Có Thể Tom Thích"), mayLike, th, selKeys, ::longPress, ::tap) }
-            item { CoverRow(t("Top In Australia", "Top Úc"), topAu, th, selKeys, ::longPress, ::tap) }
-            item { CoverRow(t("Top In Vietnam", "Top Việt Nam"), topVn, th, selKeys, ::longPress, ::tap) }
-            byTopic.forEach { (name, l) -> item(key = name) { CoverRow(name, l, th, selKeys, ::longPress, ::tap) } }
-            val hid = PodStore.hiddenList()
-            if (hid.isNotEmpty()) item {
-                SectionTitle(t("Hidden Channels", "Kênh Đã Ẩn") + " (${hid.size})", th)
-                FlowRow { hid.forEach { h -> Chip("↺ " + h.title.take(28), false, th) { PodStore.unhide(h.title); tick++ } } }
-            }
-            item { Spacer(Modifier.height(30.dp)) }
+        }
+    }
+    if (filterOpen) OneSheet(t("Filter & Sort", "Lọc & Sắp Xếp"), th, { filterOpen = false }) {
+        SwitchRow(t("Only Channels With New Episodes", "Chỉ Kênh Có Tập Mới"), th, onlyNew) { onlyNew = it }
+        SwitchRow(t("Sort A–Z", "Xếp Theo Tên A–Z"), th, sortAz) { sortAz = it }
+        val hid = PodStore.hiddenList()
+        if (hid.isNotEmpty()) {
+            Text(t("Hidden Channels", "Kênh Đã Ẩn") + " (${hid.size})", color = th.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { hid.forEach { h -> Chip("↺ " + h.title, false, th) { PodStore.unhide(h.title); tick++ } } }
         }
     }
 
@@ -429,4 +459,55 @@ private fun menuIcon(label: String): Pair<androidx.compose.ui.graphics.vector.Im
     val t0 = label.trimStart()
     for ((e, ic) in map) if (t0.startsWith(e)) return ic to t0.removePrefix(e).trimStart()
     return null to label
+}
+
+/** 0.9.18: one channel like a station row – cover, name, a small line, ☆ follow, ▶ newest episode. Grid: a cover tile with the name under it. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ChannelItem(p: Podcast, th: JTheme, grid: Boolean, sel: Boolean, isNew: Boolean, following: Boolean,
+                        onTap: () -> Unit, onLong: () -> Unit, onFollow: () -> Unit, onPlay: () -> Unit) {
+    if (grid) {
+        Column(Modifier.clip(RoundedCornerShape(14.dp)).border(if (sel) 3.dp else 0.dp, if (sel) th.accent else Color.Transparent, RoundedCornerShape(14.dp))
+            .combinedClickable(onClick = onTap, onLongClick = onLong).padding(4.dp)) {
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) {
+                Cover(p.image, 0, maxWidth, th, 14.dp)
+                if (isNew) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(10.dp).clip(RoundedCornerShape(5.dp)).background(SKY))
+            }
+            Text(p.title, color = th.text, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.padding(top = 4.dp))
+        }
+        return
+    }
+    val sub = listOfNotNull(p.author.ifBlank { null }, if (isNew) t("new episode", "có tập mới") else null,
+        if (PodStore.notifyOn(p)) t("alerts on", "báo tập mới") else null, if (PodStore.autoDlOn(p)) t("auto download", "tự tải") else null).joinToString(" · ")
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (sel) th.accent.copy(alpha = 0.18f) else Color.Transparent)
+        .combinedClickable(onClick = onTap, onLongClick = onLong).padding(horizontal = 6.dp, vertical = RowSize.pad()), verticalAlignment = Alignment.CenterVertically) {
+        Cover(p.image, 0, RowSize.cover(), th)
+        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Text(p.title, color = th.text, fontSize = RowSize.title(), lineHeight = (RowSize.title().value + 4).sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+            if (sub.isNotBlank()) Text(sub, color = if (isNew) SKY else th.muted, fontSize = RowSize.sub(), lineHeight = (RowSize.sub().value + 4).sp, maxLines = 2)
+        }
+        IconBtn(if (following) Gl.starFull else Gl.star, if (following) th.accent else th.muted, 20.dp, pad = 6.dp) { onFollow() }
+        IconBtn(Gl.play, th.text, 24.dp, pad = 6.dp) { onPlay() }
+    }
+}
+
+/** Đang Nghe Dở: how far, "còn 16 phút", swipe left = played. */
+@Composable
+private fun ResumeRow(e: Episode, th: JTheme, onPlayed: () -> Unit) {
+    val pos = PodStore.pos(e.url); val total = e.durationS * 1000
+    SwipeRow(t("Played", "Đã Nghe"), onRight = null, onLeft = onPlayed) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { Core.playEpisode(e) }.padding(horizontal = 6.dp, vertical = RowSize.pad()), verticalAlignment = Alignment.CenterVertically) {
+            Cover(e.image, 0, RowSize.cover(), th)
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text(e.title, color = th.text, fontSize = RowSize.title(), lineHeight = (RowSize.title().value + 4).sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                Text(e.podcast, color = th.muted, fontSize = RowSize.sub(), maxLines = 1, modifier = Modifier.basicMarquee())
+                if (total > 0) Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(th.muted.copy(alpha = 0.25f))) {
+                    Box(Modifier.fillMaxWidth((pos.toFloat() / total).coerceIn(0f, 1f)).height(3.dp).background(th.accent)) }
+            }
+            Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 6.dp)) {
+                if (total > pos) Text(t("${(total - pos) / 60000} min left", "còn ${(total - pos) / 60000}'"), color = th.muted, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                IconBtn(Gl.play, th.text, 22.dp, pad = 4.dp) { Core.playEpisode(e) }
+            }
+        }
+    }
 }
