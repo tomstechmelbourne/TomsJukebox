@@ -150,7 +150,7 @@ object Core {
             "podcast" -> "Podcast"
             else -> tr?.mime?.substringAfter('/')?.uppercase()?.replace("MPEG", "MP3")?.replace("X-FLAC", "FLAC") ?: ""
         }
-        if (Prefs.eqAutoGenre.value && (q?.kind == "radio" || q?.kind == "podcast") && Prefs.eqPreset.value != "voice") applyPreset("voice")
+        if (Prefs.eqAutoGenre.value && (q?.kind == "radio" || q?.kind == "podcast") && Prefs.eqPreset.value != "clear") applyPreset("clear")
         if (Prefs.eqAutoGenre.value && tr != null && tr.genre.isNotBlank()) {
             EqPresets.forGenre(tr.genre)?.let { k -> if (k != Prefs.eqPreset.value) applyPreset(k) }
         }

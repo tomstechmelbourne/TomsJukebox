@@ -15,38 +15,35 @@ data class EqPreset(val key: String, val en: String, val vi: String, val gains: 
 object EqPresets {
     val FREQS = intArrayOf(31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
     private fun g(vararg v: Number) = FloatArray(10) { v[it].toFloat() }
+    /** 0.9.18 (Tom 21/12): like Samsung One UI – few but effective. Tự Chỉnh holds the sliders and Tom's own saved styles. */
     val builtIn = listOf(
-        EqPreset("flat", "Flat", "Phẳng", g(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
-        EqPreset("rock", "Rock", "Rock", g(5, 4, 3, 1, -1, -1, 1, 3, 4, 5)),
-        EqPreset("pop", "Pop", "Pop", g(-1, 1, 3, 4, 3, 1, -1, -1, 1, 2)),
-        EqPreset("jazz", "Jazz", "Jazz", g(3, 2, 1, 2, -1, -1, 0, 1, 2, 3)),
-        EqPreset("classical", "Classical", "Cổ Điển", g(4, 3, 2, 1, -1, -1, 0, 2, 3, 4)),
-        EqPreset("bass", "Bass Boost", "Tăng Bass", g(7, 6, 5, 3, 1, 0, 0, 0, 0, 0)),
-        EqPreset("treble", "Treble Boost", "Tăng Treble", g(0, 0, 0, 0, 0, 1, 2, 4, 6, 7)),
-        EqPreset("vocal", "Vocal", "Giọng Hát", g(-2, -2, -1, 1, 3, 4, 4, 2, 0, -1)),
-        EqPreset("bolero", "Bolero", "Bolero", g(2, 2, 1, 1, 2, 3, 3, 2, 1, 1)),
-        EqPreset("dance", "Dance", "Dance", g(6, 5, 2, 0, 0, -2, -1, 2, 4, 4)),
-        EqPreset("hiphop", "Hip-Hop", "Hip-Hop", g(6, 5, 2, 3, -1, -1, 1, 0, 2, 3)),
-        EqPreset("acoustic", "Acoustic", "Acoustic", g(3, 3, 2, 1, 1, 1, 2, 3, 2, 1)),
-        EqPreset("piano", "Piano", "Piano", g(2, 1, 0, 2, 3, 1, 3, 4, 2, 2)),
-        EqPreset("electronic", "Electronic", "Điện Tử", g(5, 4, 1, 0, -2, 2, 1, 1, 4, 5)),
-        EqPreset("cailuong", "Cải Lương / Folk", "Cải Lương / Dân Ca", g(0, 1, 1, 2, 3, 3, 2, 3, 2, 0)),
-        EqPreset("headphones", "Headphones", "Tai Nghe", g(4, 3, 1, 0, -1, 0, 1, 2, 3, 2)),
-        EqPreset("laptop", "Small Speakers", "Loa Laptop", g(-4, -2, 2, 4, 3, 2, 2, 3, 2, 1)),
-        EqPreset("night", "Late Night", "Đêm Khuya", g(-3, -2, -1, 0, 1, 2, 2, 1, -1, -3)),
-        EqPreset("bass_light", "Light Bass", "Bass Nhẹ", g(3, 3, 2, 1, 0, 0, 0, 0, 0, 0)),
-        EqPreset("bass_super", "Super Bass", "Siêu Bass", g(10, 9, 7, 4, 1, 0, 0, 0, 0, 0)),
-        EqPreset("bass_cut", "Less Bass", "Giảm Bass", g(-6, -5, -4, -2, 0, 0, 0, 0, 0, 0)),
-        EqPreset("treble_light", "Light Treble", "Treble Nhẹ", g(0, 0, 0, 0, 0, 0, 1, 2, 3, 3)),
-        EqPreset("treble_super", "Super Treble", "Siêu Treble", g(0, 0, 0, 0, 0, 1, 3, 6, 8, 9)),
-        EqPreset("treble_cut", "Less Treble", "Giảm Treble", g(0, 0, 0, 0, 0, 0, -1, -3, -5, -6)),
-        EqPreset("vshape", "Bass + Treble", "Bass + Treble", g(7, 6, 3, 0, -2, -2, 0, 3, 6, 7)),
-        EqPreset("loud", "Louder", "Tăng Âm Lượng", g(1, 1, 0, 0, 0, 0, 0, 0, 1, 1)),
-        EqPreset("voice", "Clear Voice", "Rõ Giọng Nói", g(-4, -3, -1, 1, 4, 5, 5, 3, 0, -2)),
-        EqPreset("car", "In The Car", "Trong Xe Hơi", g(5, 4, 2, 0, -1, 0, 2, 3, 3, 2)),
-        EqPreset("bt_speaker", "Bluetooth Speaker", "Loa Bluetooth", g(5, 4, 3, 2, 0, 0, 1, 2, 2, 1)),
-        EqPreset("hall", "Concert Hall", "Hội Trường", g(3, 2, 1, 0, 1, 2, 3, 3, 4, 4)),
+        EqPreset("flat", "Balanced", "Cân Bằng", g(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+        EqPreset("bass", "Bass Boost", "Tăng Bass", g(6, 5, 4, 2, 0, 0, 0, 0, 0, 0)),
+        EqPreset("clear", "Clear", "Rõ Tiếng", g(-3, -2, -1, 1, 3, 4, 4, 3, 1, 0)),
+        EqPreset("dynamic", "Dynamic", "Sống Động", g(5, 4, 2, 0, -1, -1, 1, 3, 4, 5)),
+        EqPreset("smooth", "Smooth", "Êm Dịu", g(2, 2, 1, 0, 0, -1, -2, -2, -3, -4)),
+        EqPreset("treble", "Treble Boost", "Tăng Treble", g(0, 0, 0, 0, 0, 1, 2, 4, 5, 6)),
     )
+    /** One line under the chosen style (Samsung shows a short description). */
+    fun describe(key: String): String = when (key) {
+        "flat" -> t("The original sound, nothing added or taken away.", "Âm thanh gốc, không thêm bớt.")
+        "bass" -> t("Deeper, fuller low notes – good for pop, dance and the car.", "Tiếng trầm dày, chắc hơn – hợp nhạc trẻ, nhạc sàn và nghe trong xe.")
+        "clear" -> t("Voices stand out – singing, talk radio, podcasts, bolero, cải lương.", "Giọng hát, giọng nói rõ hơn – hợp radio, podcast, bolero, cải lương.")
+        "dynamic" -> t("Bass and treble up together for a lively sound – rock, EDM, hip-hop.", "Bass và treble cùng tăng, nghe sôi động – hợp rock, EDM, hip-hop.")
+        "smooth" -> t("Soft on the ears for long or late-night listening – jazz, piano, classical.", "Dịu tai, nghe lâu hay nghe ban đêm không mệt – hợp jazz, piano, nhạc cổ điển.")
+        "treble" -> t("Brighter, clearer high notes – acoustic guitar, strings, small earphones.", "Tiếng cao trong và sáng hơn – hợp guitar mộc, đàn dây, tai nghe nhỏ.")
+        else -> t("Your own setting: move each band, or save it as your own style.", "Tom tự chỉnh: kéo từng dải theo ý mình, hoặc lưu thành kiểu riêng.")
+    }
+    /** Styles that were removed in 0.9.18 → the nearest new one. */
+    fun migrate(old: String): String = when (old) {
+        "flat", "bass", "clear", "dynamic", "smooth", "treble", "manual" -> old
+        "bass_light", "bass_super", "headphones" -> "bass"
+        "vocal", "bolero", "cailuong", "voice", "laptop" -> "clear"
+        "rock", "pop", "dance", "hiphop", "electronic", "vshape", "loud", "car", "bt_speaker", "hall" -> "dynamic"
+        "jazz", "classical", "acoustic", "piano", "night", "treble_cut" -> "smooth"
+        "treble_light", "treble_super", "bass_cut" -> "treble"
+        else -> if (old.startsWith("c:")) old else "flat"
+    }
 
     fun custom(): List<EqPreset> = try {
         val o = JSONObject(Prefs.eqCustom.value.ifBlank { "{}" })
@@ -67,18 +64,11 @@ object EqPresets {
     fun forGenre(genre: String): String? {
         val g = genre.lowercase()
         return when {
-            "rock" in g || "metal" in g -> "rock"
-            "hip" in g || "rap" in g -> "hiphop"
-            "dance" in g || "edm" in g || "house" in g -> "dance"
-            "electr" in g || "techno" in g || "trance" in g -> "electronic"
-            "jazz" in g || "blues" in g -> "jazz"
-            "classic" in g || "opera" in g -> "classical"
-            "acoustic" in g || "folk" in g -> "acoustic"
-            "piano" in g -> "piano"
-            "bolero" in g || "trữ tình" in g || "tru tinh" in g -> "bolero"
-            "cải lương" in g || "cai luong" in g || "dân ca" in g -> "cailuong"
-            "ballad" in g || "vocal" in g -> "vocal"
-            "pop" in g -> "pop"
+            "rock" in g || "metal" in g || "hip" in g || "rap" in g || "dance" in g || "edm" in g || "house" in g || "electr" in g || "techno" in g || "trance" in g -> "dynamic"
+            "jazz" in g || "blues" in g || "classic" in g || "opera" in g || "piano" in g || "instrumental" in g || "hòa tấu" in g || "hoa tau" in g -> "smooth"
+            "bolero" in g || "trữ tình" in g || "tru tinh" in g || "cải lương" in g || "cai luong" in g || "dân ca" in g || "ballad" in g || "vocal" in g -> "clear"
+            "acoustic" in g || "folk" in g -> "treble"
+            "pop" in g -> "bass"
             else -> null
         }
     }

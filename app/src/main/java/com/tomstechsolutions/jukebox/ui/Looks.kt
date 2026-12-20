@@ -200,6 +200,9 @@ object Migrate0917 {
             if (Looks.byId(Prefs.look.value) == null || Looks.theme(Prefs.theme.value) == null) Looks.apply("lk:oneui")
             Prefs.lookSeasonAuto.value = false; Prefs.lookSeasonApplied.value = ""
             if (Prefs.playerStyle.value != "samsung") Prefs.playerStyle.value = "samsung"
+            // 0.9.18: the 31 old sound styles → the nearest of the 6 Samsung ones (Tom's own saved styles stay, under Tự Chỉnh)
+            val eqk = Prefs.eqPreset.value; val eqn = com.tomstechsolutions.jukebox.playback.EqPresets.migrate(eqk)
+            if (eqn != eqk) com.tomstechsolutions.jukebox.playback.Core.applyPreset(eqn)
             // 0.9.18: Hiệu Ứng Mở App is fixed to Nhoè Rồi Nét (orange) with the one warm sound
             if (Prefs.splashStyle.value != 0) Prefs.splashStyle.value = 0
             if (Prefs.splashSound.value != 0 && Prefs.splashSound.value != 1) Prefs.splashSound.value = 1

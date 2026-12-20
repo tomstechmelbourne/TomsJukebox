@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -69,14 +70,24 @@ fun EqScreen(act: MainActivity, th: JTheme) {
             if (bands in 1..9) Text(t("This phone has $bands sound bands; the 10 sliders are spread over them.",
                 "Điện thoại này có $bands dải âm; 10 thanh được chia đều lên các dải đó."), color = th.muted, fontSize = 11.sp)
         }
-        SectionTitle(t("Presets", "Kiểu Âm Thanh"), th)
-        FlowRow { EqPresets.all().forEach { p -> Chip(p.name, Prefs.eqPreset.value == p.key, th) { Core.applyPreset(p.key) } } }
-        Row {
-            Btn(t("Save As My Preset…", "Lưu Thành Kiểu Riêng…"), th, Gl.plus) { saving = true }
-            Btn(t("Reset", "Về Phẳng"), th) { Core.applyPreset("flat") }
+        SectionTitle(t("Sound Style", "Kiểu Âm Thanh"), th)
+        // 0.9.18 (Tom 21/12): Samsung's seven – Cân Bằng · Tăng Bass · Rõ Tiếng · Sống Động · Êm Dịu · Tăng Treble · Tự Chỉnh, one line describing the chosen one
+        val cur = Prefs.eqPreset.value
+        val manual = cur == "manual" || cur.startsWith("c:")
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            EqPresets.builtIn.forEach { p -> Chip(p.name, cur == p.key, th) { Core.applyPreset(p.key) } }
+            Chip(t("Custom", "Tự Chỉnh"), manual, th) { if (!manual) { Prefs.eqPreset.value = "manual"; com.tomstechsolutions.jukebox.playback.EqRoutes.remember(com.tomstechsolutions.jukebox.App.ctx) } }
         }
+        Text(EqPresets.describe(if (manual) "manual" else cur), color = th.muted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+        if (manual) {
+            val mine = EqPresets.custom()
+            if (mine.isNotEmpty()) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                mine.forEach { p -> Chip(p.name, cur == p.key, th) { Core.applyPreset(p.key) } } }
+            Row { Btn(t("Save As My Style", "Lưu Thành Kiểu Riêng"), th, Gl.plus) { saving = true } }
+        }
+        Row { Btn(t("Back To Balanced", "Về Cân Bằng"), th) { Core.applyPreset("flat") } }
         SwitchRow(t("Choose Automatically By Genre", "Tự Chọn Theo Thể Loại Nhạc"), th, Prefs.eqAutoGenre.value,
-            t("Rock → Rock, Bolero → Bolero, radio/podcast → Clear Voice…", "Rock → Rock, Bolero → Bolero, radio/podcast → Rõ Giọng Nói…")) { Prefs.eqAutoGenre.value = it }
+            t("Rock → Dynamic, jazz → Smooth, bolero and radio/podcast → Clear…", "Rock → Sống Động, jazz → Êm Dịu, bolero và radio/podcast → Rõ Tiếng…")) { Prefs.eqAutoGenre.value = it }
         SectionTitle(t("Quick Bass / Treble", "Bass / Treble Nhanh"), th)
         SliderRow("Bass", th, Prefs.bass.value.toFloat(), -6f..12f, 17, "${Prefs.bass.value} dB") { Prefs.bass.value = it.toInt(); Core.service?.eq?.apply(); com.tomstechsolutions.jukebox.playback.EqRoutes.remember(com.tomstechsolutions.jukebox.App.ctx) }
         SliderRow("Treble", th, Prefs.treble.value.toFloat(), -6f..6f, 11, "${Prefs.treble.value} dB") { Prefs.treble.value = it.toInt(); Core.service?.eq?.apply(); com.tomstechsolutions.jukebox.playback.EqRoutes.remember(com.tomstechsolutions.jukebox.App.ctx) }

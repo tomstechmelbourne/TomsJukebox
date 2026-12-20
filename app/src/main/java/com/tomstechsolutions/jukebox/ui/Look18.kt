@@ -112,7 +112,7 @@ fun LookPage(th: JTheme) {
 @Composable
 private fun LiveBar(th: JTheme) {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (th.light) Color(0xFFE4E7EC) else Color(0xFF0D0F12)).padding(10.dp)) {
-        SamsungBar(Modifier, onOpen = {}, preview = true)
+        SamsungBar(Modifier, preview = true) {}
     }
 }
 

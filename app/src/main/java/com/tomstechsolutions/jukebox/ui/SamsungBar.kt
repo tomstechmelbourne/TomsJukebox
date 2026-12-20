@@ -224,7 +224,7 @@ fun BlockBtn(icon: ImageVector, size: Dp, iconSize: Dp, desc: String, tint: Colo
 
 /** The bar shown under the lists. Tap the words = open Now Playing; long-press = sleep timer; swipe left / right = next / previous (Tom's Car #572). */
 @Composable
-fun SamsungBar(modifier: Modifier = Modifier, onLong: () -> Unit = {}, onOpen: () -> Unit, preview: Boolean = false) {
+fun SamsungBar(modifier: Modifier = Modifier, onLong: () -> Unit = {}, preview: Boolean = false, onOpen: () -> Unit) {
     val ctx = LocalContext.current
     val kind = if (preview) "track" else Core.kind.value.ifBlank { "track" }
     val tn = BarTint.now(); val ink = BarTint.ink()
