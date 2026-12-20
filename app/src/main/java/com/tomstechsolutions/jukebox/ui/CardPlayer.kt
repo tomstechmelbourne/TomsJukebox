@@ -206,7 +206,7 @@ fun LockCard(modifier: Modifier = Modifier) {
             Box(Modifier.fillMaxWidth().height(80.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000)))))
             Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = 10.dp)) {
                 Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = Color.White, fontSize = 20.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.basicMarquee())
-                if (Core.artist.value.isNotBlank()) Text(Core.artist.value, color = Color(0xFFE0E0E0), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (Core.artist.value.isNotBlank()) Text(Core.artist.value, color = Color(0xFFE0E0E0), fontSize = 14.sp, maxLines = 1, modifier = Modifier.basicMarquee())
             }
         }
         Row(Modifier.padding(start = 8.dp, top = 10.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -82,7 +82,7 @@ fun OneSheet(title: String, th: JTheme, onDismiss: () -> Unit, cancel: String? =
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = st, containerColor = dialogSurface(th), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 4.dp).size(36.dp, 4.dp).clip(CircleShape).background(th.muted.copy(alpha = 0.5f))) }) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp)) {
-            if (title.isNotBlank()) Text(title, color = th.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            if (title.isNotBlank()) Text(title, color = th.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2,
                 modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
             Column(Modifier.weight(1f, fill = false).heightIn(max = 620.dp).then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)) { content() }
             if (cancel != null || done != null) Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {

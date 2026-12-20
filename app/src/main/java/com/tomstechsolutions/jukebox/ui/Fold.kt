@@ -1,5 +1,6 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.foundation.basicMarquee
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -162,8 +163,8 @@ fun TabletopScreen(th: JTheme, hingeTopPx: Int, hingeBottomPx: Int) {
                 }
                 Spacer(Modifier.width(20.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = th.text, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (Core.artist.value.isNotBlank()) Text(Core.artist.value, color = th.muted, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = th.text, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 2, modifier = Modifier.basicMarquee())
+                    if (Core.artist.value.isNotBlank()) Text(Core.artist.value, color = th.muted, fontSize = 18.sp, maxLines = 1, modifier = Modifier.basicMarquee())
                 }
             }
         }
@@ -221,7 +222,7 @@ fun StandbyScreen(th: JTheme, onClose: (() -> Unit)?, onSleep: () -> Unit) {
                 Text(SimpleDateFormat(if (com.tomstechsolutions.jukebox.L.vi.value) "EEEE, d 'tháng' M" else "EEEE d MMMM", if (com.tomstechsolutions.jukebox.L.vi.value) Locale("vi") else Locale.ENGLISH).format(now)
                     .replaceFirstChar { it.uppercase() }, color = ink.copy(alpha = 0.7f * dim), fontSize = 20.sp)
                 Spacer(Modifier.height(18.dp))
-                Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = ink.copy(alpha = dim), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = ink.copy(alpha = dim), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.basicMarquee())
                 if (Core.artist.value.isNotBlank()) Text(Core.artist.value, color = ink.copy(alpha = 0.7f * dim), fontSize = 16.sp, maxLines = 1)
             }
             Column(m2, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -237,7 +238,7 @@ fun StandbyScreen(th: JTheme, onClose: (() -> Unit)?, onSleep: () -> Unit) {
                     IconBtn(Gl.next, ink.copy(alpha = dim), 40.dp) { Core.next() }
                 }
                 Spacer(Modifier.height(10.dp))
-                Row {
+                BtnRow {
                     IconBtn(Gl.timer, if (Core.sleepMode.value != "NONE") ORANGE else ink.copy(alpha = 0.8f * dim), 30.dp) { onSleep() }
                     if (onClose != null) IconBtn(Gl.close, ink.copy(alpha = 0.8f * dim), 30.dp) { onClose() }
                 }

@@ -83,7 +83,7 @@ fun ListenAgainRow(act: MainActivity, th: JTheme) {
             Row(Modifier.width(196.dp).clip(RoundedCornerShape(14.dp)).background(th.card).clickable { it2.play() }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (it2.kind == "radio") StationLogo(it2.title, 40.dp) else Cover(it2.image, it2.albumId, 40.dp, th, 10.dp)
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Text(it2.title, color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(it2.title, color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                     Text(it2.sub, color = th.muted, fontSize = 11.sp, maxLines = 1)
                 }
                 Text("▶", color = th.text, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 6.dp))
@@ -114,8 +114,8 @@ fun SongGrid(list: List<Track>, th: JTheme) {
         itemsIndexed(list, key = { _, it -> it.uri }) { i, tr ->
             Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable { Core.playTracks(list, i) }.padding(3.dp)) {
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) { Cover(tr.uri, tr.albumId, maxWidth, th, 12.dp) }
-                Text(tr.title, color = if (tr.uri == Core.uri.value) th.accent else th.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(tr.artist, color = th.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(tr.title, color = if (tr.uri == Core.uri.value) th.accent else th.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                Text(tr.artist, color = th.muted, fontSize = 11.sp, maxLines = 2)
             }
         }
     }

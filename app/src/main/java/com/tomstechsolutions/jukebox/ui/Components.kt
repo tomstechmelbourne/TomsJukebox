@@ -109,8 +109,16 @@ fun Btn(text: String, th: JTheme, icon: Int? = null, primary: Boolean = false, m
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) { G(icon, if (primary) th.onAccent else th.text, 18.dp); Spacer(Modifier.width(8.dp)) }
-        Text(text, color = if (primary) th.onAccent else th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        // 0.9.18: no "…" at the end of a button (it looked like cut words); long words wrap instead of being squeezed
+        Text(text.removeSuffix("…").trimEnd(), color = if (primary) th.onAccent else th.text, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
     }
+}
+
+/** 0.9.18: buttons side by side that move to the next line when there is no room (no squeezed letters). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun BtnRow(content: @Composable () -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) { content() }
 }
 
 @Composable
@@ -168,8 +176,8 @@ fun Row2(title: String, sub: String, th: JTheme, selected: Boolean = false, lead
         leading()
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = if (selected) th.accent else th.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub.isNotBlank()) Text(sub, color = th.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = if (selected) th.accent else th.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+            if (sub.isNotBlank()) Text(sub, color = th.muted, fontSize = 12.sp, maxLines = 2)
         }
         trailing()
     }

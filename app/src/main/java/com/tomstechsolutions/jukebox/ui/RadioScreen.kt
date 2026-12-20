@@ -91,7 +91,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(th.accent.copy(alpha = if (sbsLive) 0.18f else 0.08f))
                 .padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("SBS Tiếng Việt · " + if (sbsLive) t("on air now", "đang phát tiếng Việt") else t("7–9 pm daily", "7–9 giờ tối mỗi ngày"),
-                    color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    color = th.text, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.weight(1f))
                 Text(t("Catch Up", "Nghe Lại"), color = th.muted, fontSize = 13.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { PodcastNav.openQuery.value = "SBS Vietnamese"; act.tab.intValue = 2 }.padding(horizontal = 8.dp, vertical = 6.dp))
                 Text("▶ " + t("Listen", "Nghe"), color = th.onAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(th.accent)
                     .clickable { Core.radioList = Stations.all; Core.playStation(Stations.sbsViet) }.padding(horizontal = 12.dp, vertical = 6.dp))
@@ -101,7 +101,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             val nm = Stations.groupName(s).let { if (it == s) t("stations in $s", "đài bang $s") else it }
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFBB040).copy(alpha = 0.22f))
                 .clickable { Prefs.radioState.value = s; filter = s; RadioNav.suggest.value = null }.padding(start = 10.dp, end = 4.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(t("You're in $s · listen to $nm ›", "Đang ở bang $s · nghe $nm ›"), color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(t("You're in $s · listen to $nm ›", "Đang ở bang $s · nghe $nm ›"), color = th.text, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.weight(1f))
                 Text("✕", color = th.muted, fontSize = 15.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { RadioNav.suggest.value = null }.padding(horizontal = 8.dp, vertical = 2.dp))
             }
         }
@@ -212,7 +212,7 @@ private fun StationItem(act: MainActivity, s: Station, list: List<Station>, th: 
     if (Prefs.radioGrid.value) {
         Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable { play() }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) { StationLogo(s.name, maxWidth, live = playing) }
-            Text(s.name, color = if (playing) th.accent else th.text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(s.name, color = if (playing) th.accent else th.text, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
         return
     }
@@ -229,11 +229,11 @@ private fun StationItem(act: MainActivity, s: Station, list: List<Station>, th: 
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(s.name, color = if (playing) th.accent else th.text, fontSize = RowSize.title(), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(s.name, color = if (playing) th.accent else th.text, fontSize = RowSize.title(), lineHeight = (RowSize.title().value + 4).sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
                     if (quality.isNotBlank()) Text(quality, color = if (s.bitrate >= 256 || s.codec.contains("FLAC", true)) Color(0xFFE3C06A) else th.muted, fontSize = 9.sp,
                         modifier = Modifier.padding(start = 6.dp).border(1.dp, th.muted.copy(alpha = 0.5f), RoundedCornerShape(5.dp)).padding(horizontal = 4.dp))
                 }
-                Text(second, color = if (playing) th.text else th.muted, fontSize = RowSize.sub(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(second, color = if (playing) th.text else th.muted, fontSize = RowSize.sub(), lineHeight = (RowSize.sub().value + 4).sp, maxLines = 2)
             }
             if (playing) Text(if (Core.recording.value) "■" else "●", color = Color(0xFFFF6B6B), fontSize = 18.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp))
                 .clickable { if (Core.recording.value) Core.stopRecording() else Core.startRecording() }.padding(horizontal = 8.dp, vertical = 4.dp))

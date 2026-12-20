@@ -122,7 +122,7 @@ fun MoreGroupHeader(th: JTheme) {
     if (!MoreNav.wide.value) Box(Modifier.padding(top = 4.dp).size(42.dp).clip(RoundedCornerShape(21.dp)).clickable { MoreNav.group.value = null }, contentAlignment = Alignment.Center) {
         Icon(Icons.Rounded.ChevronLeft, t("Back", "Quay Lại"), Modifier.size(30.dp), tint = th.text)
     }
-    Text(t(g.en, g.vi), color = th.text, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = if (MoreNav.wide.value) 18.dp else 6.dp, bottom = 4.dp))
+    Text(t(g.en, g.vi), color = th.text, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = if (MoreNav.wide.value) 18.dp else 6.dp, bottom = 4.dp))
 }
 
 /** Decides what Thêm shows: the group list, an open group, or both side by side on a wide screen. */

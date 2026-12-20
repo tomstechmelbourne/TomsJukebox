@@ -1,5 +1,6 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.foundation.basicMarquee
 import android.content.Context
 import android.graphics.Bitmap
 import android.hardware.Sensor
@@ -291,8 +292,8 @@ fun CoverFlow(groups: List<Pair<String, List<Track>>>, th: JTheme, onOpen: (Stri
         }
         val (name, l) = groups[cur]
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(name, color = th.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            Text("${l.first().artist} · ${l.size} " + t("songs", "bài"), color = th.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, color = th.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.basicMarquee(), textAlign = TextAlign.Center)
+            Text("${l.first().artist} · ${l.size} " + t("songs", "bài"), color = th.muted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.basicMarquee())
             Text("${cur + 1} / ${groups.size}", color = th.muted, fontSize = 11.sp)
         }
     }

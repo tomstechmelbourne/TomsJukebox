@@ -68,7 +68,7 @@ fun SleepDialog(th: JTheme, onClose: () -> Unit) {
                     Text(t("Running: ", "Đang chạy: ") + (if (Core.sleepRemaining.longValue >= 0) fmtTime(Core.sleepRemaining.longValue) else
                         if (Core.sleepMode.value == "END_TRACK") t("end of song", "hết bài") else t("end of list", "hết danh sách")),
                         color = th.accent, fontWeight = FontWeight.Bold)
-                    Row { Btn("+15 " + t("min", "phút"), th, primary = true) { sleep?.addMinutes(15) }; Btn(t("Cancel Timer", "Huỷ Hẹn Giờ"), th) { sleep?.cancel(); onClose() } }
+                    BtnRow { Btn("+15 " + t("min", "phút"), th, primary = true) { sleep?.addMinutes(15) }; Btn(t("Cancel Timer", "Huỷ Hẹn Giờ"), th) { sleep?.cancel(); onClose() } }
                 }
                 Text(t("Stop after", "Tắt sau"), color = th.muted, fontSize = 13.sp)
                 FlowRow { listOf(15, 30, 45, 60, 90).forEach { m -> Chip("$m " + t("min", "phút"), false, th) { go(SleepTimer.Mode.MINUTES, m) } } }

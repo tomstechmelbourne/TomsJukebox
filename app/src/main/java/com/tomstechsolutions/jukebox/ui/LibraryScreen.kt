@@ -177,7 +177,7 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconBtn(Gl.back, th.text) { group = null }
-                            Text(group ?: "", color = th.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text(group ?: "", color = th.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, modifier = Modifier.weight(1f))
                             if (view == 4) Text("QR", color = th.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
                                 .combinedClickableCompat { QrShare.showing.value = (group ?: "") to QrShare.playlist(group ?: "") }.padding(10.dp))
                             if (view == 4) IconBtn(Gl.trash, th.muted) { Playlists.delete(group ?: ""); group = null }
@@ -212,8 +212,8 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
                         items(groups, key = { it.first }) { (name, l) ->
                             Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable { group = name }.padding(4.dp)) {
                                 Box(Modifier.fillMaxWidth().aspectRatio(1f)) { if (view == 2) ArtistTile(name) else CoverFill(l.first(), th) }
-                                Text(name, color = th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(if (view == 2) "${l.size} " + t("songs", "bài") else l.first().artist, color = th.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(name, color = th.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                                Text(if (view == 2) "${l.size} " + t("songs", "bài") else l.first().artist, color = th.muted, fontSize = 12.sp, maxLines = 2)
                             }
                         }
                     } else LazyColumn {

@@ -121,7 +121,7 @@ fun X97Host(act: MainActivity, th: JTheme) {
 fun SkinExtras(act: MainActivity, th: JTheme) {
     Text(t("LCD / time colour", "Màu màn hình LCD / số giờ"), color = th.text, fontSize = 14.sp)
     FlowRow { SkinArt2.LCD.forEach { (k, en, vi) -> Chip(t(en, vi), Prefs.lcdColour.value == k, th) { Prefs.lcdColour.value = k } } }
-    Row {
+    BtnRow {
         Btn(t("Make Your Own Skin…", "Tự Làm Skin…"), th) { X97.skinMaker.value = -1 }
         SkinArt2.customs().forEachIndexed { i, o -> Btn("✎ " + o.optString("name", "?"), th) { X97.skinMaker.value = i } }
     }
@@ -174,7 +174,7 @@ fun Extras097(act: MainActivity, th: JTheme) {
     }
     Sec(t("Sync And Year In Music", "Đồng Bộ Và Tổng Kết Năm"), th, "Đồng Bộ Và Tổng Kết Năm") {
         Card(th) {
-            Row {
+            BtnRow {
                 Btn(t("Sync With The Computer…", "Đồng Bộ Với Máy Tính…"), th, primary = true) { X97.sync.value = true }
                 Btn(t("Year In Music", "Tổng Kết Năm"), th) { X97.recap.value = true }
             }
@@ -491,7 +491,7 @@ private fun BatchDialog(act: MainActivity, th: JTheme, uris: List<String>, onClo
                 Text(t("Rename files: {track:02} {title} {artist} {album} {year}", "Đổi tên file: {track:02} {title} {artist} {album} {year}"), color = th.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
                 OutlinedTextField(pattern, { pattern = it }, singleLine = true)
                 tracks.take(4).forEachIndexed { i, tr -> Text("→ " + Batch.render(pattern, tr, i) + "." + tr.mime.substringAfter('/').replace("mpeg", "mp3"), color = th.text, fontSize = 12.sp) }
-                Row {
+                BtnRow {
                     Btn(t("Rename Files", "Đổi Tên File"), th) {
                         val media = tracks.mapIndexedNotNull { i, tr -> if (!tr.uri.startsWith("content://media")) null else {
                             val ext = tr.mime.substringAfter('/').replace("mpeg", "mp3").replace("x-flac", "flac").replace("mp4", "m4a")

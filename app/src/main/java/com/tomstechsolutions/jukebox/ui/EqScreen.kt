@@ -106,7 +106,7 @@ fun EqScreen(act: MainActivity, th: JTheme) {
             Visualizer(Modifier.fillMaxWidth().height(90.dp).padding(bottom = 8.dp))
         }
         StyleRow("viz", th) { act.picker.value = it }
-        Row {
+        BtnRow {
             Btn(t("Full Screen", "Xem Toàn Màn Hình"), th, Gl.fullscreen, primary = true) { act.fullViz.value = true }
             Btn(if (Motifs.isFav("viz", "v:${Prefs.viz.value}")) "★ " + t("Favourite", "Yêu Thích") else "☆ " + t("Add To Favourites", "Thêm Yêu Thích"), th) {
                 Motifs.toggleFav("viz", "v:${Prefs.viz.value}"); Prefs.vizSpeed.value = Prefs.vizSpeed.value }

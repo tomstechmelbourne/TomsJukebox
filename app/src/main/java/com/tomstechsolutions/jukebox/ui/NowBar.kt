@@ -198,7 +198,7 @@ fun LockBigCard(now: Long, onClose: () -> Unit) {
             Column(Modifier.widthIn(max = 460.dp).padding(top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.basicMarquee())
                 val sub = if (Core.kind.value == "radio") Core.radioSong.value.ifBlank { subLine() } else subLine()
-                if (sub.isNotBlank()) Text(sub, color = Color(0xFFE6E6E6), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (sub.isNotBlank()) Text(sub, color = Color(0xFFE6E6E6), fontSize = 14.sp, maxLines = 1, modifier = Modifier.basicMarquee())
                 // "Lời" button: the line being sung, updated by the player service
                 val clock by rememberClock()
                 val ly = if (Prefs.lockLyrics.value && Core.kind.value == "track" && clock >= 0f) com.tomstechsolutions.jukebox.playback.LockMedia.lyricLine else null

@@ -255,7 +255,7 @@ fun Pill(modifier: Modifier = Modifier, big: Boolean, onOpen: () -> Unit = {}, o
                         Text(title, color = st.text, fontSize = 14.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().basicMarquee())
                         if (!slim) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                            Text(sub, color = st.sub, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
+                            Text(sub, color = st.sub, fontSize = 11.sp, maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
                             SleepBadge(st.sub)
                         }
                         TimeBar(Modifier.fillMaxWidth(), 4.dp, 5.dp)

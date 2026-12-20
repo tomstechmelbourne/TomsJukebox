@@ -1,5 +1,6 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.foundation.basicMarquee
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -128,8 +129,8 @@ fun NowPlayingScreen(act: MainActivity, th: JTheme, embedded: Boolean, onClose: 
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = Color.White, fontSize = 22.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(listOf(Core.artist.value, Core.album.value).filter { it.isNotBlank() }.joinToString("  ·  "), color = Color(0xFFE8DCD0), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(Core.title.value.ifBlank { "Tom's Jukebox" }, color = Color.White, fontSize = 22.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.basicMarquee())
+                    Text(listOf(Core.artist.value, Core.album.value).filter { it.isNotBlank() }.joinToString("  ·  "), color = Color(0xFFE8DCD0), fontSize = 14.sp, maxLines = 1, modifier = Modifier.basicMarquee())
                     if (!short && Prefs.showFormat.value && HiResBadgeAvailable()) QualityBadge(Modifier.padding(top = 3.dp)) { act.soundPath.value = true }
                     else if (Core.format.value.isNotBlank() && !short) Text(Core.format.value, color = Color(0xFFB8A99C), fontSize = 12.sp)
                 }

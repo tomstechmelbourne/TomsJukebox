@@ -358,8 +358,8 @@ private fun BarMenu(open: Boolean, kind: String, ctx: android.content.Context, o
         if (kind == "radio" || kind == "podcast") DropdownMenuItem({ Text(if (Core.recording.value) t("Stop Recording", "Dừng Thâu") else t("Record", "Thâu")) },
             leadingIcon = { Icon(if (Core.recording.value) Icons.Rounded.Stop else Icons.Rounded.FiberManualRecord, null, tint = Color(0xFFFF4D4D)) },
             onClick = { onClose(); if (Core.recording.value) Core.stopRecording() else Core.startRecording() })
-        DropdownMenuItem({ Text(t("Sleep Timer…", "Hẹn Giờ Tắt…")) }, leadingIcon = { Icon(Icons.Rounded.Timer, null) }, onClick = { onClose(); SleepOpen.request() })
-        DropdownMenuItem({ Text(t("Choose Speaker…", "Chọn Loa…") + "  (" + outputName(ctx) + ")") }, leadingIcon = { Icon(Icons.Rounded.Speaker, null) },
+        DropdownMenuItem({ Text(t("Sleep Timer", "Hẹn Giờ Tắt")) }, leadingIcon = { Icon(Icons.Rounded.Timer, null) }, onClick = { onClose(); SleepOpen.request() })
+        DropdownMenuItem({ Text(t("Choose Speaker", "Chọn Loa") + " · " + outputName(ctx)) }, leadingIcon = { Icon(Icons.Rounded.Speaker, null) },
             onClick = { onClose(); openOutputSwitcher(ctx) })
     }
 }

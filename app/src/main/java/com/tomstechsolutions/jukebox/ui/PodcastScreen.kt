@@ -99,8 +99,8 @@ private fun CoverRow(title: String, items: List<Podcast>, th: JTheme, selected: 
             Column(Modifier.width(118.dp).clip(RoundedCornerShape(14.dp)).border(if (sel) 3.dp else 0.dp, if (sel) th.accent else Color.Transparent, RoundedCornerShape(14.dp))
                 .combinedClickable(onClick = { onOpen(p) }, onLongClick = { onLong(p) })) {
                 Cover(p.image, 0, 118.dp, th, 14.dp)
-                Text(p.title, color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(p.author, color = th.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(p.title, color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                Text(p.author, color = th.muted, fontSize = 11.sp, maxLines = 2)
             }
         }
     }
@@ -371,7 +371,7 @@ private fun ChannelPage(p: Podcast, eps: List<Episode>, busy: Boolean, msg: Stri
     Column {
         Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(Gl.back, th.text, pad = 12.dp) { onBack() }
-            Text(p.title, color = th.text, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(p.title, color = th.text, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 2, modifier = Modifier.weight(1f))
             if (collapsed) IconBtn(if (sub) Gl.starFull else Gl.star, if (sub) th.accent else th.muted) { Podcasts.toggle(p) }
             IconBtn(Gl.more, th.text) { onMenu() }
         }
@@ -381,7 +381,7 @@ private fun ChannelPage(p: Podcast, eps: List<Episode>, busy: Boolean, msg: Stri
                     Cover(p.image, 0, 96.dp, th, 16.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(p.title, color = th.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(p.title, color = th.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2)
                         if (p.author.isNotBlank()) Text(p.author, color = th.muted, fontSize = 13.sp, maxLines = 1)
                         val total = Podcasts.info[p.feed]?.count ?: eps.size
                         if (eps.isNotEmpty()) Text(if (book) t("Audiobook · ${eps.size} parts, part 1 first", "Sách nói · ${eps.size} phần, phần 1 nằm đầu")

@@ -280,7 +280,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
 
         // ---------- data ----------
         Sec(t("Data", "Dữ Liệu"), th, "Dữ Liệu") {
-            Row {
+            BtnRow {
                 Btn(t("Backup…", "Sao Lưu…"), th, Gl.up) { backup.launch("TomsJukebox-backup-$stamp.json") }
                 Btn(t("Restore…", "Khôi Phục…"), th, Gl.down) { restore.launch(arrayOf("application/json", "*/*")) }
             }
@@ -317,7 +317,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
             Card(th) {
                 Text(t("One file with everything: settings, look, edge styles, playlists, favourites, history, own stations, podcasts, lyrics and your own pictures. Save it to the phone, a USB stick or Google Drive (choose Drive in the file picker). The music files themselves stay where they are.",
                     "Một file chứa tất cả: cài đặt, giao diện, kiểu viền, danh sách phát, yêu thích, lịch sử, đài tự thêm, podcast, lời bài hát và hình của Tom. Lưu vào máy, USB hay Google Drive (chọn Drive trong khung chọn file). Riêng các file nhạc vẫn nằm nguyên chỗ cũ."), color = th.muted, fontSize = 12.sp)
-                Row {
+                BtnRow {
                     Btn(t("Save Everything…", "Lưu Tất Cả…"), th, Gl.up, primary = true) { kitSave.launch("TomsJukebox-chuyen-may-$stamp.zip") }
                     Btn(t("Restore Everything…", "Khôi Phục Tất Cả…"), th, Gl.down) { kitOpen.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
                 }
