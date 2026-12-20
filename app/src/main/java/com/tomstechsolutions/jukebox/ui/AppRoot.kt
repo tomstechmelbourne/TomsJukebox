@@ -150,17 +150,14 @@ private fun AppBody(act: MainActivity, th: JTheme) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Header(act, th, compact = true)
                 Box(Modifier.weight(1f)) { Tabs(act, th) }
-                if (Prefs.playerStyle.value == "nowbar") NowBar(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), onLong = { act.showSleep.value = true }) { act.openNow.value = true }
-                else Pill(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), big = false, onOpen = { act.openNow.value = true }, onLong = { act.showSleep.value = true })
+                SamsungBar(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), onLong = { act.showSleep.value = true }) { act.openNow.value = true }   // 0.9.17 (#500)
                 BottomNav(act, th)
             }
         } else {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Header(act, th)
                 Box(Modifier.weight(1f)) { Tabs(act, th) }
-                if (Prefs.playerStyle.value == "nowbar") NowBar(Modifier.padding(horizontal = 14.dp, vertical = 5.dp), onLong = { act.showSleep.value = true }) { act.openNow.value = true }
-                else if (Prefs.playerStyle.value == "card") CardPlayer(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), compact = true, onOpen = { act.openNow.value = true }, onLong = { act.showSleep.value = true })
-                else Pill(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), big = false, onOpen = { act.openNow.value = true }, onLong = { act.showSleep.value = true })
+                SamsungBar(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), onLong = { act.showSleep.value = true }) { act.openNow.value = true }   // 0.9.17 (#500): one bar, Samsung style
                 BottomNav(act, th)
             }
         }
@@ -196,6 +193,9 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         val landscape = maxWidth > maxHeight
         if (Prefs.standbyOn.value && (Charging.on.value || act.forceStandby.value) && !Charging.dismissed.value && (landscape && maxHeight < 500.dp || Fold.tabletop() || act.forceStandby.value) && !driving)
             StandbyScreen(th, onClose = { Charging.dismissed.value = true; act.forceStandby.value = false }) { act.showSleep.value = true }
+        SnackHost(th)
+        LaunchedEffect(LyricsOpen.ask.value) { if (LyricsOpen.ask.value > 0) { act.openNow.value = true; act.showLyrics.value = true } }
+        LaunchedEffect(SleepOpen.ask.value) { if (SleepOpen.ask.value > 0) act.showSleep.value = true }
         if (splash) AnimatedSplash(Prefs.splashStyle.value) { splash = false }
     }
 }
@@ -215,15 +215,14 @@ private fun Tabs(act: MainActivity, th: JTheme) {
 
 @Composable
 fun Header(act: MainActivity, th: JTheme, compact: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        JukeMark(32.dp)
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f)) {
-            Text(buildAnnotatedString {
-                withStyle(SpanStyle(color = SKY)) { append("TOM'S ") }
-                withStyle(SpanStyle(color = ORANGE)) { append("JUKEBOX") }
-            }, fontSize = 19.sp, fontWeight = FontWeight.Black)
-            if (Prefs.textScale.value < 1.2f && !compact) Text("Focus On One Thing And Do It Well", color = th.muted, fontSize = 9.sp, maxLines = 1, softWrap = false)
+    // 0.9.17 One UI: no logo or slogan on the pages (they stay on the opening screen and in About); the page name shows small once the big title scrolls away
+    LaunchedEffect(act.tab.intValue) { TopTitle.hidden.value = false }
+    Row(Modifier.fillMaxWidth().height(if (compact) 40.dp else 46.dp).padding(start = 18.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val names = listOf(t("Library", "Thư Viện"), "Radio", "Podcast", t("Sound", "Chỉnh Âm"), t("More", "Thêm"))
+        Box(Modifier.weight(1f)) {
+            androidx.compose.animation.AnimatedVisibility(TopTitle.hidden.value, enter = fadeIn(), exit = fadeOut()) {
+                Text(names.getOrElse(act.tab.intValue) { "" }, color = th.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
         }
         val unread = Messages.unread()
         Box {

@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -119,7 +120,7 @@ fun SectionTitle(text: String, th: JTheme) {
 
 @Composable
 fun Card(th: JTheme, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Column(modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(20.dp)).background(th.card).padding(14.dp)) { content() }
+    Column(modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(26.dp)).background(th.card).padding(horizontal = 16.dp, vertical = 12.dp)) { content() }
 }
 
 @Composable
@@ -129,7 +130,7 @@ fun SwitchRow(title: String, th: JTheme, value: Boolean, hint: String = "", onCh
             Text(title, color = th.text, fontSize = 15.sp)
             if (hint.isNotBlank()) Text(hint, color = th.muted, fontSize = 12.sp)
         }
-        Switch(value, onChange, colors = SwitchDefaults.colors(checkedTrackColor = th.accent, checkedThumbColor = th.onAccent))
+        OneSwitch(value, th, onChange)
     }
 }
 
@@ -137,8 +138,7 @@ fun SwitchRow(title: String, th: JTheme, value: Boolean, hint: String = "", onCh
 fun SliderRow(title: String, th: JTheme, value: Float, range: ClosedFloatingPointRange<Float>, steps: Int = 0, label: String = "", onChange: (Float) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row { Text(title, color = th.text, fontSize = 15.sp, modifier = Modifier.weight(1f)); Text(label, color = th.muted, fontSize = 13.sp) }
-        Slider(value, onChange, valueRange = range, steps = steps,
-            colors = SliderDefaults.colors(thumbColor = th.accent, activeTrackColor = th.accent, inactiveTrackColor = th.muted.copy(alpha = 0.3f)))
+        OneSlider(value, range, steps, th, onChange)
     }
 }
 
@@ -159,9 +159,10 @@ fun Cover(uri: String, albumId: Long, size: Dp, th: JTheme, radius: Dp = 10.dp) 
 @Composable
 fun Row2(title: String, sub: String, th: JTheme, selected: Boolean = false, leading: @Composable () -> Unit = {},
          trailing: @Composable () -> Unit = {}, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
+    val hp = haptic()
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (selected) th.accent.copy(alpha = 0.18f) else Color.Transparent)
-            .combinedClickable(onClick = onClick, onLongClick = onLong).padding(horizontal = 8.dp, vertical = 7.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (selected) th.accent.copy(alpha = 0.18f) else th.card)
+            .combinedClickable(onClick = { hp(); onClick() }, onLongClick = onLong?.let { l -> { hp(); l() } }).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading()
@@ -189,3 +190,26 @@ fun Swatch(c: Color, on: Boolean, th: JTheme, size: Dp = 36.dp, brush: androidx.
 fun Gap(h: Dp = 8.dp) = Spacer(Modifier.height(h))
 
 val Rows = Arrangement.spacedBy(4.dp)
+
+/** 0.9.17 One UI switch: white round knob, grey track off, accent track on, no border. */
+@Composable
+fun OneSwitch(value: Boolean, th: JTheme, onChange: (Boolean) -> Unit) {
+    val hp = haptic()
+    Switch(value, { hp(); onChange(it) }, colors = SwitchDefaults.colors(
+        checkedTrackColor = th.accent, checkedThumbColor = Color.White, checkedBorderColor = Color.Transparent,
+        uncheckedTrackColor = if (th.light) Color(0xFFC9CCD1) else Color(0xFF48484C), uncheckedThumbColor = Color.White, uncheckedBorderColor = Color.Transparent))
+}
+
+/** 0.9.17 One UI slider: thick rounded track, round white knob. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun OneSlider(value: Float, range: ClosedFloatingPointRange<Float>, steps: Int, th: JTheme, onChange: (Float) -> Unit) {
+    val frac = ((value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+    Slider(value, onChange, valueRange = range, steps = steps,
+        thumb = { Box(Modifier.size(24.dp).shadow(3.dp, CircleShape).clip(CircleShape).background(Color.White)) },
+        track = {
+            Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(if (th.light) Color(0xFFD5D8DD) else Color(0xFF3A3A3E))) {
+                Box(Modifier.fillMaxWidth(frac).height(8.dp).clip(RoundedCornerShape(4.dp)).background(th.accent))
+            }
+        })
+}

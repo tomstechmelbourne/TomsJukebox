@@ -94,31 +94,8 @@ fun Disc(size: Dp, clock: Float) {
 
 @Composable
 fun TimeBar(modifier: Modifier, thick: Dp, knob: Dp) {
-    val clock by rememberClock()
-    val cols = BarColours.colours(Prefs.barColour.value, Core.palette.value)
-    val dur = Core.duration.longValue
-    val pos = Core.position.longValue
-    var dragFrac by remember { mutableStateOf<Float?>(null) }
-    val frac = dragFrac ?: if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f
-    Canvas(
-        modifier.height(knob * 2 + 4.dp)
-            .pointerInput(dur) { detectTapGestures { o -> if (dur > 0) Core.seekTo((o.x / size.width * dur).toLong()) } }
-            .pointerInput(dur) {
-                detectHorizontalDragGestures(
-                    onDragStart = { o -> dragFrac = (o.x / size.width).coerceIn(0f, 1f) },
-                    onDragEnd = { dragFrac?.let { if (dur > 0) Core.seekTo((it * dur).toLong()) }; dragFrac = null },
-                    onDragCancel = { dragFrac = null },
-                ) { ch, dx -> ch.consume(); dragFrac = ((dragFrac ?: frac) + dx / size.width).coerceIn(0f, 1f) }
-            },
-    ) {
-        val th = thick.toPx(); val kr = knob.toPx(); val y = size.height / 2
-        val left = kr; val w = size.width - 2 * kr
-        drawRoundRect(Color(0xB0000000), Offset(left - 1, y - th / 2 - 1), Size(w + 2, th + 2), CornerRadius(th))
-        val fill = if (cols.size > 1) Brush.horizontalGradient(cols, left, left + w) else Brush.horizontalGradient(listOf(cols[0], cols[0]))
-        if (frac > 0) drawRoundRect(fill, Offset(left, y - th / 2), Size(w * frac, th), CornerRadius(th / 2))
-        val glow = Color(Core.palette.value[0]).let { if (it.lum() < 0.12f) cols[0] else it }
-        with(KnobFx) { drawKnob(KnobFx.style(), left + w * frac, y, left, left + w, kr, glow, clock, dragFrac != null, th) }   // 0.9.13
-    }
+    // 0.9.17 (#500): the Samsung time bar (waves + bar + plain white knob in the cover's colour) on every player
+    SamsungProgress(SamsungColours.accent(), modifier, knob * 2 + thick + 10.dp)
 }
 
 /** Colour the buttons are painted in (Trắng / Theo Ảnh Bìa / Màu Giao Diện / Tự Chọn). */

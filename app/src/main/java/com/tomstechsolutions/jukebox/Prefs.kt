@@ -150,6 +150,7 @@ object Prefs {
     val lockClassic = p("lock_classic", false)
     val migrated0912 = p("migrated_0912", false)
     val migrated0913 = p("migrated_0913", false)
+    val migrated0917 = p("migrated_0917", false)   // 0.9.17: Samsung One UI for everyone once
     val knobFx = p("knob_fx", 0)
     // 0.9.13: lists
     val rowSize = p("row_size", "medium")              // compact / medium / wide

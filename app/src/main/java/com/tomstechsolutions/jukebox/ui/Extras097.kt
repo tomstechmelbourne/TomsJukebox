@@ -140,40 +140,44 @@ fun SkinExtras(act: MainActivity, th: JTheme) {
 @Composable
 fun Extras097(act: MainActivity, th: JTheme) {
     val ctx = LocalContext.current
-    SectionTitle(t("Sound Output", "Âm Thanh Ra"), th)
-    Card(th) {
-        Text(t("Now: ", "Đang ra: ") + OutputSwitch.current(ctx), color = th.text)
-        Row { Btn(t("Choose Speaker / Headphones…", "Chọn Loa / Tai Nghe…"), th, primary = true) { OutputSwitch.show(ctx) } }
-        SwitchRow(t("Bit-Perfect Through A USB DAC", "Âm Thanh Nguyên Gốc Qua DAC USB"), th, Prefs.usbDac.value,
-            if (Build.VERSION.SDK_INT >= 34) t("For a DAC plugged into the USB-C port. The phone's own mixer is skipped while it's in use.",
-                "Dành cho DAC cắm vào cổng USB-C. Bỏ qua bộ trộn của điện thoại khi đang dùng DAC.")
-            else t("Needs Android 14 or newer.", "Cần Android 14 trở lên.")) { Prefs.usbDac.value = it; Toasts.show(UsbDac.apply(ctx)) }
-    }
-    SectionTitle(t("Floating Lyrics", "Lời Bài Hát Nổi"), th)
-    Card(th) {
-        SwitchRow(t("Lyrics Over Other Apps", "Lời Bài Hát Nổi Trên Màn Hình"), th, Prefs.deskLyrics.value,
-            t("A line of lyrics floats over other apps. Drag it up or down. Android asks once for \"Display over other apps\".",
-                "Một dòng lời bài hát nổi trên các app khác. Kéo lên xuống để dời chỗ. Android sẽ hỏi một lần quyền \"Hiển thị trên ứng dụng khác\".")) {
-            Prefs.deskLyrics.value = it; LyricsOverlay.update(ctx)
-        }
-        SliderRow(t("Text size", "Cỡ chữ"), th, Prefs.deskLyricsSize.value, 14f..40f, label = "${Prefs.deskLyricsSize.value.toInt()}") { Prefs.deskLyricsSize.value = it; LyricsOverlay.restyle() }
-    }
-    SectionTitle(t("Library Helpers", "Tiện Ích Thư Viện"), th)
-    Card(th) {
-        SwitchRow(t("Rescan When A USB Stick Or SD Card Is Plugged In", "Tự Quét Khi Cắm USB OTG Hoặc Thẻ Nhớ"), th, Prefs.autoScanUsb.value) { Prefs.autoScanUsb.value = it }
-        SwitchRow(t("Radio Recordings: One File Per Song", "Thâu Radio: Mỗi Bài Một File"), th, Prefs.radioSplit.value,
-            t("When the station sends song names.", "Khi đài có gửi tên bài.")) { Prefs.radioSplit.value = it }
-        Text(t("Batch editing and Copy To USB: long-press a song › Select Several…, then use the buttons at the top.",
-            "Sửa hàng loạt và Chép ra USB: nhấn giữ một bài › Chọn Nhiều Bài…, rồi bấm nút ở trên cùng."), color = th.muted, fontSize = 12.sp)
-        Row {
-            Btn(t("Copy To USB For The Car…", "Chép Ra USB Cho Xe…"), th) { X97.usb.value = emptyList(); X97.usbOpen.value = true }
+    Sec(t("Sound Output", "Âm Thanh Ra"), th, "Âm Thanh Ra") {
+        Card(th) {
+            Text(t("Now: ", "Đang ra: ") + OutputSwitch.current(ctx), color = th.text)
+            Row { Btn(t("Choose Speaker / Headphones…", "Chọn Loa / Tai Nghe…"), th, primary = true) { OutputSwitch.show(ctx) } }
+            SwitchRow(t("Bit-Perfect Through A USB DAC", "Âm Thanh Nguyên Gốc Qua DAC USB"), th, Prefs.usbDac.value,
+                if (Build.VERSION.SDK_INT >= 34) t("For a DAC plugged into the USB-C port. The phone's own mixer is skipped while it's in use.",
+                    "Dành cho DAC cắm vào cổng USB-C. Bỏ qua bộ trộn của điện thoại khi đang dùng DAC.")
+                else t("Needs Android 14 or newer.", "Cần Android 14 trở lên.")) { Prefs.usbDac.value = it; Toasts.show(UsbDac.apply(ctx)) }
         }
     }
-    SectionTitle(t("Sync And Year In Music", "Đồng Bộ Và Tổng Kết Năm"), th)
-    Card(th) {
-        Row {
-            Btn(t("Sync With The Computer…", "Đồng Bộ Với Máy Tính…"), th, primary = true) { X97.sync.value = true }
-            Btn(t("Year In Music", "Tổng Kết Năm"), th) { X97.recap.value = true }
+    Sec(t("Floating Lyrics", "Lời Bài Hát Nổi"), th, "Lời Bài Hát Nổi") {
+        Card(th) {
+            SwitchRow(t("Lyrics Over Other Apps", "Lời Bài Hát Nổi Trên Màn Hình"), th, Prefs.deskLyrics.value,
+                t("A line of lyrics floats over other apps. Drag it up or down. Android asks once for \"Display over other apps\".",
+                    "Một dòng lời bài hát nổi trên các app khác. Kéo lên xuống để dời chỗ. Android sẽ hỏi một lần quyền \"Hiển thị trên ứng dụng khác\".")) {
+                Prefs.deskLyrics.value = it; LyricsOverlay.update(ctx)
+            }
+            SliderRow(t("Text size", "Cỡ chữ"), th, Prefs.deskLyricsSize.value, 14f..40f, label = "${Prefs.deskLyricsSize.value.toInt()}") { Prefs.deskLyricsSize.value = it; LyricsOverlay.restyle() }
+        }
+    }
+    Sec(t("Library Helpers", "Tiện Ích Thư Viện"), th, "Tiện Ích Thư Viện") {
+        Card(th) {
+            SwitchRow(t("Rescan When A USB Stick Or SD Card Is Plugged In", "Tự Quét Khi Cắm USB OTG Hoặc Thẻ Nhớ"), th, Prefs.autoScanUsb.value) { Prefs.autoScanUsb.value = it }
+            SwitchRow(t("Radio Recordings: One File Per Song", "Thâu Radio: Mỗi Bài Một File"), th, Prefs.radioSplit.value,
+                t("When the station sends song names.", "Khi đài có gửi tên bài.")) { Prefs.radioSplit.value = it }
+            Text(t("Batch editing and Copy To USB: long-press a song › Select Several…, then use the buttons at the top.",
+                "Sửa hàng loạt và Chép ra USB: nhấn giữ một bài › Chọn Nhiều Bài…, rồi bấm nút ở trên cùng."), color = th.muted, fontSize = 12.sp)
+            Row {
+                Btn(t("Copy To USB For The Car…", "Chép Ra USB Cho Xe…"), th) { X97.usb.value = emptyList(); X97.usbOpen.value = true }
+            }
+        }
+    }
+    Sec(t("Sync And Year In Music", "Đồng Bộ Và Tổng Kết Năm"), th, "Đồng Bộ Và Tổng Kết Năm") {
+        Card(th) {
+            Row {
+                Btn(t("Sync With The Computer…", "Đồng Bộ Với Máy Tính…"), th, primary = true) { X97.sync.value = true }
+                Btn(t("Year In Music", "Tổng Kết Năm"), th) { X97.recap.value = true }
+            }
         }
     }
 }

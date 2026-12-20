@@ -7,7 +7,7 @@ Where a logo comes from, in order:
   2. TuneIn's public station search - the station logo
   3. the station's own website - apple-touch-icon / icon links / og:image in the page, then /favicon.ico
   4. the website icon service at Google (s2/favicons, 128 px)
-PNG, JPG, GIF, WEBP, ICO and SVG are read. Each logo is saved as a 128 x 128 PNG with a see-through edge.
+PNG, JPG, GIF, WEBP, ICO and SVG are read. Each logo is saved as a 192 x 192 PNG with a see-through edge.
 The file name is the same key the phone uses (Java String.hashCode of the lower-case name, in hex).
 Stations with no logo are listed in rlogos/missing.txt and printed, so Tom can see them in the build log.
 
@@ -18,9 +18,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
-UA = 'TomsJukebox/0.9.16 (build; Tom\'s Technology Solutions)'
+UA = 'TomsJukebox/0.9.17 (build; Tom\'s Technology Solutions)'
 HOSTS = ['de1.api.radio-browser.info', 'nl1.api.radio-browser.info', 'at1.api.radio-browser.info', 'de2.api.radio-browser.info']
-PX = 128
+PX = 192   # 0.9.39 (#521): sharper on 2K screens
 # Websites we know for sure (helps when the directory has no picture)
 HOME = {
     'SBS Tiếng Việt (SBS Radio 1)': 'https://www.sbs.com.au', 'VOV1 – Thời Sự': 'https://vov.vn', 'VOV2 – Văn Hoá Xã Hội': 'https://vov.vn',
@@ -54,7 +54,7 @@ def get(url, t=12, limit=1_500_000):
 
 
 def to_png(b):
-    """bytes of any picture -> 128 px PNG bytes, or None"""
+    """bytes of any picture -> 192 px PNG bytes, or None"""
     if not b:
         return None
     head = b[:400].lstrip().lower()
@@ -196,7 +196,8 @@ def one(s):
             note('favicon', e)
     for f in tunein(q)[:2] + (tunein(name)[:2] if q != name else []):
         try:
-            p = to_png(get(f)[0])
+            big = re.sub(r'q(\.(png|jpg|jpeg))$', r'd\1', f)   # 0.9.39: TunIn's large picture first, the small one if missing
+            p = (to_png(get(big)[0]) if big != f else None) or to_png(get(f)[0])
             if p:
                 return name, p, 'tunein'
         except Exception as e:
@@ -212,7 +213,7 @@ def one(s):
         host = urllib.parse.urlparse(home).hostname or ''
         if host:
             try:
-                p = to_png(get('https://www.google.com/s2/favicons?domain=%s&sz=128' % host)[0])
+                p = to_png(get('https://www.google.com/s2/favicons?domain=%s&sz=256' % host)[0])
                 if p:
                     return name, p, 'website icon'
             except Exception:

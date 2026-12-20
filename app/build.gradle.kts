@@ -18,8 +18,8 @@ android {
         applicationId = "com.tomstechsolutions.jukebox"
         minSdk = 28   // 0.9.14: Samsung Note 8 (Android 9) trở lên
         targetSdk = tjSdk
-        versionCode = 9160
-        versionName = "0.9.16-beta"
+        versionCode = 9170
+        versionName = "0.9.17-beta"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -62,6 +62,7 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")   // 0.9.17: thin rounded One UI-like icons instead of emoji
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.1")

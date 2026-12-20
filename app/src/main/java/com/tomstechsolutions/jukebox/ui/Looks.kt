@@ -47,6 +47,7 @@ object Looks {
 
     val list: List<Look> by lazy {
         val l = mutableListOf(
+            L("oneui", "Samsung One UI", "Samsung One UI", basic + modern, "oneui", 13, "lk:oneui", edge = 28, bar = "cover", player = "samsung"),   // 0.9.17: the default look (Tom, 19/12)
             L("default", "Default (Tom's Tech)", "Mặc Định (Tom's Tech)", basic, "pill", 0, "toms", edge = 0, player = "card"),
             L("pill", "Pill (Tom's Dock)", "Viên Thuốc (Tom's Dock)", basic, "pill", 0, "toms", edge = 0, player = "pill"),
             // the 12 earlier button sets, now each a whole look
@@ -63,7 +64,6 @@ object Looks {
             L("pixel", "Pixel 8-bit", "Pixel 8-bit", classic, "lcdgreen", 11, "forest", viz = 6),
             L("chubby", "Chubby", "Bo Tròn Mập", modern, "ceramic", 12, "ocean"),
             // the 12 new player-bar looks
-            L("oneui", "Samsung One UI", "Samsung One UI", modern + "3d", "oneui", 13, "lk:oneui", edge = 28, bar = "#3E82F7"),
             L("nowbar", "Now Bar", "Now Bar", modern, "nowbar", 14, "dark", edge = 30),
             L("frostcover", "Frosted Cover Glass", "Kính Mờ Theo Ảnh Bìa", modern, "frostcover", 7, "frosted", edge = 55, bar = "cover"),
             L("island", "Dynamic Island", "Đảo Động", modern, "island", 14, "dark", edge = 30, player = "pill"),
@@ -137,8 +137,13 @@ object Looks {
     fun byId(id: String) = list.firstOrNull { it.id == id }
     fun current(): Look? = byId(Prefs.look.value)
 
+    /** 0.9.17: Samsung One UI dark – black background, dark grey cards, white words, Tom's orange for switches and selected things. */
+    val ONEUI = JTheme("lk:oneui", "Samsung One UI", "Samsung One UI", Color(0xFF0A0A0B), Color(0xFF000000), Color(0xFF1C1C1E), Color.White, Color(0xFFA1A1A6),
+        ORANGE, ON_ORANGE, Color(0xFF0E0E10))
+
     fun theme(key: String): JTheme? {
-        val k = key.removePrefix("lk:"); val c = COLS[k] ?: return null
+        val k = key.removePrefix("lk:"); if (k == "oneui") return ONEUI
+        val c = COLS[k] ?: return null
         val top = Color(c[0]); val bot = Color(c[1]); val acc = Color(c[2]); val light = c[3] == 1L
         val nm = byId("lk:$k")
         return if (light) JTheme(key, nm?.en ?: k, nm?.vi ?: k, top, bot, Color(0xFFFFFFFF), Color(0xFF231A14), Color(0xFF6B5A50), acc,
@@ -235,7 +240,7 @@ object Looks {
     /** Back to what Tom had before the season look. */
     fun restoreBefore() {
         val b = Prefs.lookBeforeSeason.value
-        if (b.startsWith("snap:")) unsnap(b) else apply(b.ifBlank { "lk:default" }, auto = true)
+        if (b.startsWith("snap:")) unsnap(b) else apply(b.ifBlank { "lk:oneui" }, auto = true)
     }
 
     fun seasonName(s: String?) = when (s) { "xmas" -> t("Christmas", "Giáng Sinh"); "tet" -> t("Lunar New Year", "Tết"); else -> "" }
@@ -262,7 +267,7 @@ object Migrate0912 {
                 val l = pr.value.split('\n'); val n = l.map { com.tomstechsolutions.jukebox.data.Stations.renamed[it] ?: it }
                 if (n != l) pr.value = n.distinct().joinToString("\n")
             }
-            if (Prefs.look.value in Looks.REMOVED || Prefs.skin.value in Looks.REMOVED_SKINS) Looks.apply("lk:default")
+            if (Prefs.look.value in Looks.REMOVED || Prefs.skin.value in Looks.REMOVED_SKINS) Looks.apply("lk:oneui")
             if (Prefs.lookXmas.value in Looks.REMOVED) Prefs.lookXmas.value = "lk:x_holynight"
             if (Prefs.lookTet.value in Looks.REMOVED) Prefs.lookTet.value = "lk:t_mai"
             if (Prefs.recStyle.value != 1) Prefs.recStyle.value = 1
@@ -272,6 +277,19 @@ object Migrate0912 {
 }
 
 /** 0.9.13: Now Bar in the app for everyone once (Tom's choice); they can switch back in Thêm. */
+/** 0.9.17: Samsung One UI is the default for everything – new phones and phones already using the app switch once (Tom, 19/12). */
+object Migrate0917 {
+    fun run() {
+        try {
+            if (!Prefs.migrated0917.value) {
+                Looks.apply("lk:oneui"); Prefs.playerStyle.value = "samsung"; Prefs.haptics.value = true
+                Prefs.migrated0917.value = true
+            }
+            if (Prefs.look.value.isBlank()) Looks.apply("lk:oneui")
+        } catch (_: Exception) { }
+    }
+}
+
 object Migrate0913 {
     fun run() {
         try { if (!Prefs.migrated0913.value) { Prefs.playerStyle.value = "nowbar"; Prefs.migrated0913.value = true } } catch (_: Exception) { }

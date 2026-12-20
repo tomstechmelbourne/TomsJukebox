@@ -65,7 +65,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun SearchBox(value: String, hint: String, th: JTheme, onChange: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(th.card).padding(horizontal = 12.dp, vertical = 10.dp),
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(24.dp)).background(th.card).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         G(Gl.search, th.muted, 20.dp); Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f)) {
@@ -116,9 +116,7 @@ fun LibraryScreen(act: MainActivity, th: JTheme) {
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
-        AnimatedVisibility(!collapse.hidden) {
-            Text(t("Library", "Thư Viện"), color = th.text, fontSize = 22.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold)
-        }
+        BigTitle(t("Library", "Thư Viện"), th, collapse.hidden)
         if (!act.audioAllowed.value) {
             Card(th) {
                 Text(t("Tom's Jukebox needs permission to see the music on this phone.", "Tom's Jukebox cần quyền để xem nhạc trên điện thoại."), color = th.text)
@@ -258,14 +256,16 @@ fun TrackList(list: List<Track>, th: JTheme, sortable: Boolean = false) {
     val twoCols = maxWidth >= 600.dp                        // Fold opened: two columns
     val handles = NowPane.visible.value && !selecting       // Now Playing beside the list: drag ⠿ onto it
     Column {
-        if (selecting) Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
-            Text(t("Selected: ", "Đã chọn: ") + selected.size, color = th.accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 10.dp))
-            Btn(t("Select All", "Chọn Hết"), th) { selected = shown.map { it.uri }.toSet() }
-            Btn(t("Batch Edit", "Sửa Hàng Loạt"), th) { X97.batch.value = selected.toList() }
-            Btn(t("Copy To USB", "Chép Ra USB"), th) { X97.usb.value = selected.toList(); X97.usbOpen.value = true }
-            Btn(t("Hide", "Bỏ Khỏi Thư Viện"), th) { act?.hideSongs(selected.toList()); selected = emptySet() }
-            Btn(t("Delete", "Xoá") + " (${selected.size})", th, Gl.trash, primary = true) { act?.deleteSongs(selected.toList()); selected = emptySet() }
-            Btn(t("Cancel", "Huỷ"), th) { selected = emptySet() }
+        // 0.9.17 One UI: "All" tick + count at the top while choosing, the actions in a bar at the bottom
+        androidx.activity.compose.BackHandler(selecting) { selected = emptySet() }
+        if (selecting) Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            val all = selected.size == shown.size
+            Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable { selected = if (all) emptySet() else shown.map { it.uri }.toSet() }.padding(horizontal = 6.dp, vertical = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                OneCheck(all, th); Text(t("All", "Tất Cả"), color = th.muted, fontSize = 11.sp)
+            }
+            Text(t("${selected.size} selected", "Đã chọn ${selected.size}"), color = th.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 10.dp))
+            Text(t("Cancel", "Huỷ"), color = th.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable { selected = emptySet() }.padding(horizontal = 12.dp, vertical = 8.dp))
         } else Row(verticalAlignment = Alignment.CenterVertically) {
             SmallChip("▶ " + t("Play All", "Phát Tất Cả"), false, th) { Core.playTracks(shown) }
             SmallChip("⇄ " + t("Shuffle", "Trộn Bài"), false, th) { Core.playTracks(shown, (shown.indices).random(), shuffled = true) }
@@ -283,7 +283,7 @@ fun TrackList(list: List<Track>, th: JTheme, sortable: Boolean = false) {
                         onLeft = if (selecting) null else ({ Core.addToQueue(listOf(tr), next = true); Toasts.show(t("Plays next: ", "Phát kế tiếp: ") + tr.title) })) {
                     Box {
                     Row2(tr.title, listOf(tr.artist, tr.album).filter { it.isNotBlank() }.distinct().joinToString(" · "), th, selected = isSel || (!selecting && tr.uri == Core.uri.value),
-                        leading = { if (selecting) G(if (isSel) Gl.check else Gl.plus, if (isSel) th.accent else th.muted, 40.dp) else Cover(tr.uri, tr.albumId, RowSize.cover(), th) },
+                        leading = { if (selecting) Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { OneCheck(isSel, th) } else Cover(tr.uri, tr.albumId, RowSize.cover(), th) },
                         trailing = {
                             Column(horizontalAlignment = Alignment.End) {
                                 val q = qLabel(tr)
@@ -293,7 +293,8 @@ fun TrackList(list: List<Track>, th: JTheme, sortable: Boolean = false) {
                             }
                             if (tr.uri in fav) Text("♥", color = Color(0xFFFF4D6D), fontSize = 14.sp, modifier = Modifier.padding(start = 6.dp))
                             if (handles) DragHandle(tr, th)
-                        }, onLong = { if (selecting) toggleSel() else menu = true }) { if (selecting) toggleSel() else Core.playTracks(shown, i) }
+                            if (!selecting && !handles) IconBtn(Gl.more, th.muted, 18.dp, pad = 6.dp) { menu = true }   // ⋮ quick menu (long-press now chooses several, One UI)
+                        }, onLong = { toggleSel() }) { if (selecting) toggleSel() else Core.playTracks(shown, i) }
                     // nhấn giữ: menu nhanh
                     DropdownMenu(menu, { menu = false }) {
                         DropdownMenuItem({ Text(t("Play Next", "Phát Kế Tiếp")) }, { Core.addToQueue(listOf(tr), next = true); menu = false })
@@ -319,6 +320,18 @@ fun TrackList(list: List<Track>, th: JTheme, sortable: Boolean = false) {
                 if (idx >= 0) scope.launch { listState.scrollToItem(if (twoCols) idx / 2 * 2 else idx) }
             }
         }
+        if (selecting) SelectBar(th, listOf(
+            SelAction(androidx.compose.material.icons.Icons.Rounded.PlayArrow, t("Play", "Phát")) { Core.playTracks(shown.filter { it.uri in selected }); selected = emptySet() },
+            SelAction(androidx.compose.material.icons.Icons.Rounded.PlaylistAdd, t("Add To List", "Thêm Vào DS")) { PlPick.uris.value = selected.toList() },
+            SelAction(androidx.compose.material.icons.Icons.Rounded.QrCode2, t("Share", "Chia Sẻ")) { QrShare.showing.value = t("${selected.size} songs", "${selected.size} bài") to QrShare.playlistOf(selected.toList()) },
+            SelAction(androidx.compose.material.icons.Icons.Rounded.VisibilityOff, t("Hide", "Ẩn")) { val l = selected.toList(); act?.hideSongs(l); selected = emptySet()
+                Snack.show(t("${l.size} songs hidden", "Đã ẩn ${l.size} bài")) { l.forEach { Prefs.unhide(it) }; Library.refilter() } },
+            SelAction(androidx.compose.material.icons.Icons.Rounded.Delete, t("Delete", "Xoá")) { act?.deleteSongs(selected.toList()); selected = emptySet() },
+        ), more = listOf(
+            t("Batch Edit", "Sửa Hàng Loạt") to { X97.batch.value = selected.toList() },
+            t("Copy To USB", "Chép Ra USB") to { X97.usb.value = selected.toList(); X97.usbOpen.value = true },
+        ))
+        PlaylistPickSheet(th) { selected = emptySet() }
     }
     }
 }

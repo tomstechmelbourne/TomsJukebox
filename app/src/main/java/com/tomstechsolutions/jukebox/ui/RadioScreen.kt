@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -83,8 +84,8 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
     var filterOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         // 0.9.13: slim header – the title and the SBS strip slide away while the list scrolls
+        BigTitle("Radio", th, collapse.hidden)
         androidx.compose.animation.AnimatedVisibility(!collapse.hidden) { Column {
-            Text("Radio", color = th.text, fontSize = 22.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold)
             val sbsLive = com.tomstechsolutions.jukebox.playback.VnHours.onAirNow(Stations.sbsViet.name) || com.tomstechsolutions.jukebox.playback.VnHours.onAirNow("SBS Radio 1")
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(th.accent.copy(alpha = if (sbsLive) 0.18f else 0.08f))
                 .padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -99,7 +100,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
             val nm = Stations.groupName(s).let { if (it == s) t("stations in $s", "đài bang $s") else it }
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFBB040).copy(alpha = 0.22f))
                 .clickable { Prefs.radioState.value = s; filter = s; RadioNav.suggest.value = null }.padding(start = 10.dp, end = 4.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("📍 " + t("You're in $s · listen to $nm ›", "Đang ở bang $s · nghe $nm ›"), color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(t("You're in $s · listen to $nm ›", "Đang ở bang $s · nghe $nm ›"), color = th.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Text("✕", color = th.muted, fontSize = 15.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { RadioNav.suggest.value = null }.padding(horizontal = 8.dp, vertical = 2.dp))
             }
         }
@@ -117,7 +118,7 @@ fun RadioScreen(act: MainActivity, th: JTheme) {
         val chips = listOf("HOME" to t("For You", "Tổng Hợp"), "FAV" to "★ " + t("Favourites", "Yêu Thích")) +
             (if (Stations.custom().isNotEmpty()) listOf("MINE" to t("Added By Me", "Đài Tự Thêm")) else emptyList()) +
             (if (here == "SA") listOf(adl, mel) else listOf(mel, adl)) +
-            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Việt Hải Ngoại"), "VNHOURS" to "🕖 " + t("Vietnamese Hours", "Giờ Tiếng Việt"),
+            listOf("VN" to t("Vietnam", "Việt Nam"), "VIET" to t("Vietnamese Overseas", "Việt Hải Ngoại"), "VNHOURS" to t("Vietnamese Hours", "Giờ Tiếng Việt"),
                 "NAT" to t("Australia-Wide", "Toàn Úc"), "HYMN" to t("Hymns & Prayer", "Thánh Ca & Giờ Kinh"), "CALM" to t("Easy Listening", "Nhạc Nhẹ & Hòa Tấu"),
                 "HIFI" to t("Hi-Fi", "Kênh Nhạc · Hi-Fi"), "MUSIC" to t("Music Channels", "Kênh Nhạc"), "GENRE" to t("Genres", "Thể Loại")) +
             Stations.auStates.filter { it != "VIC" && it != "SA" }.map { it to it } +
@@ -255,9 +256,7 @@ private fun StationItem(act: MainActivity, s: Station, list: List<Station>, th: 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun RadioFilterDialog(act: MainActivity, th: JTheme, filter: String, onOnline: (String) -> Unit, onAdd: () -> Unit, onClose: () -> Unit) {
-    androidx.compose.material3.AlertDialog(onDismissRequest = onClose, containerColor = dialogSurface(th),
-        title = { Text(t("Filter & Sort", "Lọc & Sắp Xếp"), color = th.text, fontWeight = FontWeight.Bold) },
-        text = { Column {
+    OneSheet(t("Filter & Sort", "Lọc & Sắp Xếp"), th, onClose) { Column {
             SwitchRow("≥128 kbps", th, Prefs.radioHq.value, t("Only good-quality streams.", "Chỉ đài phát chất lượng tốt.")) { Prefs.radioHq.value = it; if (it) Prefs.radioSaver.value = false }
             // 0.9.16 (Tom's Car #465)
             SwitchRow(t("Save Mobile Data", "Tiết Kiệm 4G"), th, Prefs.radioSaver.value,
@@ -276,8 +275,7 @@ private fun RadioFilterDialog(act: MainActivity, th: JTheme, filter: String, onO
                 if (filter in Stations.auStates || filter == "NEAR") Chip(t("More Online", "Thêm Đài Online"), false, th) { onClose(); onOnline(if (filter == "NEAR") Prefs.radioState.value else filter) }
                 if (filter == "VIET") Chip(t("Find More", "Tìm Thêm"), false, th) { onClose(); onOnline("VIET") }
             }
-        } },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text(t("Done", "Xong"), color = th.accent) } })
+        } }
 }
 
 /** "Tự Thêm Đài": paste any stream link (mp3 / aac / m3u8 / pls) with a name. */
@@ -343,11 +341,13 @@ private fun VnHoursList(th: JTheme, modifier: Modifier) {
                     trailing = {
                         if (live) Text(t("ON AIR", "ĐANG PHÁT"), color = Color(0xFFFF6B6B), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 6.dp))
                         val on = com.tomstechsolutions.jukebox.playback.VnHours.reminded(s.p.name)
-                        Text(if (on) "🔔" else "🔕", fontSize = 20.sp, modifier = Modifier.clickable { com.tomstechsolutions.jukebox.playback.VnHours.toggleRemind(ctx, s.p.name); tick++ }.padding(8.dp))
+                        androidx.compose.material3.Icon(if (on) androidx.compose.material.icons.Icons.Rounded.NotificationsActive else androidx.compose.material.icons.Icons.Rounded.NotificationsNone,
+                            t("Remind me", "Nhắc"), Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable { com.tomstechsolutions.jukebox.playback.VnHours.toggleRemind(ctx, s.p.name); tick++ }.padding(8.dp).size(24.dp),
+                            tint = if (on) th.accent else th.muted)
                         if (st != null) IconBtn(Gl.play, th.text, 24.dp) { Core.radioList = Stations.all; Core.playStation(st) }
                     }) { st?.let { Core.radioList = Stations.all; Core.playStation(it) } }
             }
         }
-        item { Text(t("🔔 = remind me 5 minutes before (a notification; tap it to listen).", "🔔 = nhắc trước 5 phút (hiện thông báo, bấm vô là nghe)."), color = th.muted, fontSize = 12.sp, modifier = Modifier.padding(vertical = 10.dp)) }
+        item { Text(t("Bell = remind me 5 minutes before (a notification; tap it to listen).", "Hình chuông = nhắc trước 5 phút (hiện thông báo, bấm vô là nghe)."), color = th.muted, fontSize = 12.sp, modifier = Modifier.padding(vertical = 10.dp)) }
     }
 }

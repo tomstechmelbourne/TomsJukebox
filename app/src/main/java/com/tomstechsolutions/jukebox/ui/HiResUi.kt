@@ -291,7 +291,7 @@ fun LosslessCheckScreen(th: JTheme, uri: String, onClose: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text((if (r.good) "✓ " else "⚠ ") + r.verdict, color = if (r.good) Color(0xFF7EE3C1) else ORANGE, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text((if (r.good) "✓ " else "! ") + r.verdict, color = if (r.good) Color(0xFF7EE3C1) else ORANGE, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Text(t("Highest sound found: about ${r.cutoffHz / 1000.0} kHz. This is a careful guess from the spectrum, not a certificate.",
                 "Âm thanh cao nhất tìm thấy: khoảng ${r.cutoffHz / 1000.0} kHz. Đây là ước đoán theo phổ âm thanh, không phải chứng nhận."), color = th.muted, fontSize = 12.sp)
         }

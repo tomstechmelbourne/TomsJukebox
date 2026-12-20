@@ -53,7 +53,7 @@ fun EqScreen(act: MainActivity, th: JTheme) {
         Prefs.eqBands.value = g.joinToString(","); Prefs.eqPreset.value = "manual"; Core.service?.eq?.apply(); com.tomstechsolutions.jukebox.playback.EqRoutes.remember(com.tomstechsolutions.jukebox.App.ctx)
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
-        Text(t("Sound", "Chỉnh Âm"), color = th.text, fontSize = 28.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold)
+        BigTitle(t("Sound", "Chỉnh Âm"), th, false)
         SwitchRow(t("Equaliser On", "Bật Bộ Chỉnh Âm"), th, Prefs.eqOn.value) { Prefs.eqOn.value = it; Core.service?.eq?.apply() }
         Card(th) {
             Row(Modifier.fillMaxWidth().height(200.dp)) {
@@ -153,7 +153,7 @@ private fun EqPerDevice(th: JTheme) {
         Text(t("Now: ", "Đang nghe bằng: ") + cur.name.ifBlank { R.kindName(cur.kind) } + " · " + R.kindName(cur.kind), color = th.accent, fontSize = 13.sp)
         R.known().forEach { (k, o) ->
             androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text((if (o.optString("kind") == "car") "🚗 " else "") + o.optString("name", k) + " · " + (EqPresets.byKey(o.optString("preset"))?.name ?: t("Manual", "Tự Chỉnh")),
+                Text((if (o.optString("kind") == "car") t("Car · ", "Xe · ") else "") + o.optString("name", k) + " · " + (EqPresets.byKey(o.optString("preset"))?.name ?: t("Manual", "Tự Chỉnh")),
                     color = th.text, fontSize = 13.sp, maxLines = 1, modifier = Modifier.weight(1f))
                 if (k.startsWith("bt:")) Chip(t("Car", "Xe Hơi"), o.optString("kind") == "car", th) { R.setCar(k, o.optString("kind") != "car") }
                 IconBtn(Gl.close, th.muted, 18.dp) { R.forget(k) }

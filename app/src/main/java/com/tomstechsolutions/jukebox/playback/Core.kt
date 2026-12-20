@@ -348,6 +348,13 @@ object Core {
         val i = radioList.indexOfFirst { it.name == cur.name }
         playStation(radioList[(i + 1).mod(radioList.size)])
     }
+    /** 0.9.17: ⏮ on the Samsung bar goes to the station before. */
+    fun prevStation() {
+        val cur = station.value ?: return
+        if (radioList.isEmpty()) return
+        val i = radioList.indexOfFirst { it.name == cur.name }
+        playStation(radioList[(i - 1).mod(radioList.size)])
+    }
     fun volumeUp() { service?.volumeStep(+1) }
     fun volumeDown() { service?.volumeStep(-1) }
 

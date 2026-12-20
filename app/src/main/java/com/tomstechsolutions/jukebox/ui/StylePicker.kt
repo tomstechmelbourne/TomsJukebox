@@ -226,7 +226,7 @@ fun StylePicker(cat: String, th: JTheme, onClose: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(Gl.back, th.text, pad = 12.dp) { onClose() }
             Text(Pickers.title(cat), color = th.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
-            Text("🎲", fontSize = 22.sp, modifier = Modifier.clip(RoundedCornerShape(20.dp)).combinedClickable(onClick = {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Casino, t("Random", "Ngẫu Nhiên"), tint = th.text, modifier = Modifier.size(46.dp).clip(RoundedCornerShape(20.dp)).combinedClickable(onClick = {
                 val pool = shown.ifEmpty { all }; choose(pool.random().id) }).padding(10.dp))
             Text("↶", color = if (undo != null) th.text else th.muted.copy(alpha = 0.4f), fontSize = 24.sp, modifier = Modifier.clip(RoundedCornerShape(20.dp))
                 .combinedClickable(onClick = { undo?.let { Pickers.restore(it) }; undo = null }).padding(horizontal = 12.dp, vertical = 6.dp))

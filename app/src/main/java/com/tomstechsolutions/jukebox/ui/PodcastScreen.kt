@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -189,7 +190,7 @@ fun PodcastScreen(th: JTheme) {
             Btn(t("Hide", "Ẩn"), th) { selected.values.forEach { PodStore.hide(it) }; selecting = false; selected = emptyMap() }
             Btn("⬇", th) { scope.launch { selected.values.forEach { val r = try { Podcasts.resolve(it) } catch (_: Exception) { it }; if (r.feed.isNotBlank() && !PodStore.autoDlOn(r)) PodStore.toggleAutoDl(ctx, r) }; selecting = false; selected = emptyMap() } }
             IconBtn(Gl.close, th.text) { selecting = false; selected = emptyMap() }
-        } else androidx.compose.animation.AnimatedVisibility(!collapse.hidden) { Text("Podcast", color = th.text, fontSize = 22.sp, fontFamily = AppFonts.title(), fontWeight = FontWeight.Bold) }
+        } else BigTitle("Podcast", th, collapse.hidden)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SearchBox(query, t("Search podcasts (e.g. SBS Vietnamese)", "Tìm podcast (vd. SBS Tiếng Việt)"), th) { query = it } }
             Box(Modifier.padding(start = 6.dp)) { ViewToggle(Prefs.podGrid.value, th) { Prefs.podGrid.value = it } }
@@ -238,7 +239,7 @@ fun PodcastScreen(th: JTheme) {
             val subsShown = subs.filter { matches(query, it.title, it.author) }
             if (subs.isEmpty()) item { Text(t("Search above or long-press a channel below, then tap Follow.", "Tìm ở trên hoặc nhấn giữ một kênh bên dưới, rồi chọn Theo Dõi."), color = th.muted, fontSize = 13.sp) }
             if (Prefs.podGrid.value) item { CoverRow("", subsShown, th, selKeys, ::longPress, ::tap) }
-            else items(subsShown) { s -> Row2(s.title, listOfNotNull(s.author.ifBlank { null }, if (PodStore.notifyOn(s)) "🔔" else null, if (PodStore.autoDlOn(s)) "⬇" else null).joinToString("  "), th,
+            else items(subsShown) { s -> Row2(s.title, listOfNotNull(s.author.ifBlank { null }, if (PodStore.notifyOn(s)) t("alerts on", "báo tập mới") else null, if (PodStore.autoDlOn(s)) t("auto download", "tự tải") else null).joinToString(" · "), th,
                 selected = key(s) in selKeys, leading = { Cover(s.image, 0, RowSize.cover(), th) }, onLong = { longPress(s) }) { tap(s) } }
             PodcastGroups.list.forEach { g -> item(key = "g_" + g.key) { CoverRow(g.name, groups[g.key] ?: emptyList(), th, selKeys, ::longPress, ::tap) } }
             item { CoverRow(t("You Might Like", "Có Thể Tom Thích"), mayLike, th, selKeys, ::longPress, ::tap) }
@@ -352,7 +353,7 @@ private fun ChannelPage(p: Podcast, eps: List<Episode>, busy: Boolean, msg: Stri
                         Text(p.title, color = th.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (p.author.isNotBlank()) Text(p.author, color = th.muted, fontSize = 13.sp, maxLines = 1)
                         val total = Podcasts.info[p.feed]?.count ?: eps.size
-                        if (eps.isNotEmpty()) Text(if (book) t("📖 Audiobook · ${eps.size} parts, part 1 first", "📖 Sách nói · ${eps.size} phần, phần 1 nằm đầu")
+                        if (eps.isNotEmpty()) Text(if (book) t("Audiobook · ${eps.size} parts, part 1 first", "Sách nói · ${eps.size} phần, phần 1 nằm đầu")
                             else t("$total episodes", "$total tập") + if (total > eps.size) t(" (newest ${eps.size} shown)", " (hiện ${eps.size} tập mới nhất)") else "", color = th.muted, fontSize = 12.sp)
                     }
                 }
@@ -364,7 +365,7 @@ private fun ChannelPage(p: Podcast, eps: List<Episode>, busy: Boolean, msg: Stri
                 }
                 val newest = Podcasts.info[p.feed]?.newest ?: 0L
                 if (!busy && newest > 0 && System.currentTimeMillis() - newest > 60L * 24 * 3600_000) Text(
-                    t("⚠ This channel stopped publishing – last episode ", "⚠ Kênh này đã ngưng cập nhật – tập mới nhất ngày ") +
+                    t("This channel stopped publishing – last episode ", "Kênh này đã ngưng cập nhật – tập mới nhất ngày ") +
                         java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(newest)),
                     color = Color(0xFFFFB74D), fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
                 if (busy) Text(t("Loading episodes…", "Đang tải các tập…"), color = th.muted)
@@ -385,11 +386,13 @@ private fun ChannelPage(p: Podcast, eps: List<Episode>, busy: Boolean, msg: Stri
 @Composable
 fun MenuDialog(title: String, th: JTheme, onDismiss: () -> Unit, items: List<Pair<String, () -> Any?>>) {
     val hp = haptic()
-    Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.clip(RoundedCornerShape(22.dp)).background(if (th.light) Color.White else Color(0xFF16242E)).padding(vertical = 10.dp).heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
-            Text(title, color = th.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp))
-            items.forEach { (label, action) ->
-                Box(Modifier.fillMaxWidth().clickable { hp(); onDismiss(); action() }.padding(horizontal = 18.dp, vertical = 12.dp)) { Text(label, color = th.text, fontSize = 15.sp) }
+    // 0.9.17 One UI: menus pop up from the bottom, "Huỷ" at the bottom
+    OneSheet(title, th, onDismiss, cancel = t("Cancel", "Huỷ"), done = null) {
+        items.forEach { (label, action) ->
+            val (icon, text) = menuIcon(label)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { hp(); onDismiss(); action() }.padding(horizontal = 6.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) { androidx.compose.material3.Icon(icon, null, Modifier.size(22.dp), tint = th.text); Spacer(Modifier.width(14.dp)) }
+                Text(text, color = th.text, fontSize = 16.sp)
             }
         }
     }
@@ -416,3 +419,13 @@ private fun GroupTitle(s: String, th: JTheme) = Text(s, color = th.accent, fontS
 fun bookPlay(eps: List<Episode>, idx: Int) { val e = eps.getOrNull(idx) ?: return; Core.playEpisode(e, next = eps.drop(idx + 1)) }
 /** Where to carry on: the first part not finished (part 1 for a new book). */
 fun bookResume(eps: List<Episode>): Int = eps.indexOfFirst { !PodStore.played(it.url) }.let { if (it < 0) 0 else it }
+
+/** 0.9.17: menu words that started with an emoji get a thin One UI icon instead. */
+private fun menuIcon(label: String): Pair<androidx.compose.ui.graphics.vector.ImageVector?, String> {
+    val I = androidx.compose.material.icons.Icons.Rounded
+    val map = listOf("🔔" to I.NotificationsActive, "🔕" to I.NotificationsNone, "📖" to I.MenuBook, "➕" to I.PlaylistAdd, "💾" to I.Save, "📌" to I.PushPin,
+        "📤" to I.Share, "🚫" to I.Block, "🗑" to I.Delete, "⬇" to I.Download, "✓" to I.Check, "★" to I.Star, "☆" to I.StarBorder, "♥" to I.Favorite, "▶" to I.PlayArrow, "✂" to I.ContentCut, "⏭" to I.SkipNext)
+    val t0 = label.trimStart()
+    for ((e, ic) in map) if (t0.startsWith(e)) return ic to t0.removePrefix(e).trimStart()
+    return null to label
+}

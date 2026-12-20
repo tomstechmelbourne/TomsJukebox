@@ -61,10 +61,9 @@ fun SleepDialog(th: JTheme, onClose: () -> Unit) {
         if (m == SleepTimer.Mode.MINUTES) Prefs.sleepMinutes.value = minutes
         sleep?.start(m, minutes, at); onClose()
     }
-    AlertDialog(onDismissRequest = onClose, containerColor = if (th.light) Color.White else Color(0xFF14232D),
-        title = { Text(t("Sleep Timer", "Hẹn Giờ Tắt Nhạc"), color = th.text, fontWeight = FontWeight.Bold) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+    // 0.9.17 One UI: pops up from the bottom
+    OneSheet(t("Sleep Timer", "Hẹn Giờ Tắt Nhạc"), th, onClose, done = t("Close", "Đóng")) {
+            Column {
                 if (Core.sleepMode.value != "NONE") {
                     Text(t("Running: ", "Đang chạy: ") + (if (Core.sleepRemaining.longValue >= 0) fmtTime(Core.sleepRemaining.longValue) else
                         if (Core.sleepMode.value == "END_TRACK") t("end of song", "hết bài") else t("end of list", "hết danh sách")),
@@ -101,8 +100,7 @@ fun SleepDialog(th: JTheme, onClose: () -> Unit) {
                 else Text(t("Android 12+ doesn't let apps turn Bluetooth off by themselves.", "Từ Android 12 trở lên, ứng dụng không được tự tắt Bluetooth."), color = th.muted, fontSize = 12.sp)
                 Text(t("Radio recordings keep going when the timer stops the music.", "Đang thâu radio thì vẫn thâu tiếp khi hẹn giờ tắt nhạc."), color = th.muted, fontSize = 12.sp)
             }
-        },
-        confirmButton = { TextButton(onClick = onClose) { Text(t("Close", "Đóng"), color = th.accent) } })
+    }
 }
 
 fun sendFeedback(ctx: Context): Boolean {

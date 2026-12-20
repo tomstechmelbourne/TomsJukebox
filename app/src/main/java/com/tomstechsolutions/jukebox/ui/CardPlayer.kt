@@ -83,61 +83,8 @@ fun outputName(ctx: Context): String {
  */
 @Composable
 fun WaveSeekBar(modifier: Modifier = Modifier, height: Dp = 44.dp) {
-    val clock by rememberClock()
-    val dur = Core.duration.longValue
-    var dragFrac by remember { mutableStateOf<Float?>(null) }
-    val frac = dragFrac ?: if (dur > 0) (Core.position.longValue.toFloat() / dur).coerceIn(0f, 1f) else 0f
-    val glow = Color(Core.palette.value[0]).let { if (it.lum() < 0.12f) Color(0xFFFF3B3B) else it }
-    Canvas(modifier.fillMaxWidth().height(height)
-        .pointerInput(dur) { detectTapGestures { o -> if (dur > 0) Core.seekTo((o.x / size.width * dur).toLong()) } }
-        .pointerInput(dur) {
-            detectHorizontalDragGestures(onDragStart = { o -> dragFrac = (o.x / size.width).coerceIn(0f, 1f) },
-                onDragEnd = { dragFrac?.let { if (dur > 0) Core.seekTo((it * dur).toLong()) }; dragFrac = null }, onDragCancel = { dragFrac = null }
-            ) { ch, dx -> ch.consume(); dragFrac = ((dragFrac ?: frac) + dx / size.width).coerceIn(0f, 1f) }
-        }) {
-        val kr = 9.dp.toPx(); val left = kr; val w = size.width - 2 * kr
-        val y = size.height - kr - 2.dp.toPx(); val th = 4.dp.toPx(); val x = left + w * frac
-        // waves over the played part
-        val lv = levelsAt(clock)
-        val live = Core.playing.value && !Anim.lowPower.value
-        val layers = WaveColours.of(Prefs.waveCols.value)
-        val shape = Prefs.waveShape.value
-        val top = size.height - 2 * kr - 6f
-        fun amp(fx: Float, li: Int): Float { var a = 0f
-            for (b in 0 until 3) { val centre = ((b * 0.33f + li * 0.13f + if (live) clock * (0.04f + li * 0.01f) else 0f) % 1f); a += lv[(b * 5 + li * 3) % lv.size] * exp(-((fx - centre) / 0.12f).let { it * it }) }
-            return (a * 0.75f).coerceAtMost(1f) * sin(fx * Math.PI.toFloat()).coerceAtLeast(0f) * if (live) 1f else 0.35f }
-        if (x - left > 4f && shape == 1) layers.forEachIndexed { li, c ->          // dải lụa: đường mềm có viền sáng
-            val p = Path(); for (k in 0..50) { val fx = k / 50f; val py = y - th / 2 - top * amp(fx, li) * (0.55f + 0.45f * sin(fx * 9f + clock * 2f + li)); if (k == 0) p.moveTo(left, py) else p.lineTo(left + (x - left) * fx, py) }
-            drawPath(p, c.copy(alpha = 0.3f), style = androidx.compose.ui.graphics.drawscope.Stroke(7f)); drawPath(p, c, style = androidx.compose.ui.graphics.drawscope.Stroke(2.2f))
-        }
-        if (x - left > 4f && shape == 2) layers.forEachIndexed { li, c ->          // đối xứng phát sáng quanh thanh
-            val up = Path(); val dn = Path(); val half = (size.height - y).coerceAtLeast(6f)
-            for (k in 0..50) { val fx = k / 50f; val px = left + (x - left) * fx; val a = amp(fx, li)
-                if (k == 0) { up.moveTo(px, y - top * a); dn.moveTo(px, y + half * a * 0.6f) } else { up.lineTo(px, y - top * a); dn.lineTo(px, y + half * a * 0.6f) } }
-            drawPath(up, c.copy(alpha = 0.35f), style = androidx.compose.ui.graphics.drawscope.Stroke(8f)); drawPath(up, c, style = androidx.compose.ui.graphics.drawscope.Stroke(2f))
-            drawPath(dn, c.copy(alpha = 0.25f), style = androidx.compose.ui.graphics.drawscope.Stroke(5f))
-        }
-        if (x - left > 4f && shape == 3) { val bars = ((x - left) / 9f).toInt().coerceAtLeast(1)          // cột bo tròn nhiều màu
-            for (k in 0 until bars) { val fx = (k + 0.5f) / bars; val bh = (top * amp(fx, k % 4)).coerceAtLeast(2f)
-                drawRoundRect(layers[(k * layers.size / bars).coerceIn(0, layers.size - 1)], Offset(left + k * 9f + 1.5f, y - th / 2 - bh), Size(6f, bh), CornerRadius(3f)) } }
-        if (x - left > 4f && shape == 0) layers.forEachIndexed { li, c ->
-            val p = Path().apply { moveTo(left, y) }
-            val steps = 40
-            for (k in 0..steps) {
-                val fx = k / steps.toFloat(); val px = left + (x - left) * fx
-                var a = 0f
-                for (b in 0 until 3) { val centre = ((b * 0.33f + li * 0.13f + if (live) clock * (0.04f + li * 0.01f) else 0f) % 1f); val lvl = lv[(b * 5 + li * 3) % lv.size]
-                    a += lvl * exp(-((fx - centre) / 0.12f).let { it * it }) }
-                val taper = sin(fx * Math.PI.toFloat()).coerceAtLeast(0f)
-                p.lineTo(px, y - th / 2 - (size.height - 2 * kr - 6f) * (a * 0.75f).coerceAtMost(1f) * taper * if (live) 1f else 0.35f)
-            }
-            p.lineTo(x, y); p.close()
-            drawPath(p, c.copy(alpha = 0.55f))
-        }
-        drawRoundRect(Color(0x66FFFFFF), Offset(x, y - th / 2), Size((left + w - x).coerceAtLeast(0f), th), CornerRadius(th / 2))
-        drawRoundRect(Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.6f), Color.White), left, x), Offset(left, y - th / 2), Size(x - left, th), CornerRadius(th / 2))
-        with(KnobFx) { drawKnob(KnobFx.style(), x, y, left, left + w, kr, glow, clock, dragFrac != null, th) }   // 0.9.13: 12 knob effects
-    }
+    // 0.9.17 (#500): one Samsung-style time bar everywhere – waves, bar and knob in the cover's colour; the 12 knob effects are gone
+    SamsungProgress(SamsungColours.accent(), modifier, height)
 }
 
 @Composable
