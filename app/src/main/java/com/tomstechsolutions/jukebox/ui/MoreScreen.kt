@@ -130,6 +130,14 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
             }
 
         }
+        Sec(t("Moon & Sun", "Trăng & Mặt Trời"), th, "Trăng & Mặt Trời") {
+            Text(t("The NASA moon and sun, both turn with a finger: tonight's moon, the next full moon, sunrise and sunset in Deanside, the sun's path today.",
+                "Trăng và mặt trời hình thật của NASA, xoay được bằng ngón tay: trăng tối nay, trăng tròn kế tiếp, giờ mặt trời mọc lặn ở Deanside, đường đi của mặt trời hôm nay."),
+                color = th.muted, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(bottom = 8.dp))
+            MoonSunTeaser(th)
+            Text(t("Also on the lock screen (Background › 3D Moon / Real Sky) and on the standby screen while charging.",
+                "Có cả trên màn hình khoá (Nền › Trăng 3D / Bầu Trời Thật) và màn hình chờ khi sạc."), color = th.muted, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 8.dp))
+        }
         Sec(t("Text Size And Language", "Cỡ Chữ Và Ngôn Ngữ"), th, "Cỡ Chữ Và Ngôn Ngữ") {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 listOf(1.0f to "A", 1.15f to "A+", 1.3f to "A++").forEach { (v, s) -> Chip(s, Prefs.textScale.value == v, th) { Prefs.textScale.value = v } }
@@ -247,7 +255,7 @@ fun MoreScreen(act: MainActivity, th: JTheme) {
                 if (Prefs.customLock.value) {
                     Text(t("Background", "Nền Màn Hình Khoá"), color = th.text, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        listOf("art" to t("Blurred Cover", "Ảnh Bìa Mờ"), "face" to t("Clock Face", "Mặt Đồng Hồ"), "nativity" to t("Bethlehem Pictures", "Hình Hang Đá Bê-lem"))
+                        listOf("art" to t("Blurred Cover", "Ảnh Bìa Mờ"), "moon" to t("3D Moon", "Trăng 3D"), "sky" to t("Real Sky", "Bầu Trời Thật"), "face" to t("Clock Face", "Mặt Đồng Hồ"), "nativity" to t("Bethlehem Pictures", "Hình Hang Đá Bê-lem"))
                             .forEach { (k, n) -> Chip(n, Prefs.lockBg.value == k, th) { Prefs.lockBg.value = k } }
                     }
                     if (Prefs.lockBg.value == "face") Btn(t("Clock Face", "Mặt Đồng Hồ") + ": " + AodFaces.name(AodFaces.current()) + "…", th) { facePick = true }

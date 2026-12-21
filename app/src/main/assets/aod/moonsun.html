@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Trăng & Mặt Trời</title>
+<!-- Tom's Jukebox 0.9.18 (Tom 21/12): the Trăng & Mặt Trời page (NASA moon map + NASA SDO sun, both turn with a finger) and
+     "Bầu Trời Thật" (?mode=sky) for the lock screen and the standby screen: sun by day, sunset colours, moon and southern stars at night.
+     Positions are worked out for Deanside, Melbourne with the formulas from Tom's Car (moon.js). Drawn at the screen's real pixel density. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#000;color:#EEF2F6;font-family:system-ui,"Samsung Sans","Roboto",sans-serif;overflow-x:hidden}
+body.light{background:#F4F4F6;color:#111114}
+.page{padding:14px 16px 40px;max-width:1100px;margin:0 auto}
+.tabs{display:flex;gap:8px;margin:2px 0 14px}
+.tab{flex:1;border:0;border-radius:20px;padding:11px 8px;font-size:15px;font-weight:700;background:rgba(255,255,255,.10);color:inherit}
+body.light .tab{background:#E4E5EA}
+.tab.on{background:#FBB040;color:#2A1A00}
+.wrap{display:flex;flex-direction:column;gap:14px}
+@media (min-width:720px){.wrap{flex-direction:row;align-items:flex-start}.wrap>.ball{flex:0 0 46%}.wrap>.side{flex:1}}
+.ball{position:relative;touch-action:none;display:flex;flex-direction:column;align-items:center}
+.ball canvas{width:min(78vw,420px);height:min(78vw,420px)}
+.hint{font-size:12.5px;opacity:.65;margin-top:4px;text-align:center}
+.card{background:rgba(255,255,255,.07);border-radius:22px;padding:14px 16px}
+body.light .card{background:#fff}
+h2{font-size:22px;line-height:28px;font-weight:700;margin-bottom:4px}
+.sub{font-size:14.5px;line-height:21px;opacity:.82}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kv{background:rgba(255,255,255,.06);border-radius:16px;padding:10px 12px}
+body.light .kv{background:#F2F3F6}
+.kv b{display:block;font-size:20px;line-height:26px}
+.kv span{font-size:12.5px;line-height:17px;opacity:.7}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.d{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;border-radius:12px;background:rgba(255,255,255,.05);font-size:11.5px;line-height:14px;text-align:center}
+body.light .d{background:#F2F3F6}
+.d img{width:30px;height:30px}
+.d.today{box-shadow:inset 0 0 0 2px #FBB040}.d.full b{color:#FFD36B}.d.new b{color:#8FD3FF}
+.d small{font-size:10px;line-height:12px;opacity:.75}
+.path{width:100%;height:150px;margin-top:10px}
+.sec{font-size:15px;font-weight:700;margin:12px 0 2px}
+#sky{position:fixed;inset:0;width:100vw;height:100vh}
+#clock{position:fixed;left:0;right:0;top:9vh;text-align:center;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45);pointer-events:none}
+#clock .t{font-size:min(22vw,150px);font-weight:200;line-height:1}
+#clock .dd{font-size:min(5vw,26px);margin-top:6px;opacity:.9}
+</style></head>
+<body>
+<script>
+window.__tcBootDone = true; window.__fastStart = true;
+var Q = new URLSearchParams(location.search), EN = Q.get('lang') === 'en', MODE = Q.get('mode') || 'page', LAT = -37.74, LON = 144.73;
+if (Q.get('light') === '1') document.body.classList.add('light');
+function T(en, vi) { return EN ? en : vi; }
+</script>
+<script src="moon.js"></script>
+<script>
+(function () {
+  var DPR = function () { return Math.min(3, Math.max(1, window.devicePixelRatio || 1)); };
+  var dd = function (n) { return String(n).padStart(2, '0'); };
+  var hm = function (t) { if (t == null) return '—'; var d = new Date(t); return dd(d.getHours()) + ':' + dd(d.getMinutes()); };
+  var M = function () { return window.TCMoon; };
+
+  /* ---------------- the Sun: NASA SDO picture (sunspots of the day) on a ball, limb darker, turns with a finger ---------------- */
+  var SUN = { d: null, w: 0, h: 0 };
+  (function () { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    SUN.d = x.getImageData(0, 0, c.width, c.height).data; SUN.w = c.width; SUN.h = c.height; c.width = c.height = 0; window.dispatchEvent(new Event('sunready')); }; im.src = 'sun.jpg'; })();
+  function sunTex(lon, lat) { if (!SUN.d) return 1; var fu = (0.5 + lon / (2 * Math.PI)) * SUN.w, fv = (0.5 - lat / Math.PI) * SUN.h; var u = ((Math.floor(fu) % SUN.w) + SUN.w) % SUN.w, v = Math.max(0, Math.min(SUN.h - 1, Math.floor(fv)));
+    return SUN.d[(v * SUN.w + u) * 4] / 128; }
+  /* draws the ball into an off-screen canvas of px×px (halo drawn separately) */
+  function sunBall(px, rot, warm) {
+    var c = document.createElement('canvas'); c.width = c.height = px; var x = c.getContext('2d'), im = x.createImageData(px, px), d = im.data, R = px / 2 - 1, C = px / 2;
+    for (var j = 0; j < px; j++) for (var i = 0; i < px; i++) {
+      var nx = (i + 0.5 - C) / R, ny = (j + 0.5 - C) / R, r2 = nx * nx + ny * ny, k = (j * px + i) * 4; if (r2 > 1) continue;
+      var nz = Math.sqrt(1 - r2), lon = Math.atan2(nx, nz) + rot, lat = Math.asin(-ny), mu = nz;
+      var ld = 1.06 - 0.5 * (1 - mu) - 0.1 * (1 - mu) * (1 - mu), det = sunTex(lon, lat), q = Math.pow(mu, 0.55);
+      var r = 255, g = 150 + 100 * q, b = 30 + 175 * q * q;          // deep orange-yellow at the rim, almost white in the middle
+      if (warm) { g *= 0.86; b *= 0.6; }                                       // low in the sky: redder
+      var f = ld * det, e = Math.min(1, (1 - Math.sqrt(r2)) * R * 1.4);
+      d[k] = Math.min(255, r * f); d[k + 1] = Math.min(255, g * f); d[k + 2] = Math.min(255, b * f); d[k + 3] = 255 * e;
+    }
+    x.putImageData(im, 0, 0); return c;
+  }
+  function paintSun(cv, rot, warm) {
+    var S = cv.width, g = cv.getContext('2d'); g.clearRect(0, 0, S, S); var C = S / 2, R = S * 0.36;
+    var gl = g.createRadialGradient(C, C, R * 0.9, C, C, S / 2); gl.addColorStop(0, 'rgba(255,210,130,.55)'); gl.addColorStop(0.35, 'rgba(255,170,80,.18)'); gl.addColorStop(1, 'rgba(255,150,60,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, S, S);
+    g.drawImage(sunBall(Math.round(R * 2), rot, warm), C - R, C - R, R * 2, R * 2);
+  }
+
+  /* ---------------- sun times for a day (Deanside) ---------------- */
+  function sunDay(t0) {
+    var day = new Date(t0); day.setHours(0, 0, 0, 0); var s = day.getTime(), alt = function (t) { return M().sunPos(t, LAT, LON).alt; };
+    var cross = function (h, up) { var a = null; for (var t = s; t < s + 864e5; t += 3e5) { var a0 = alt(t) - h, a1 = alt(t + 3e5) - h; if (up ? (a0 < 0 && a1 >= 0) : (a0 >= 0 && a1 < 0)) { var lo = t, hi = t + 3e5; for (var k = 0; k < 18; k++) { var m = (lo + hi) / 2; if ((alt(m) - h < 0) === up) lo = m; else hi = m; } a = (lo + hi) / 2; break; } } return a; };
+    var rise = cross(-0.833, true), set = cross(-0.833, false), noon = null, top = -90;
+    for (var t = s; t < s + 864e5; t += 3e5) { var a = alt(t); if (a > top) { top = a; noon = t; } }
+    return { start: s, rise: rise, set: set, noon: noon, top: top, gm1: cross(6, true), ge0: cross(6, false), dawn: cross(-6, true), dusk: cross(-6, false) };
+  }
+  var dirName = function (az) { var n = EN ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] : ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc']; return n[Math.round(az / 45) % 8]; };
+
+  /* ================================ the page ================================ */
+  function page() {
+    var root = document.createElement('div'); root.className = 'page'; document.body.appendChild(root);
+    var tab = Q.get('tab') === 'sun' ? 'sun' : 'moon', rot = 0, srot = 0;
+    root.innerHTML = '<div class="tabs"><button class="tab" data-t="moon">' + T('Moon', 'Trăng') + '</button><button class="tab" data-t="sun">' + T('Sun', 'Mặt Trời') + '</button></div><div id="body"></div>';
+    var body = root.querySelector('#body');
+    root.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; build(); }; });
+    function drag(el, onMove) { var x0 = null; el.addEventListener('pointerdown', function (e) { x0 = e.clientX; try { el.setPointerCapture(e.pointerId); } catch (er) {} });
+      el.addEventListener('pointermove', function (e) { if (x0 == null) return; var dx = e.clientX - x0; if (Math.abs(dx) < 4) return; x0 = e.clientX; onMove(dx); });
+      el.addEventListener('pointerup', function () { x0 = null; }); el.addEventListener('pointercancel', function () { x0 = null; }); }
+    function build() {
+      root.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
+      if (tab === 'moon') moonTab(); else sunTab();
+    }
+    function moonTab() {
+      var now = Date.now(), I = M().info(now), pos = M().pos(now, LAT, LON);
+      var up = pos.alt > 0 ? T('In the sky now, ' + Math.round(pos.alt) + '° high, towards the ' + dirName(pos.az), 'Đang trên trời, cao ' + Math.round(pos.alt) + '°, hướng ' + dirName(pos.az))
+        : T('Below the horizon now', 'Đang ở dưới đường chân trời');
+      var t0 = new Date(); t0.setHours(12, 0, 0, 0); var cells = '';
+      for (var i = 0; i < 28; i++) { var t = t0.getTime() + i * 864e5, dt = new Date(t), a = M().age(t), p = a / 29.530588853, full = Math.abs(a - 14.77) < 0.6, nw = a < 0.6 || a > 28.93;
+        cells += '<div class="d' + (i === 0 ? ' today' : '') + (full ? ' full' : '') + (nw ? ' new' : '') + '"><b>' + dt.getDate() + '/' + (dt.getMonth() + 1) + '</b>' + (M().ready() ? '<img alt="" src="' + M().url(60, p) + '">' : '<i style="display:block;width:30px;height:30px"></i>') + '<small>' +
+          (full ? T('Full', 'Trăng tròn') : nw ? T('New', 'Trăng non') : '') + '</small></div>'; }
+      var nextFull = now + ((I.age <= 14.77 ? 14.77 - I.age : 29.53 - I.age + 14.77) * 864e5), nf = new Date(nextFull);
+      body.innerHTML = '<div class="wrap"><div class="ball"><canvas id="mc"></canvas><div class="hint">' + T('Drag to turn the moon', 'Kéo để xoay mặt trăng') + '</div></div>' +
+        '<div class="side"><div class="card"><h2>' + (EN ? I.nameEn : I.name) + '</h2><div class="sub">' + up + (I.special.length ? ' · ' + (EN ? I.specialEn : I.special).join(', ') : '') + '</div>' +
+        '<div class="grid"><div class="kv"><b>' + I.lit + '%</b><span>' + T('lit tonight', 'phần trăng sáng') + '</span></div><div class="kv"><b>' + I.toFull + ' ' + T('days', 'ngày') + '</b><span>' + T('to the full moon', 'tới trăng tròn') + '</span></div>' +
+        '<div class="kv"><b>' + nf.getDate() + '/' + (nf.getMonth() + 1) + '</b><span>' + T('next full moon', 'trăng tròn kế tiếp') + '</span></div><div class="kv"><b>' + Math.round(I.age) + '</b><span>' + T('days since the new moon', 'ngày từ trăng non') + '</span></div></div></div>' +
+        '<div class="sec">' + T('The next 4 weeks', '4 tuần tới') + '</div><div class="cal">' + cells + '</div>' +
+        '<div class="hint" style="text-align:left;margin-top:10px">' + T('Moon picture: NASA LRO (public domain). Seen from Melbourne.', 'Hình trăng: NASA LRO (tài sản công cộng). Nhìn từ Melbourne.') + '</div></div></div>';
+      var cv = body.querySelector('#mc'), px = Math.round(Math.min(window.innerWidth * 0.78, 420) * DPR()); cv.width = cv.height = px;
+      var paint = function () { var u = M().url(px, I.p, { halo: true, rot: rot, dev: true }); if (!u) return; var im = new Image(); im.onload = function () { var g = cv.getContext('2d'); g.clearRect(0, 0, px, px); g.drawImage(im, 0, 0, px, px); }; im.src = u; };
+      M().onReady(paint); var busy = false; drag(cv.parentNode, function (dx) { rot -= dx / 160; if (!busy) { busy = true; requestAnimationFrame(function () { busy = false; paint(); }); } });
+    }
+    function sunTab() {
+      var now = Date.now(), D = sunDay(now), pos = M().sunPos(now, LAT, LON), len = D.rise && D.set ? D.set - D.rise : 0;
+      var state = pos.alt > 0 ? T('In the sky now, ' + Math.round(pos.alt) + '° high, towards the ' + dirName(pos.az), 'Đang trên trời, cao ' + Math.round(pos.alt) + '°, hướng ' + dirName(pos.az))
+        : T('Below the horizon now', 'Đang ở dưới đường chân trời');
+      body.innerHTML = '<div class="wrap"><div class="ball"><canvas id="sc"></canvas><div class="hint">' + T('Drag to turn the sun', 'Kéo để xoay mặt trời') + '</div></div>' +
+        '<div class="side"><div class="card"><h2>' + T('The Sun today in Deanside', 'Mặt trời hôm nay ở Deanside') + '</h2><div class="sub">' + state + '</div>' +
+        '<div class="grid"><div class="kv"><b>' + hm(D.rise) + '</b><span>' + T('sunrise', 'mặt trời mọc') + '</span></div><div class="kv"><b>' + hm(D.set) + '</b><span>' + T('sunset', 'mặt trời lặn') + '</span></div>' +
+        '<div class="kv"><b>' + Math.floor(len / 36e5) + T(' h ', ' giờ ') + Math.round(len % 36e5 / 6e4) + "'</b><span>" + T('of daylight', 'ngày dài') + '</span></div><div class="kv"><b>' + hm(D.noon) + '</b><span>' + T('highest, ', 'cao nhất, ') + Math.round(D.top) + '°</span></div></div>' +
+        '<canvas class="path" id="pc"></canvas>' +
+        '<div class="grid"><div class="kv"><b>' + hm(D.rise) + '–' + hm(D.gm1) + '</b><span>' + T('morning golden hour', 'giờ vàng buổi sáng') + '</span></div><div class="kv"><b>' + hm(D.ge0) + '–' + hm(D.set) + '</b><span>' + T('evening golden hour', 'giờ vàng buổi chiều') + '</span></div></div></div>' +
+        '<div class="hint" style="text-align:left;margin-top:10px">' + T('Sun picture: NASA SDO (public domain) – the real sunspots of the day it was taken.', 'Hình mặt trời: NASA SDO (tài sản công cộng) – có các vết đen thật của ngày chụp.') + '</div></div></div>';
+      var cv = body.querySelector('#sc'), px = Math.round(Math.min(window.innerWidth * 0.78, 420) * Math.min(2, DPR())); cv.width = cv.height = px;
+      var warm = pos.alt < 8, paint = function () { paintSun(cv, srot, warm); };
+      paint(); window.addEventListener('sunready', paint, { once: true });
+      var busy = false; drag(cv.parentNode, function (dx) { srot -= dx / 160; if (!busy) { busy = true; requestAnimationFrame(function () { busy = false; paint(); }); } });
+      // the path of the Sun today: a curve from sunrise to sunset, a dot where it is now
+      var pc = body.querySelector('#pc'), W = pc.clientWidth * DPR(), H = pc.clientHeight * DPR(); pc.width = W; pc.height = H; var g = pc.getContext('2d'), k = DPR();
+      var y0 = H * 0.78, sc = (H * 0.66) / Math.max(30, D.top), X = function (t) { return (t - D.start) / 864e5 * W; };
+      g.strokeStyle = 'rgba(160,170,185,.6)'; g.lineWidth = 1.5 * k; g.beginPath(); g.moveTo(0, y0); g.lineTo(W, y0); g.stroke();
+      g.beginPath(); for (var t = D.start; t <= D.start + 864e5; t += 6e5) { var a = M().sunPos(t, LAT, LON).alt, x = X(t), y = y0 - a * sc; if (t === D.start) g.moveTo(x, y); else g.lineTo(x, y); }
+      var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#FFD36B'); gr.addColorStop(0.78, '#FB8C40'); gr.addColorStop(1, 'rgba(80,90,120,.5)'); g.strokeStyle = gr; g.lineWidth = 3 * k; g.stroke();
+      var nx = X(now), ny = y0 - pos.alt * sc; g.fillStyle = 'rgba(255,200,90,.35)'; g.beginPath(); g.arc(nx, ny, 11 * k, 0, 7); g.fill(); g.fillStyle = '#FFE7A8'; g.beginPath(); g.arc(nx, ny, 6 * k, 0, 7); g.fill();
+      g.fillStyle = document.body.classList.contains('light') ? 'rgba(20,20,30,.6)' : 'rgba(230,235,240,.7)'; g.font = (11 * k) + 'px system-ui'; g.textAlign = 'center';
+      if (D.rise) g.fillText(hm(D.rise), X(D.rise) - 24 * k, y0 - 8 * k); if (D.set) g.fillText(hm(D.set), X(D.set) + 24 * k, y0 - 8 * k);
+    }
+    build(); M().onReady(function () { if (tab === 'moon') build(); });
+    setInterval(function () { if (!document.hidden) build(); }, 5 * 60000);
+  }
+
+  /* ========================= Bầu Trời Thật (lock screen / standby) ========================= */
+  function sky() {
+    document.body.insertAdjacentHTML('beforeend', '<canvas id="sky"></canvas>' + (Q.get('clock') === '1' ? '<div id="clock"><div class="t"></div><div class="dd"></div></div>' : ''));
+    var cv = document.getElementById('sky'), g = cv.getContext('2d'), stars = [], sunC = null, sunKey = '', moonI = null, moonU = '';
+    for (var i = 0; i < 220; i++) stars.push([Math.random(), Math.random() * 0.75, Math.random() * 1.4 + 0.4, Math.random() * 6]);
+    function size() { var k = DPR(); cv.width = innerWidth * k; cv.height = innerHeight * k; }
+    size(); addEventListener('resize', size);
+    var cl = function (v) { return Math.max(0, Math.min(1, v)); }, mix = function (a, b, q) { return a.map(function (c, i) { return c.map(function (v, j) { return Math.round(v + (b[i][j] - v) * q); }); }); };
+    var DAY = [[38, 112, 214], [96, 160, 230], [196, 224, 244]], DUSK = [[30, 46, 104], [176, 98, 120], [246, 164, 104]], NIGHT = [[2, 4, 10], [4, 8, 18], [8, 14, 30]];
+    function frame(ts) {
+      var W = cv.width, H = cv.height, k = DPR(), now = Date.now(), sp = M() ? M().sunPos(now, LAT, LON) : { alt: 30, az: 0 };
+      var q = cl((6 - sp.alt) / 18);   // 0 = full day, 1 = night (sun 12° below)
+      var P = q < 0.5 ? mix(DAY, DUSK, q * 2) : mix(DUSK, NIGHT, (q - 0.5) * 2), cs = function (c) { return 'rgb(' + c + ')'; };
+      var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, cs(P[0])); gr.addColorStop(0.6, cs(P[1])); gr.addColorStop(1, cs(P[2])); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      var sa = cl((q - 0.55) / 0.45); if (sa > 0) { for (var i = 0; i < stars.length; i++) { var s = stars[i]; g.globalAlpha = sa * (0.45 + 0.4 * Math.abs(Math.sin(ts * 0.0006 + s[3]))); g.fillStyle = '#fff'; g.fillRect(s[0] * W, s[1] * H, s[2] * k, s[2] * k); } g.globalAlpha = 1; }
+      // where something in the sky sits on the screen: east right (facing north, as from the southern hemisphere), higher = higher
+      var place = function (p) { var s2 = ((p.az + 180) % 360) - 180; return [W * Math.max(0.12, Math.min(0.88, 0.5 + s2 / 200)), H * 0.78 - Math.max(-4, p.alt) / 70 * H * 0.6]; };
+      if (sp.alt > -3) {   // the Sun
+        var R = Math.min(W, H) * 0.085, pt = place(sp), warm = sp.alt < 8, key = Math.round(R) + (warm ? 'w' : '');
+        if (key !== sunKey && SUN.d) { sunKey = key; sunC = sunBall(Math.round(R * 2), 0, warm); }
+        var glow = g.createRadialGradient(pt[0], pt[1], R * 0.6, pt[0], pt[1], R * 4); glow.addColorStop(0, 'rgba(255,236,190,' + (0.5 * (1 - q)) + ')'); glow.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+        g.globalAlpha = cl(1 - q * 1.2); if (sunC) g.drawImage(sunC, pt[0] - R, pt[1] - R, R * 2, R * 2); g.globalAlpha = 1;
+      }
+      if (M() && M().ready() && q > 0.4) {   // the Moon at night, at its real place and phase
+        var mp = M().pos(now, LAT, LON), I = M().info(now);
+        if (mp.alt > -2) { var mr = Math.min(W, H) * 0.13, u = M().url(Math.round(mr * 2), I.p, { dev: true }); if (u && u !== moonU) { moonU = u; moonI = new Image(); moonI.src = u; }
+          var pm = place(mp); if (moonI && moonI.complete) { g.globalAlpha = cl((q - 0.4) / 0.4); var mg = g.createRadialGradient(pm[0], pm[1], mr * 0.8, pm[0], pm[1], mr * 2.4); mg.addColorStop(0, 'rgba(220,230,255,' + (0.2 * I.lit / 100) + ')'); mg.addColorStop(1, 'rgba(220,230,255,0)'); g.fillStyle = mg; g.fillRect(0, 0, W, H); g.drawImage(moonI, pm[0] - mr, pm[1] - mr, mr * 2, mr * 2); g.globalAlpha = 1; } }
+        // Southern Cross when it is up
+        var ac = M().star(12.44, -60.5, now, LAT, LON); if (ac.alt > 4 && sa > 0) { var pc = place(ac); g.globalAlpha = sa;
+          M().crux.slice(0, 5).forEach(function (c) { var dx = -(c[0] - 12.44) * 15 * Math.cos(60.5 * Math.PI / 180) * k * 9, dy = -(c[1] + 60.5) * k * 9, r = c[2] * k; var sg = g.createRadialGradient(pc[0] + dx, pc[1] + dy, 0, pc[0] + dx, pc[1] + dy, r * 3); sg.addColorStop(0, 'rgba(255,255,255,.95)'); sg.addColorStop(1, 'rgba(220,230,255,0)'); g.fillStyle = sg; g.beginPath(); g.arc(pc[0] + dx, pc[1] + dy, r * 3, 0, 7); g.fill(); }); g.globalAlpha = 1; }
+      }
+      var hz = g.createLinearGradient(0, H * 0.72, 0, H); hz.addColorStop(0, 'rgba(255,255,255,0)'); hz.addColorStop(1, 'rgba(255,255,255,' + (0.16 * (1 - q)) + ')'); g.fillStyle = hz; g.fillRect(0, H * 0.72, W, H * 0.28);
+      var ck = document.getElementById('clock'); if (ck) { var d = new Date(); ck.querySelector('.t').textContent = dd(d.getHours()) + ':' + dd(d.getMinutes());
+        ck.querySelector('.dd').textContent = d.toLocaleDateString(EN ? 'en-AU' : 'vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }); }
+      setTimeout(function () { requestAnimationFrame(frame); }, 1000);   // a calm sky: one picture a second is plenty and saves battery
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (MODE === 'sky') sky(); else page();
+})();
+</script>
+</body></html>

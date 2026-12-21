@@ -203,6 +203,8 @@ object Migrate0917 {
             // 0.9.18: the 31 old sound styles → the nearest of the 6 Samsung ones (Tom's own saved styles stay, under Tự Chỉnh)
             val eqk = Prefs.eqPreset.value; val eqn = com.tomstechsolutions.jukebox.playback.EqPresets.migrate(eqk)
             if (eqn != eqk) com.tomstechsolutions.jukebox.playback.Core.applyPreset(eqn)
+            // 0.9.18 (Tom 21/12): the standby screen starts on Trăng 3D (once; Tom can still pick another face)
+            if (!Prefs.migrated0918.value) { Prefs.standbyFace.value = "k:1"; Prefs.standbyFaceSeason.value = false; Prefs.migrated0918.value = true }
             // 0.9.18: Hiệu Ứng Mở App is fixed to Nhoè Rồi Nét (orange) with the one warm sound
             if (Prefs.splashStyle.value != 0) Prefs.splashStyle.value = 0
             if (Prefs.splashSound.value != 0 && Prefs.splashSound.value != 1) Prefs.splashSound.value = 1

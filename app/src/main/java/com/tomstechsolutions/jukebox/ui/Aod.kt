@@ -77,7 +77,7 @@ object AodFaces {
             "Lit Christmas Tree" to "Cây Thông Đèn Màu" to "xmas", "Aussie Christmas" to "Giáng Sinh Ở Úc" to "xmas",
             "New Year's Eve Countdown" to "Đếm Ngược Giao Thừa" to "tet", "Yellow Apricot, Year Of The Goat" to "Mai Vàng Năm Đinh Mùi" to "tet",
             "Tết Tear-Off Calendar" to "Lịch Bloc Tết" to "tet", "New Year's Eve Fireworks" to "Pháo Hoa Giao Thừa" to "tet", "Lucky Money & Bánh Tét" to "Lì Xì & Bánh Tét" to "tet",
-            "Our Tết Corner" to "Góc Tết Nhà Mình" to "tet", "Real Moon" to "Trăng Thật" to "sky", "Real Sun" to "Mặt Trời Thật" to "sky",
+            "Our Tết Corner" to "Góc Tết Nhà Mình" to "tet", "Real Moon" to "Trăng Thật" to "sky", "Real Sun · Moon At Night" to "Mặt Trời Thật · Tối Thành Trăng" to "sky",
             "Sky With The Weather" to "Bầu Trời Theo Thời Tiết" to "sky", "Southern Sky" to "Sao Nam Bán Cầu" to "sky",
         ).forEachIndexed { i, (n, g) -> add(Face("b2:$i", n.first, n.second, g)) }
         listOf("Flower Boats" to "Chợ Hoa Trên Bến Dưới Thuyền", "The Calligrapher" to "Ông Đồ Cho Chữ", "Folk Tết Pictures" to "Tranh Tết Dân Gian",
@@ -138,6 +138,8 @@ object AodWeather {
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun AodWeb(face: String, modifier: Modifier = Modifier) {
+    // 0.9.18: "Mặt Trời Thật" is now the real sky (Tom's Car way): NASA sun by day, sunset, then the 3D moon and the southern stars at night
+    if (face == "b2:12") { MoonSunWeb("mode=sky&clock=1", modifier); return }
     LaunchedEffect(face) { while (true) { if (face == "b2:13") AodWeather.refresh(); delay(60_000) } }
     AndroidView(modifier = modifier, factory = { ctx ->
         WebView(ctx).apply {

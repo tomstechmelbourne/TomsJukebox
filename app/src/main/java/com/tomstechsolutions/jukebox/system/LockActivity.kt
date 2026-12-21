@@ -83,7 +83,9 @@ class LockActivity : ComponentActivity() {
                 detectVerticalDragGestures(onDragEnd = { if (expanded) { if (drag > 120) expanded = false } else if (drag < -200) unlock(); drag = 0f }) { _, dy -> drag += dy }
             }) {
                 val bg = Prefs.lockBg.value
-                if (bg == "face") com.tomstechsolutions.jukebox.ui.AodWeb(com.tomstechsolutions.jukebox.ui.AodFaces.current().let { if (it == "classic") "b:0" else it }, Modifier.fillMaxSize())
+                if (bg == "moon") com.tomstechsolutions.jukebox.ui.AodWeb("k:1", Modifier.fillMaxSize())        // 0.9.18 Trăng 3D
+                else if (bg == "sky") com.tomstechsolutions.jukebox.ui.MoonSunWeb("mode=sky&clock=0", Modifier.fillMaxSize())   // 0.9.18 Bầu Trời Thật
+                else if (bg == "face") com.tomstechsolutions.jukebox.ui.AodWeb(com.tomstechsolutions.jukebox.ui.AodFaces.current().let { if (it == "classic") "b:0" else it }, Modifier.fillMaxSize())
                 else if (bg == "nativity") com.tomstechsolutions.jukebox.ui.NativityBackground(Modifier.fillMaxSize())
                 else Core.art.value?.let { a ->
                     Image(a.asImageBitmap(), null, Modifier.fillMaxSize().then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(50.dp) else Modifier),
@@ -94,7 +96,7 @@ class LockActivity : ComponentActivity() {
                 androidx.compose.animation.AnimatedVisibility(!expanded, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
                     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(if (land) 8.dp else 60.dp))
-                        if (bg == "face") Spacer(Modifier.height(1.dp))
+                        if (bg == "face" || bg == "moon") Spacer(Modifier.height(1.dp))
                         else if (!land) {
                             Text(SimpleDateFormat("HH", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Light, lineHeight = 80.sp)
                             Text(SimpleDateFormat("mm", Locale.getDefault()).format(Date(now)), color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Light, lineHeight = 80.sp)

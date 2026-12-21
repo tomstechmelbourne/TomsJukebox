@@ -195,6 +195,7 @@ private fun AppBody(act: MainActivity, th: JTheme) {
         val landscape = maxWidth > maxHeight
         if (Prefs.standbyOn.value && (Charging.on.value || act.forceStandby.value) && !Charging.dismissed.value && (landscape && maxHeight < 500.dp || Fold.tabletop() || act.forceStandby.value) && !driving)
             StandbyScreen(th, onClose = { Charging.dismissed.value = true; act.forceStandby.value = false }) { act.showSleep.value = true }
+        if (MoonSunOpen.open.value) MoonSunScreen(th) { MoonSunOpen.open.value = false }   // 0.9.18 Trăng & Mặt Trời
         SnackHost(th)
         LaunchedEffect(LyricsOpen.ask.value) { if (LyricsOpen.ask.value > 0) { act.openNow.value = true; act.showLyrics.value = true } }
         LaunchedEffect(SleepOpen.ask.value) { if (SleepOpen.ask.value > 0) act.showSleep.value = true }
