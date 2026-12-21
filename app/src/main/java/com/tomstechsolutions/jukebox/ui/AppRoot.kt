@@ -240,9 +240,10 @@ fun Header(act: MainActivity, th: JTheme, compact: Boolean = false) {
     Row(Modifier.fillMaxWidth().height(if (compact) 40.dp else 46.dp).padding(start = 18.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         val names = listOf(t("Library", "Thư Viện"), "Radio", "Podcast", t("Sound", "Chỉnh Âm"), t("More", "Thêm"))
         Box(Modifier.weight(1f)) {
-            androidx.compose.animation.AnimatedVisibility(TopTitle.hidden.value, enter = fadeIn(), exit = fadeOut()) {
-                Text(names.getOrElse(act.tab.intValue) { "" }, color = th.text, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-            }
+            // 0.9.18: always laid out, only faded (an AnimatedVisibility could be caught half-measured and cut)
+            val a by androidx.compose.animation.core.animateFloatAsState(if (TopTitle.hidden.value) 1f else 0f, label = "toptitle")
+            if (a > 0.01f) Text(names.getOrElse(act.tab.intValue) { "" }, color = th.text, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                modifier = Modifier.graphicsLayer { alpha = a })
         }
         val unread = Messages.unread()
         Box {
