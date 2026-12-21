@@ -18,8 +18,8 @@ android {
         applicationId = "com.tomstechsolutions.jukebox"
         minSdk = 28   // 0.9.14: Samsung Note 8 (Android 9) trở lên
         targetSdk = tjSdk
-        versionCode = 9170
-        versionName = "0.9.17-beta"
+        versionCode = 9180
+        versionName = "0.9.18-beta"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -54,6 +54,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")   // 0.9.18: Compose's own speed profiles get installed on first start (smoother lists, faster opening)
     implementation("androidx.webkit:webkit:1.14.0")   // 0.9.16: clock page served from the app (NASA Earth pictures readable)
     val media3 = "1.8.0"
     implementation(platform("androidx.compose:compose-bom:2025.06.00"))

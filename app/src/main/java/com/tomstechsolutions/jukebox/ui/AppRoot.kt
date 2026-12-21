@@ -1,5 +1,8 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -174,8 +177,21 @@ private fun AppBody(act: MainActivity, th: JTheme) {
                 dismissButton = { androidx.compose.material3.TextButton(onClick = { act.confirmDelete.value = emptyList() }) { Text(t("Cancel", "Huỷ")) } })
         }
 
-        AnimatedVisibility(act.openNow.value && !NowPane.visible.value, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
-            NowPlayingScreen(act, th, embedded = false, onClose = { act.openNow.value = false }, onDriving = { driving = true })
+        // 0.9.18: the bar grows into Now Playing (One UI): grows up from the bottom with a soft spring, shrinks back down; a back swipe shrinks it as you pull
+        var backP by remember { mutableStateOf(0f) }
+        androidx.activity.compose.PredictiveBackHandler(act.openNow.value && !NowPane.visible.value) { ev ->
+            try { ev.collect { backP = it.progress }; act.openNow.value = false } catch (e: kotlinx.coroutines.CancellationException) { backP = 0f; throw e }
+            backP = 0f
+        }
+        AnimatedVisibility(act.openNow.value && !NowPane.visible.value,
+            enter = scaleIn(androidx.compose.animation.core.spring(0.82f, 380f), initialScale = 0.86f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)) +
+                slideInVertically(androidx.compose.animation.core.spring(0.85f, 380f)) { it / 4 } + fadeIn(androidx.compose.animation.core.tween(180)),
+            exit = scaleOut(androidx.compose.animation.core.tween(220), targetScale = 0.88f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)) +
+                slideOutVertically(androidx.compose.animation.core.tween(240)) { it / 3 } + fadeOut(androidx.compose.animation.core.tween(200))) {
+            Box(Modifier.fillMaxSize().graphicsLayer { val sc = 1f - 0.1f * backP; scaleX = sc; scaleY = sc; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                shape = RoundedCornerShape((28f * backP).dp); clip = backP > 0f }) {
+                NowPlayingScreen(act, th, embedded = false, onClose = { act.openNow.value = false }, onDriving = { driving = true })
+            }
         }
         AnimatedVisibility(driving, enter = fadeIn(), exit = fadeOut()) { DrivingScreen(th) { driving = false } }
         if (act.showSleep.value) SleepDialog(th) { act.showSleep.value = false }

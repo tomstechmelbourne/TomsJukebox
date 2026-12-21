@@ -155,7 +155,7 @@ fun SliderRow(title: String, th: JTheme, value: Float, range: ClosedFloatingPoin
 fun Cover(uri: String, albumId: Long, size: Dp, th: JTheme, radius: Dp = 10.dp) {
     val ctx = LocalContext.current
     var bmp by remember(uri) { mutableStateOf<Bitmap?>(Art.cached("$uri#160")) }
-    LaunchedEffect(uri) { if (bmp == null) bmp = Art.load(ctx, uri, albumId, 160) }
+    LaunchedEffect(uri) { if (bmp == null) bmp = Art.load(ctx, uri, albumId, 200) }
     Box(Modifier.size(size).clip(RoundedCornerShape(radius)).background(th.card), contentAlignment = Alignment.Center) {
         val b = bmp
         if (b != null) Image(b.asImageBitmap(), null, Modifier.size(size), contentScale = ContentScale.Crop)

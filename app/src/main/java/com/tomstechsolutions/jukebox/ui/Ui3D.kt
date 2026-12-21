@@ -310,11 +310,11 @@ fun PageSwitch(tab: Int, content: @Composable (Int) -> Unit) {
     LaunchedEffect(tab) {
         if (tab != shown) {
             dir = if (tab > shown) 1 else -1; prev = shown; shown = tab
-            p.snapTo(0f); p.animateTo(1f, tween(if (Ui3D.saver(ctx)) 200 else if (Prefs.pageFx.value == "fade") 300 else 520))
+            p.snapTo(0f); p.animateTo(1f, tween(if (Ui3D.saver(ctx)) 200 else 320, easing = androidx.compose.animation.core.FastOutSlowInEasing))
             prev = -1
         }
     }
-    val mode = Prefs.pageFx.value
+    val mode = "oneui"   // 0.9.18: One UI fade-through for every look (the 3D page effects went with Giao Diện 3D)
     val dens = LocalDensity.current.density
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wpx = constraints.maxWidth.toFloat()
@@ -324,6 +324,7 @@ fun PageSwitch(tab: Int, content: @Composable (Int) -> Unit) {
                 "flip" -> { val ang = if (out) -dir * 180f * q else dir * 180f * (1 - q); rotationY = ang; cameraDistance = 14f * dens; alpha = if (abs(ang) > 90f) 0f else 1f }
                 "cube" -> if (out) { transformOrigin = TransformOrigin(if (dir > 0) 1f else 0f, 0.5f); rotationY = -dir * 90f * q; translationX = -dir * wpx * q; cameraDistance = 14f * dens }
                     else { transformOrigin = TransformOrigin(if (dir > 0) 0f else 1f, 0.5f); rotationY = dir * 90f * (1 - q); translationX = dir * wpx * (1 - q); cameraDistance = 14f * dens }
+                "oneui" -> if (out) { alpha = (1f - q * 2.2f).coerceIn(0f, 1f) } else { val a = ((q - 0.3f) / 0.7f).coerceIn(0f, 1f); alpha = a; scaleX = 0.96f + 0.04f * a; scaleY = scaleX }
                 else -> alpha = if (out) 1f - q else q
             }
         }

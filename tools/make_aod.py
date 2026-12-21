@@ -91,3 +91,6 @@ out = os.path.join(ROOT, 'app/src/main/assets/aod/aod.html')
 os.makedirs(os.path.dirname(out), exist_ok=True)
 open(out, 'w', encoding='utf-8').write(html)
 print(out, len(html))
+
+# 0.9.18: fonts out as files, fewer weights (lighter app)
+import subprocess; subprocess.run([sys.executable if 'sys' in dir() else 'python3', os.path.join(ROOT, 'tools/slim_aod.py')], check=False)

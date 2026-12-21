@@ -23,6 +23,8 @@ object Art {
     val BRAND = intArrayOf(0xFF48B0C8.toInt(), 0xFF8ED3E4.toInt(), 0xFFFBB040.toInt(), 0xFF2C9CC0.toInt(), 0xFFC7F0FA.toInt())
 
     fun cached(key: String): Bitmap? = cache.get(key)
+    /** 0.9.18 (2K): the playing cover is read at the screen's own size (short side, 512–1440 px), so Now Playing and the unfolded Fold8 are sharp. */
+    fun screenPx(): Int = try { val m = com.tomstechsolutions.jukebox.App.ctx.resources.displayMetrics; minOf(m.widthPixels, m.heightPixels).coerceIn(512, 1440) } catch (_: Exception) { 720 }
 
     suspend fun load(ctx: Context, uri: String, albumId: Long = 0, size: Int = 512): Bitmap? = withContext(Dispatchers.IO) {
         if (uri.isBlank()) return@withContext null

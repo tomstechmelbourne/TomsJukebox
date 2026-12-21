@@ -36,6 +36,11 @@ jobs:
           python3 tools/jukebox_data.py . /tmp/jb_stations.json
           timeout 900 python3 tools/fetch_radio_logos.py /tmp/jb_stations.json app/src/main/assets/rlogos || echo "logo fetch did not finish"
           ls app/src/main/assets/rlogos | wc -l
+          # 0.9.18: logos as WebP (quality 86, see-through edge kept) to keep the app light
+          python3 -c "import glob,os;from PIL import Image
+          for f in glob.glob('app/src/main/assets/rlogos/*.png'):
+              Image.open(f).save(f[:-4]+'.webp','WEBP',quality=86,method=6); os.remove(f)" || echo "webp step skipped"
+          du -sh app/src/main/assets/rlogos || true
       - name: Unpack signing key
         env:
           SIGN_SECRET: ${{ secrets.SIGN_SECRET }}

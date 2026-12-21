@@ -131,7 +131,18 @@ class MainActivity : ComponentActivity() {
         audioAllowed.value = hasAudio()
         if (!audioAllowed.value) askAudio()
         else if (!Library.loaded.value) lifecycleScope.launch { Library.scan(this@MainActivity) }
+        highRefresh()
         setContent { JukeboxApp(this) }
+    }
+
+    /** 0.9.18: ask for the screen's fastest mode (120 Hz on Samsung) at the same size; Samsung's adaptive screen still drops it when nothing moves. */
+    private fun highRefresh() {
+        try {
+            val d = if (android.os.Build.VERSION.SDK_INT >= 30) display else @Suppress("DEPRECATION") windowManager.defaultDisplay
+            val cur = d?.mode ?: return
+            val best = d.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }.maxByOrNull { it.refreshRate } ?: return
+            if (best.refreshRate > cur.refreshRate + 1f) window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
+        } catch (_: Exception) { }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

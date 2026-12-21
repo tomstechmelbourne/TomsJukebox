@@ -159,7 +159,8 @@ object StationLogos {
     private val cache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap?>()
     private val names: Set<String> by lazy { try { com.tomstechsolutions.jukebox.App.ctx.assets.list("rlogos")?.toSet() ?: emptySet() } catch (_: Exception) { emptySet() } }
     fun packed(name: String): androidx.compose.ui.graphics.ImageBitmap? = cache.getOrPut(name) {
-        val f = Integer.toHexString(name.lowercase().trim().hashCode()) + ".png"
-        if (f !in names) null else try { com.tomstechsolutions.jukebox.App.ctx.assets.open("rlogos/$f").use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null }
+        val h = Integer.toHexString(name.lowercase().trim().hashCode())
+        val f = listOf("$h.webp", "$h.png").firstOrNull { it in names }   // 0.9.18: logos are packed as WebP (same sharpness, much lighter)
+        if (f == null) null else try { com.tomstechsolutions.jukebox.App.ctx.assets.open("rlogos/$f").use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (_: Exception) { null }
     }
 }

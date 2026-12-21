@@ -134,7 +134,7 @@ object Core {
                 val bmp = withContext(Dispatchers.IO) {
                     if (data != null) try { BitmapFactory.decodeByteArray(data, 0, data.size) } catch (_: Exception) { null }
                     else if (q != null) Art.load(com.tomstechsolutions.jukebox.App.ctx,
-                        if (q.kind == "track") q.uri else (cur?.mediaMetadata?.artworkUri?.toString() ?: ""), q.albumId)
+                        if (q.kind == "track") q.uri else (cur?.mediaMetadata?.artworkUri?.toString() ?: ""), q.albumId, Art.screenPx())   // 0.9.18: sharp on 2K
                     else null
                 }
                 art.value = bmp
