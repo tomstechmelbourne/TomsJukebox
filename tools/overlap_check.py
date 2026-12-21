@@ -25,7 +25,8 @@ def nodes(path):
             W, H = max(W, x1), max(H, y1)
             txt = (e.get('text') or '').strip()
             if txt and x1 > x0 and y1 > y0 and e.get('visible-to-user', 'true') != 'false':
-                out.append({'t': txt, 'b': (x0, y0, x1, y1), 'anc': anc, 'id': id(e), 'cut': e.get('overflow') == 'true'})
+                out.append({'t': txt, 'b': (x0, y0, x1, y1), 'anc': anc, 'id': id(e), 'cut': e.get('overflow') == 'true',
+                            'ell': e.get('ellip') == 'true', 'broken': e.get('broken') == 'true', 'lines': int(e.get('lines') or 0)})
         for c in e:
             walk(c, anc + [id(e)])
     # one <node> per window layer (the app, then Now Playing / sheets drawn over it): a text of a lower layer that lies
@@ -75,8 +76,16 @@ def check(path):
     bad = []
     for i in range(len(ns)):
         a = ns[i]
-        if a['cut']:   # Tom: a label on a button / bar must never be cut with "…" (long song / station names may)
-            (bad if len(a['t']) <= 16 else WARN).append('bị cắt "…": "%s" %s' % (a['t'][:50], a['b']))
+        # 0.9.18 (Tom 21/12): no word may be cut with "…" anywhere (song titles slide instead), no word broken over two lines,
+        # no "…" at the end of a button, search hints on one line
+        if a['ell']:
+            bad.append('bị cắt "…": "%s" %s' % (a['t'][:50], a['b']))
+        if a['broken']:
+            bad.append('chữ gãy giữa từ (bị ép hẹp): "%s" %s' % (a['t'][:50], a['b']))
+        if a['t'].endswith('…') and len(a['t']) <= 40 and not re.search(r'(Đang|Loading|Searching|tải|tìm)', a['t'], re.I):
+            bad.append('nút / chữ có "…" ở cuối: "%s" %s' % (a['t'][:50], a['b']))
+        if a['lines'] > 1 and re.match(r'^(Tìm|Search)\b', a['t']) and len(a['t']) <= 40:
+            bad.append('chữ gợi ý ô tìm xuống 2 dòng: "%s" %s' % (a['t'][:50], a['b']))
         if a['b'][0] < -2 or a['b'][1] < -2 or (W and a['b'][2] > W + 2):
             bad.append('ngoài màn hình: "%s" %s' % (a['t'][:40], a['b']))
         for j in range(i + 1, len(ns)):

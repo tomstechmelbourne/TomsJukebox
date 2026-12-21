@@ -37,6 +37,8 @@ screens() {  # $1 = size tag
   dump ${z}_more --es open_tab 4 --es more_group none
   for g in look lock edge play fold text data; do dump ${z}_more_$g --es more_group $g; done   # 0.9.17: Thêm in 7 groups
   dump ${z}_sleep --ez open_sleep true                                                         # 0.9.17: sheet from the bottom
+  dump ${z}_eq --es open_tab 3                                                                 # 0.9.18: 7 Samsung sound styles
+  dump ${z}_moonsun --ez open_moonsun true                                                     # 0.9.18: Trăng & Mặt Trời
   dump ${z}_now_radio --ez open_now true
 }
 adb shell am start -n $M --es play_station "'Fox FM 101.9'" < /dev/null; sleep 15
@@ -60,8 +62,10 @@ Coast FM 88.7
 EOS
 cat shots/stations16.txt
 # 5. the 6 new glossy looks (with the new buttons) on Now Playing, the kept waves, the clock faces
-for lk in oneui default deepsea; do adb shell am start -n $M --es apply_look lk:$lk --ez open_now true < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_look_$lk.png; done
+for lk in oneui oneui_light oneui_frost oneui_black; do adb shell am start -n $M --es apply_look lk:$lk --ez open_now true < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_look_$lk.png; done
 adb shell am start -n $M --es apply_look lk:oneui < /dev/null; sleep 2   # 0.9.17: back to the default look
+for bt in blue light; do adb shell am start -n $M --es bar_tint $bt --es open_tab 0 < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_bar_$bt.png; done   # 0.9.18 Màu Thanh Nhạc
+adb shell am start -n $M --es bar_tint cover < /dev/null; sleep 2
 for cs in vinyl cd; do adb shell am start -n $M --es cover_style $cs --ez open_now true < /dev/null; sleep 4; adb exec-out screencap -p > shots/api${API}_cover_$cs.png; done
 adb shell am start -n $M --es cover_style flat < /dev/null; sleep 1
 for f in 0 1 2 4; do adb shell am start -n $M --es standby_face k:$f --ez force_standby true < /dev/null; sleep 6; adb exec-out screencap -p > shots/api${API}_face_k$f.png; done

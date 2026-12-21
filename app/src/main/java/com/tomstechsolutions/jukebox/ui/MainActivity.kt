@@ -154,7 +154,7 @@ class MainActivity : ComponentActivity() {
 
     /** Pinned podcast shortcut, "new episode" alert, or a widget page button. */
     private fun openFrom(i: android.content.Intent) {
-        if (i.hasExtra("ui_dump")) { showSleep.value = false; MoreNav.group.value = null }   // emulator test: start every screen clean
+        if (i.hasExtra("ui_dump")) { showSleep.value = false; MoreNav.group.value = null; MoonSunOpen.open.value = false }   // emulator test: start every screen clean
         i.getStringExtra("more_group")?.let { MoreNav.group.value = it.takeIf { it.isNotBlank() && it != "none" }; tab.intValue = 4; openNow.value = false }
         i.getStringExtra("open_podcast")?.takeIf { it.isNotBlank() }?.let { feed ->
             PodcastNav.openPodcast.value = com.tomstechsolutions.jukebox.data.Podcast(i.getStringExtra("open_podcast_title") ?: "", "", feed, i.getStringExtra("open_podcast_image") ?: "")
@@ -163,6 +163,8 @@ class MainActivity : ComponentActivity() {
         i.getStringExtra("open_tab")?.toIntOrNull()?.let { tab.intValue = it; openNow.value = false }
         i.getIntExtra("open_book", -1).takeIf { it >= 0 }?.let { PodcastNav.openBook.value = it; tab.intValue = 2; openNow.value = false }   // emulator test
         if (i.getBooleanExtra("open_sleep", false)) showSleep.value = true
+        if (i.getBooleanExtra("open_moonsun", false)) { openNow.value = false; MoonSunOpen.open.value = true }   // 0.9.18 emulator test
+        i.getStringExtra("bar_tint")?.let { Prefs.barTint.value = it }                                       // 0.9.18 emulator test
         // used by the emulator test to look at the new pages
         i.getIntExtra("apply_pack", -1).takeIf { it in Motifs.list.indices }?.let { Motifs.applyPack(it) }
         i.getIntExtra("set_viz", -1).takeIf { it in VizStyles.names.indices }?.let { Prefs.viz.value = it; Prefs.vizAuto.value = false }

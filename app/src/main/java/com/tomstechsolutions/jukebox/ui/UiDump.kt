@@ -31,15 +31,22 @@ object UiDump {
                 val c = n.config
                 val text = c.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
                 val b = n.boundsInWindow
-                var over = false
+                var over = false; var ell = false; var broken = false; var lines = 0; var clipH = false
                 if (text.isNotBlank()) try {
                     val l = ArrayList<TextLayoutResult>()
+                    if (c.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l) == true) {
+                        // 0.9.18: "…" cut (any line), and a word broken over two lines (letters squeezed into a too-narrow box)
+                        l.forEach { r -> lines = maxOf(lines, r.lineCount); if (r.didOverflowHeight) clipH = true; val s0 = r.layoutInput.text.text
+                            for (li in 0 until r.lineCount) { if (r.isLineEllipsized(li)) ell = true
+                                if (li < r.lineCount - 1) { val e = r.getLineEnd(li); if (e in 1 until s0.length && s0[e - 1].isLetterOrDigit() && s0[e].isLetterOrDigit()) broken = true } } }
+                    }
                     if (c.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l) == true) over = l.any { r -> r.didOverflowWidth || (r.lineCount > 0 && r.isLineEllipsized(r.lineCount - 1)) }
                 } catch (_: Exception) { }
                 val pad = " ".repeat(depth)
                 sb.append(pad).append("<node text=\"").append(esc(text)).append("\" bounds=\"[")
                     .append((b.left + loc[0]).toInt()).append(',').append((b.top + loc[1]).toInt()).append("][")
                     .append((b.right + loc[0]).toInt()).append(',').append((b.bottom + loc[1]).toInt()).append("]\" overflow=\"").append(over)
+                    .append("\" ellip=\"").append(ell || clipH).append("\" broken=\"").append(broken).append("\" lines=\"").append(lines)
                     .append("\" visible-to-user=\"").append(b.width > 0 && b.height > 0).append("\">\n")
                 n.children.forEach { walk(it, depth + 1) }
                 sb.append(pad).append("</node>\n")
