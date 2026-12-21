@@ -36,7 +36,7 @@ object UiDump {
                     val l = ArrayList<TextLayoutResult>()
                     if (c.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l) == true) {
                         // 0.9.18: "…" cut (any line), and a word broken over two lines (letters squeezed into a too-narrow box)
-                        l.forEach { r -> lines = maxOf(lines, r.lineCount); if (r.didOverflowHeight) clipH = true; val s0 = r.layoutInput.text.text
+                        l.forEach { r -> lines = maxOf(lines, r.lineCount); if (r.didOverflowHeight && r.multiParagraph.height - r.size.height > 2f) clipH = true;   /* a real cut, not a rounding pixel */ val s0 = r.layoutInput.text.text
                             for (li in 0 until r.lineCount) { if (r.isLineEllipsized(li)) ell = true
                                 if (li < r.lineCount - 1) { val e = r.getLineEnd(li); if (e in 1 until s0.length && s0[e - 1].isLetterOrDigit() && s0[e].isLetterOrDigit()) broken = true } } }
                     }
