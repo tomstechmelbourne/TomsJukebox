@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy w="1152" h="1820">
+ <node text="" bounds="[0,0][1152,1820]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+  <node text="" bounds="[884,67][1007,179]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+  </node>
+  <node text="" bounds="[1007,67][1130,179]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+  </node>
+  <node text="" bounds="[0,179][1152,1262]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="" bounds="[39,190][157,308]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="" bounds="[56,207][140,291]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="Màn Hình Khoá &amp; Màn Hình Chờ" bounds="[50,325][1113,517]" overflow="false" ellip="false" broken="false" lines="2" visible-to-user="true">
+   </node>
+   <node text="Màn Hình Chờ Khi Sạc" bounds="[56,578][476,646]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+   <node text="" bounds="[84,697][1068,935]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Hiện Màn Hình Chờ Khi Sạc" bounds="[84,714][626,782]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="Đặt nằm ngang hoặc gập dựng trên bàn khi đang sạc: đồng hồ to, ảnh bìa, tên bài và nút to." bounds="[84,782][922,918]" overflow="false" ellip="false" broken="false" lines="2" visible-to-user="true">
+    </node>
+    <node text="" bounds="[922,771][1068,861]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[84,935][1068,1105]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Ban Đêm Tối Màu Đỏ" bounds="[84,952][500,1020]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="22 giờ – 6 giờ sáng, đỡ chói mắt." bounds="[84,1020][611,1088]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="" bounds="[922,975][1068,1065]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="Cũng có trong Cài Đặt Android › Màn Hình › Trình Bảo Vệ Màn Hình › Tom's Jukebox." bounds="[84,1105][1068,1241]" overflow="false" ellip="false" broken="false" lines="2" visible-to-user="true">
+   </node>
+   <node text="" bounds="[84,1241][807,1262]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Mặt Đồng Hồ: Địa Cầu Chấm Neon" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Xem Thử" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Trăng &amp; Mặt Trời" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+   </node>
+   <node text="Trăng và mặt trời hình thật của NASA, xoay được bằng ngón tay: trăng tối nay, trăng tròn kế tiếp, giờ mặt trời mọc lặn ở Deanside, đường đi của mặt trời hôm nay." bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="3" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    </node>
+    <node text="Mở Trăng &amp; Mặt Trời  ›" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Có cả trên màn hình khoá (Nền › Trăng 3D / Bầu Trời Thật) và màn hình chờ khi sạc." bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="2" visible-to-user="false">
+   </node>
+   <node text="Widget Màn Hình Chính" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+   </node>
+   <node text="Nhấn giữ chỗ trống trên màn hình chính › Tiện ích (Widgets) › Tom's Jukebox. Có widget Viên Thuốc, Radio, Podcast, Hẹn Giờ và Ảnh Bìa; kéo giãn cỡ nào cũng được. Widget Radio dùng các đài ★ Yêu Thích (nhấn ☆ trong mục Radio)." bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="4" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Theo Skin" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Theo Ảnh Bìa" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Trong Suốt" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Kính Mờ" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Theo Hình Nền" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Độ Đậm Widget" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="1" visible-to-user="false">
+   </node>
+   <node text="85%" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+   </node>
+   <node text="Màn Hình Khoá" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Màn Hình Khoá Tom's Jukebox" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+    <node text="Thanh viên thuốc, ánh sáng chạy viền và đồng hồ lớn khi mở màn hình lúc đang nghe nhạc." bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="2" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Ẩn Chữ Trên Màn Hình Khoá" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+    <node text="Now Bar và thẻ nhạc trên màn hình khoá chỉ hiện &quot;Tom's Jukebox&quot; và nút bấm." bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="2" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Thẻ Nhạc Kiểu Cũ" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+    <node text="Thẻ đơn giản, không hình tự vẽ và nút riêng. Tự bật nếu thẻ mới bị lỗi. Có hiệu lực sau khi tắt nhạc rồi phát lại." bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="3" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    </node>
+   </node>
+   <node text="Samsung Now Bar và nút điều khiển trên màn hình khoá tự hiện Tom's Jukebox (Cài đặt › Màn hình khoá và AOD › Now bar). Màn hình Always On Display thì ứng dụng khác không vẽ được." bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="4" visible-to-user="false">
+   </node>
+  </node>
+  <node text="Test Song" bounds="[191,1298][1007,1349]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="Test Artist · Test Album" bounds="[191,1349][1007,1389]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="" bounds="[1013,1302][1097,1386]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="" bounds="[1030,1319][1080,1369]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   </node>
+  </node>
+  <node text="0:35" bounds="[62,1404][157,1438]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="4:00" bounds="[996,1404][1091,1438]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="" bounds="[139,1464][245,1570]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="" bounds="[164,1489][220,1545]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[327,1464][433,1570]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="" bounds="[349,1486][411,1548]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[516,1456][639,1579]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="" bounds="[544,1484][611,1551]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[720,1464][826,1570]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="" bounds="[742,1486][804,1548]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[909,1464][1015,1570]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="" bounds="[934,1489][990,1545]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[0,1629][231,1803]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Thư Viện" bounds="[50,1724][181,1792]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[231,1629][462,1803]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Radio" bounds="[306,1724][388,1792]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[462,1629][692,1803]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Podcast" bounds="[518,1724][637,1792]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[692,1629][922,1803]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Chỉnh Âm" bounds="[736,1724][878,1792]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[922,1629][1152,1803]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Thêm" bounds="[995,1724][1079,1792]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+ </node>
+</hierarchy>

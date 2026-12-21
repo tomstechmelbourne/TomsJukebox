@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy w="1386" h="1848">
+ <node text="" bounds="[0,0][1386,1848]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+  <node text="" bounds="[0,47][1386,850]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Đang Phát" bounds="[739,67][1184,115]" overflow="false" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+   <node text="" bounds="[1184,47][1271,134]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   </node>
+   <node text="" bounds="[1271,47][1358,134]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   </node>
+   <node text="Test Song" bounds="[652,354][856,406]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+   <node text="Test Artist  ·  Test Album" bounds="[652,406][976,454]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+   <node text="0:35" bounds="[660,541][1298,589]" overflow="false" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+   <node text="4:00" bounds="[1298,541][1350,589]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+   <node text="" bounds="[691,615][778,702]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   </node>
+   <node text="" bounds="[820,616][905,701]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="" bounds="[833,629][892,688]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[952,605][1058,711]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="" bounds="[970,623][1041,694]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1105,616][1190,701]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="" bounds="[1118,629][1177,688]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1232,615][1319,702]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="♡" bounds="[1255,621][1297,697]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[652,731][769,838]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Hàng Chờ" bounds="[670,782][752,830]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[769,731][886,838]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Lời Bài" bounds="[800,782][856,830]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[886,731][1004,838]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Lặp Lại" bounds="[916,782][975,830]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1004,731][1122,838]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Hẹn Giờ" bounds="[1030,782][1097,830]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1122,731][1240,838]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Chỉnh Âm" bounds="[1141,782][1221,830]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1240,731][1358,838]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Chọn Loa" bounds="[1260,782][1338,830]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+  </node>
+  <node text="" bounds="[1196,850][1283,929]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+  </node>
+  <node text="2" bounds="[1252,864][1263,887]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="" bounds="[1283,850][1370,929]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+  </node>
+  <node text="Radio" bounds="[36,964][203,1047]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="SBS Tiếng Việt · 7–9 giờ tối mỗi ngày" bounds="[48,1100][1067,1134]" overflow="false" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="Nghe Lại" bounds="[1067,1081][1205,1153]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="▶ Nghe" bounds="[1205,1081][1350,1153]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="Tìm đài trên thế giới" bounds="[111,1199][386,1247]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="" bounds="[111,1199][1190,1233]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+  </node>
+  <node text="☰" bounds="[1230,1189][1295,1257]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="▦" bounds="[1295,1189][1358,1257]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+  </node>
+  <node text="" bounds="[28,1279][1358,1363]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="" bounds="[28,1279][142,1355]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Lọc ▾" bounds="[52,1293][118,1341]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[154,1288][314,1355]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Tổng Hợp" bounds="[174,1291][294,1339]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[314,1288][508,1355]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="★ Yêu Thích" bounds="[334,1291][488,1339]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[508,1288][730,1355]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Đài Melbourne" bounds="[528,1291][710,1339]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[730,1288][929,1355]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Đài Adelaide" bounds="[750,1291][909,1339]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[929,1288][1085,1355]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Việt Nam" bounds="[949,1291][1065,1339]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1085,1288][1306,1355]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Việt Hải Ngoại" bounds="[1105,1291][1286,1339]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[1306,1288][1358,1355]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Giờ Tiếng Việt" bounds="[1326,1291][1358,1339]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Toàn Úc" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Thánh Ca &amp; Giờ Kinh" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Nhạc Nhẹ &amp; Hòa Tấu" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Kênh Nhạc · Hi-Fi" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Kênh Nhạc" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Thể Loại" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="NSW" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="QLD" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="WA" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="TAS" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="NT" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="ACT" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    <node text="Gần Tôi (VIC)" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+   </node>
+  </node>
+  <node text="" bounds="[28,1371][1358,1701]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Đài Adelaide" bounds="[48,1409][1268,1441]" overflow="false" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+   <node text="18 đài" bounds="[1268,1401][1338,1449]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+   <node text="" bounds="[28,1467][685,1578]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="ABC Adelaide 891" bounds="[143,1488][395,1526]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="SA · Nói Chuyện" bounds="[143,1526][323,1558]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="" bounds="[539,1491][602,1554]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+    <node text="" bounds="[602,1487][673,1558]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[701,1467][1358,1578]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="FIVEaa 1395" bounds="[816,1488][993,1526]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="SA · Nói Chuyện" bounds="[816,1526][996,1558]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="" bounds="[1212,1491][1275,1554]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+    <node text="" bounds="[1275,1487][1346,1558]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[28,1578][685,1689]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Mix 102.3" bounds="[143,1599][283,1637]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="SA · Nhạc Hits" bounds="[143,1637][306,1669]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="" bounds="[539,1602][602,1665]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+    <node text="" bounds="[602,1598][673,1669]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[701,1578][1358,1689]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Nova 91.9" bounds="[816,1599][959,1637]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="SA · Nhạc Hits" bounds="[816,1637][979,1669]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+    </node>
+    <node text="" bounds="[1212,1602][1275,1665]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+    <node text="" bounds="[1275,1598][1346,1669]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    </node>
+   </node>
+   <node text="" bounds="[28,1689][685,1701]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Triple M Adelaide 104.7" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+    <node text="SA · Nhạc Hits" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    </node>
+   </node>
+   <node text="" bounds="[701,1689][1358,1701]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+    <node text="Gold 1323" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+    <node text="SA · Nhạc Xưa" bounds="[0,0][0,0]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    </node>
+    <node text="" bounds="[0,0][0,0]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="false">
+    </node>
+   </node>
+  </node>
+  <node text="" bounds="[0,1713][278,1836]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Thư Viện" bounds="[93,1780][185,1828]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[278,1713][555,1836]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Radio" bounds="[387,1780][446,1828]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[555,1713][832,1836]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Podcast" bounds="[652,1780][736,1828]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[832,1713][1109,1836]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Chỉnh Âm" bounds="[921,1780][1021,1828]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+  <node text="" bounds="[1109,1713][1386,1836]" overflow="false" ellip="false" broken="false" lines="0" visible-to-user="true">
+   <node text="Thêm" bounds="[1219,1780][1277,1828]" overflow="true" ellip="false" broken="false" lines="1" visible-to-user="true">
+   </node>
+  </node>
+ </node>
+</hierarchy>

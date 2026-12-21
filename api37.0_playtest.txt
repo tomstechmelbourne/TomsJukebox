@@ -1,0 +1,33 @@
+=== track: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=30s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=60s session=[state=PLAYING(3)] notification=1 alive=yes
+  PASS track: played 1 minute(s), notification showing the whole time
+=== radio: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=30s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=60s session=[state=PLAYING(3)] notification=1 alive=yes
+  PASS radio: played 1 minute(s), notification showing the whole time
+=== podcast: http://127.0.0.1:8765/test.wav
+  t=0s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=30s session=[state=PLAYING(3)] notification=1 alive=yes
+  t=60s session=[state=PLAYING(3)] notification=1 alive=yes
+  PASS podcast: played 1 minute(s), notification showing the whole time
+=== screen off / on while playing
+  screen off 25 s: [state=PLAYING(3)]  after screen on: [state=PLAYING(3)]
+  PASS keeps playing with the screen off and on
+=== pause, screen off / on: must stay paused
+  after pause: [state=PAUSED(2)]  after screen off/on: [state=PAUSED(2)]
+  PASS stays paused (no playing by itself)
+=== play log (Nhật Ký Phát Nhạc) lines
+--------- beginning of main
+12-21 02:46:59.141  4479  4479 I TJPlayLog: dịch vụ phát nhạc bắt đầu · thẻ mới
+12-21 02:49:42.684  4479  4479 I TJPlayLog: ▶ phát — bấm / app
+12-21 02:49:51.908  4479  4479 I TJPlayLog: thẻ nhạc OK
+12-21 02:50:34.829  4479  4479 I TJPlayLog: thẻ nhạc OK
+12-21 02:52:40.386  4479  4479 I TJPlayLog: thẻ nhạc OK
+12-21 02:53:49.677  4479  4479 I TJPlayLog: thẻ nhạc OK
+12-21 02:54:58.690  4479  4479 I TJPlayLog: thẻ nhạc OK
+12-21 02:56:07.491  4479  4479 I TJPlayLog: thẻ nhạc OK
+12-21 02:56:33.667  4479  4479 I TJPlayLog: ⏸ dừng — bấm / app
+PLAYTEST PASS
