@@ -1,5 +1,6 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.material.icons.rounded.*
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -259,11 +260,10 @@ fun FlatControls(modifier: Modifier = Modifier, big: Dp = 64.dp) {
         TimesRow()
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             IconBtn(Gl.shuffle, if (Core.shuffle.value) ORANGE else Color.White, 24.dp, active = Core.shuffle.value) { Core.toggleShuffle() }
-            GlassBtn(ButtonArt.PREV, big * 0.78f, { Core.prev() }, -1)
-            Box(Modifier.size(big).clip(CircleShape).background(Color.White).clickable { Core.toggle() }, contentAlignment = Alignment.Center) {
-                CtlBtn(if (Core.playing.value) ButtonArt.PAUSE else ButtonArt.PLAY, big * 0.46f, Color(0xFF1B1B22)) { Core.toggle() }
-            }
-            GlassBtn(ButtonArt.NEXT, big * 0.78f, { if (radio) Core.nextStation() else Core.next() }, if (radio) 0 else 1)
+            // 0.9.18: the same raised block buttons as the music bar, bigger (one style through the whole app)
+            BlockBtn(androidx.compose.material.icons.Icons.Rounded.SkipPrevious, big * 0.8f, 30.dp, t("Previous", "Bài Trước")) { if (radio) Core.prevStation() else Core.prev() }
+            BlockBtn(if (Core.playing.value) androidx.compose.material.icons.Icons.Rounded.Pause else androidx.compose.material.icons.Icons.Rounded.PlayArrow, big, 36.dp, t("Play / Pause", "Phát / Dừng"), big = true) { Core.toggle() }
+            BlockBtn(androidx.compose.material.icons.Icons.Rounded.SkipNext, big * 0.8f, 30.dp, t("Next", "Bài Sau")) { if (radio) Core.nextStation() else Core.next() }
             if (rec) CtlBtn(if (Core.recording.value) ButtonArt.REC_STOP else ButtonArt.REC, 26.dp, Color(0xFFFF4D4D)) { if (Core.recording.value) Core.stopRecording() else Core.startRecording() }
             else Box(Modifier.size(44.dp).clip(CircleShape).clickable { if (Core.uri.value.isNotBlank()) Prefs.toggleFav(Core.uri.value) }, contentAlignment = Alignment.Center) {
                 Text(if (fav) "♥" else "♡", color = if (fav) Color(0xFFFF4D6D) else Color.White, fontSize = 28.sp)

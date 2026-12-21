@@ -17,18 +17,22 @@ def nodes(path):
     out = []
     W = H = 0
 
+    order = [0]; boxes = []
     def walk(e, anc):
         nonlocal W, H
         m = B.match(e.get('bounds', ''))
+        order[0] += 1
         if m:
             x0, y0, x1, y1 = map(int, m.groups())
             W, H = max(W, x1), max(H, y1)
+            boxes.append((order[0], (x0, y0, x1, y1), id(e), anc))
             txt = (e.get('text') or '').strip()
             if txt and x1 > x0 and y1 > y0 and e.get('visible-to-user', 'true') != 'false':
-                out.append({'t': txt, 'b': (x0, y0, x1, y1), 'anc': anc, 'id': id(e), 'cut': e.get('overflow') == 'true',
+                out.append({'o': order[0], 't': txt, 'b': (x0, y0, x1, y1), 'anc': anc, 'id': id(e), 'cut': e.get('overflow') == 'true',
                             'ell': e.get('ellip') == 'true', 'broken': e.get('broken') == 'true', 'lines': int(e.get('lines') or 0)})
         for c in e:
             walk(c, anc + [id(e)])
+    walk(root, [])   # 0.9.18: this call was missing since 0.9.16, so the check saw no texts at all and always said OK
     # one <node> per window layer (the app, then Now Playing / sheets drawn over it): a text of a lower layer that lies
     # under a later layer is hidden by it, so it is left out
     layers = []
@@ -52,6 +56,13 @@ def nodes(path):
             lb = layers[k2][1]
             if lb and lb[0] <= n['b'][0] and lb[1] <= n['b'][1] and lb[2] >= n['b'][2] and lb[3] >= n['b'][3]:
                 hidden = True
+        # 0.9.18: a page drawn over the app in the same window (Now Playing, Trăng & Mặt Trời…) hides what lies under it:
+        # a later box, not holding the text, that covers most of the screen and the whole text
+        if not hidden:
+            for (o, bb, bid, banc) in boxes:
+                if o > n['o'] and bid not in n['anc'] and (bb[2] - bb[0]) * (bb[3] - bb[1]) >= 0.6 * W * H and \
+                        bb[0] <= n['b'][0] and bb[1] <= n['b'][1] and bb[2] >= n['b'][2] and bb[3] >= n['b'][3]:
+                    hidden = True; break
         if not hidden: keep.append(n)
     return keep, W, H
 

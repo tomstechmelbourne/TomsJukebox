@@ -1,5 +1,7 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.foundation.basicMarquee
 import android.content.Context
 import android.content.Intent
@@ -91,13 +93,24 @@ fun NowPlayingScreen(act: MainActivity, th: JTheme, embedded: Boolean, onClose: 
     val pal = Core.palette.value
     var view by remember { mutableIntStateOf(0) }  // 0 cover, 1 lyrics, 2 queue
     if (act.showLyrics.value) { view = 1; act.showLyrics.value = false }
-    val bg = Brush.verticalGradient(listOf(Color(pal[0]).copy(alpha = 0.55f).compositeOverDark(), Color(0xFF15100F), Color(0xFF0A0A0B)))
+    // 0.9.18: Now Playing follows the One UI look – Tối: cover colour fading to dark; Sáng: lighter cover-tinted glass (white words, like Samsung Music);
+    // Kính Mờ Theo Ảnh Bìa: the cover itself, blurred; Đen Tuyền: pure black
+    val bg = when (th.key) {
+        "lk:oneui_black" -> Brush.verticalGradient(listOf(Color.Black, Color.Black))
+        "lk:oneui_light" -> Brush.verticalGradient(listOf(Color(pal[0]).copy(alpha = 0.85f).compositeOver(Color(0xFF5A6170)), Color(pal.getOrElse(1) { pal[0] }).copy(alpha = 0.6f).compositeOver(Color(0xFF3A404C)), Color(0xFF2A2F38)))
+        "lk:oneui_frost" -> Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.75f)))
+        else -> Brush.verticalGradient(listOf(Color(pal[0]).copy(alpha = 0.55f).compositeOverDark(), Color(0xFF15100F), Color(0xFF0A0A0B)))
+    }
+    val frostArt = if (th.key == "lk:oneui_frost" && !embedded) Core.art.value else null
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
     val short = maxHeight < 560.dp
     val tiny = maxHeight < 430.dp
     // 0.9.12: a wide, low area (top half of an upright unfolded Fold): cover on the left, the rest on the right
     val side = landscapeLayout && maxWidth > maxHeight * 1.25f
     val coverW = minOf(maxHeight, maxWidth * 0.45f)
+    if (frostArt != null) androidx.compose.foundation.Image(frostArt.asImageBitmap(), null,
+        Modifier.fillMaxSize().then(if (android.os.Build.VERSION.SDK_INT >= 31) Modifier.blur(56.dp) else Modifier), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+    else if (th.key == "lk:oneui_frost" && !embedded) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(pal[0]).compositeOverDark(), Color(0xFF101216)))))
     Box(Modifier.fillMaxSize().background(if (embedded) Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)) else bg)
         .then(if (embedded) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing)).clickable(enabled = false) {}) {
         Row(Modifier.fillMaxSize()) {

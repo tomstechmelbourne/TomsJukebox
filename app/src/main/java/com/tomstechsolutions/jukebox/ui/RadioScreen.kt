@@ -212,7 +212,7 @@ private fun StationItem(act: MainActivity, s: Station, list: List<Station>, th: 
     if (Prefs.radioGrid.value) {
         Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable { play() }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) { StationLogo(s.name, maxWidth, live = playing) }
-            Text(s.name, color = if (playing) th.accent else th.text, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text(s.name, color = if (playing) th.accent else th.text, fontSize = 11.sp, lineHeight = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
         return
     }
@@ -229,11 +229,11 @@ private fun StationItem(act: MainActivity, s: Station, list: List<Station>, th: 
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(s.name, color = if (playing) th.accent else th.text, fontSize = RowSize.title(), lineHeight = (RowSize.title().value + 4).sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
+                    Text(s.name, color = if (playing) th.accent else th.text, fontSize = RowSize.title(), lineHeight = (RowSize.title().value + 4).sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
                     if (quality.isNotBlank()) Text(quality, color = if (s.bitrate >= 256 || s.codec.contains("FLAC", true)) Color(0xFFE3C06A) else th.muted, fontSize = 9.sp,
                         modifier = Modifier.padding(start = 6.dp).border(1.dp, th.muted.copy(alpha = 0.5f), RoundedCornerShape(5.dp)).padding(horizontal = 4.dp))
                 }
-                Text(second, color = if (playing) th.text else th.muted, fontSize = RowSize.sub(), lineHeight = (RowSize.sub().value + 4).sp, maxLines = 2)
+                Text(second, color = if (playing) th.text else th.muted, fontSize = RowSize.sub(), lineHeight = (RowSize.sub().value + 4).sp, maxLines = 3)
             }
             if (playing) Text(if (Core.recording.value) "■" else "●", color = Color(0xFFFF6B6B), fontSize = 18.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp))
                 .clickable { if (Core.recording.value) Core.stopRecording() else Core.startRecording() }.padding(horizontal = 8.dp, vertical = 4.dp))

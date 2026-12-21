@@ -1,5 +1,6 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
@@ -240,14 +241,15 @@ fun Header(act: MainActivity, th: JTheme, compact: Boolean = false) {
         val names = listOf(t("Library", "Thư Viện"), "Radio", "Podcast", t("Sound", "Chỉnh Âm"), t("More", "Thêm"))
         Box(Modifier.weight(1f)) {
             androidx.compose.animation.AnimatedVisibility(TopTitle.hidden.value, enter = fadeIn(), exit = fadeOut()) {
-                Text(names.getOrElse(act.tab.intValue) { "" }, color = th.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(names.getOrElse(act.tab.intValue) { "" }, color = th.text, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
         }
         val unread = Messages.unread()
         Box {
             IconBtn(Gl.chat, th.muted) { act.tab.intValue = 4 }
-            if (unread > 0) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(16.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFE53935)),
-                contentAlignment = Alignment.Center) { Text("$unread", color = Color.White, fontSize = 9.sp) }
+            if (unread > 0) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).widthIn(min = 18.dp).height(18.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFFE53935)).padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center) { Text(if (unread > 99) "99+" else "$unread", color = Color.White, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, softWrap = false,
+                    style = androidx.compose.ui.text.TextStyle(platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false))) }
         }
         IconBtn(Gl.timer, if (Core.sleepMode.value != "NONE") th.accent else th.muted) { act.showSleep.value = true }
     }

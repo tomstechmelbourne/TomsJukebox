@@ -51,16 +51,17 @@ fun LookPage(th: JTheme) {
     Text(t("One choice changes everything: the player bar, Now Playing, the lock screen, buttons, switches and tabs.",
         "Chọn một lần là đổi hết: thanh phát nhạc, Đang Phát, màn hình khoá, nút bấm, công tắc và các tab."), color = th.muted, fontSize = 12.5.sp, lineHeight = 17.sp)
     Spacer(Modifier.height(8.dp))
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 4) {
+    // four equal columns side by side (phone and Fold8 alike), names may take up to three lines
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         Looks.list.forEach { lk ->
             val tm = Looks.theme(lk.theme) ?: th
             val on = Prefs.look.value == lk.id
-            Column(Modifier.widthIn(min = 72.dp).weight(1f).clip(RoundedCornerShape(18.dp)).clickable { Looks.apply(lk.id) }.padding(4.dp),
+            Column(Modifier.weight(1f).widthIn(max = 150.dp).clip(RoundedCornerShape(18.dp)).clickable { Looks.apply(lk.id) }.padding(3.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 LookThumb(tm, lk.id == "lk:oneui_frost", on, th)
                 Spacer(Modifier.height(6.dp))
-                Text(lk.name.removePrefix("One UI ").removePrefix("One UI"), color = if (on) th.accent else th.text, fontSize = 12.sp, lineHeight = 15.sp,
-                    fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 3)
+                Text(lk.name.removePrefix("One UI "), color = if (on) th.accent else th.text, fontSize = 12.sp, lineHeight = 16.sp,
+                    fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center)
             }
         }
     }

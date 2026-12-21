@@ -473,7 +473,7 @@ private fun ChannelItem(p: Podcast, th: JTheme, grid: Boolean, sel: Boolean, isN
                 Cover(p.image, 0, maxWidth, th, 14.dp)
                 if (isNew) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(10.dp).clip(RoundedCornerShape(5.dp)).background(SKY))
             }
-            Text(p.title, color = th.text, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.padding(top = 4.dp))
+            Text(p.title, color = th.text, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, modifier = Modifier.padding(top = 4.dp))
         }
         return
     }
@@ -483,8 +483,8 @@ private fun ChannelItem(p: Podcast, th: JTheme, grid: Boolean, sel: Boolean, isN
         .combinedClickable(onClick = onTap, onLongClick = onLong).padding(horizontal = 6.dp, vertical = RowSize.pad()), verticalAlignment = Alignment.CenterVertically) {
         Cover(p.image, 0, RowSize.cover(), th)
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            Text(p.title, color = th.text, fontSize = RowSize.title(), lineHeight = (RowSize.title().value + 4).sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-            if (sub.isNotBlank()) Text(sub, color = if (isNew) SKY else th.muted, fontSize = RowSize.sub(), lineHeight = (RowSize.sub().value + 4).sp, maxLines = 2)
+            Text(p.title, color = th.text, fontSize = RowSize.title(), lineHeight = (RowSize.title().value + 4).sp, fontWeight = FontWeight.SemiBold, maxLines = 3)
+            if (sub.isNotBlank()) Text(sub, color = if (isNew) SKY else th.muted, fontSize = RowSize.sub(), lineHeight = (RowSize.sub().value + 4).sp, maxLines = 3)
         }
         IconBtn(if (following) Gl.starFull else Gl.star, if (following) th.accent else th.muted, 20.dp, pad = 6.dp) { onFollow() }
         IconBtn(Gl.play, th.text, 24.dp, pad = 6.dp) { onPlay() }
