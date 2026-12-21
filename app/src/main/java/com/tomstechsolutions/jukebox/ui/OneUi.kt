@@ -1,5 +1,6 @@
 package com.tomstechsolutions.jukebox.ui
 
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.rounded.*
@@ -66,7 +67,8 @@ fun BigTitle(text: String, th: JTheme, hidden: Boolean, trailing: @Composable ()
     LaunchedEffect(hidden) { TopTitle.hidden.value = hidden }
     AnimatedVisibility(!hidden) {
         Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 10.dp, start = 4.dp), verticalAlignment = Alignment.Bottom) {
-            Text(text, color = th.text, fontSize = 32.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f, fill = false))   // 0.9.18: room for the Vietnamese marks on top (Â)
+            Text(text, color = th.text, fontSize = 32.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                modifier = Modifier.weight(1f, fill = false).wrapContentHeight(unbounded = true))   // 0.9.18: room for the Vietnamese marks on top (Â)
             Spacer(Modifier.weight(1f))
             trailing()
         }
